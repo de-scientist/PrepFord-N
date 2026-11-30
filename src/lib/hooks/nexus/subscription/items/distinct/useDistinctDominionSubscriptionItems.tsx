@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { dominionService } from "@/lib/services/nexus/dominion/dominionService";
 
 export interface DominionItem {
@@ -50,10 +50,10 @@ export interface DominionItem {
   quantity?: number;
   exchangeRate?: number;
   planPrice?: number;
-  priceDuration?: string;
-  duration?: string;
+  priceDuration?: string | number | null;
+  duration?: string | null;
   locale?: string;
-  plan?: string;
+  plan?: string | null;
   features?: string;
 
   // Parent info
@@ -66,7 +66,7 @@ export interface DominionItem {
   terminalClusterId?: string;
   terminalClusterName?: string;
   terminalClusterSegmentName?: string;
-  
+
   // Style (from backend, drives card appearance)
   style?: {
     id?: number;
@@ -91,21 +91,40 @@ export interface DominionItem {
     visibility?: boolean;
     metadata?: string;
   };
+}
 
+const INACTIVE_STATUSES = new Set([
+  "inactive",
+  "archived",
+  "draft",
+  "deleted",
+  "retired",
+  "unpublished",
+  "disabled",
+]);
+
+export function isPublishedDominionItem(item: DominionItem): boolean {
+  if (item.style?.visibility === false) {
+    return false;
+  }
+  if (item.status && INACTIVE_STATUSES.has(item.status.trim().toLowerCase())) {
+    return false;
+  }
+  return true;
 }
 
 export const useDistinctDominionSubscriptionItems = ({
-  parentTableName,     //  PARENT LEVEL KEY (e.g. "program") — backend maps to strata_programs
-  parentName,          //  SEGMENT VALUE (e.g. "Ati-Teas", "Hesi-A2") — differentiates items sharing parentTableName
-  parentIdentifier,    //  PARENT STRATA IDENTIFIER (OPTIONAL — omit to fetch all items under parentTableName)
+  parentTableName,
+  parentName,
+  parentIdentifier,
   page = 1,
   perPage = 20,
   sortColumn = null,
   sortDirection = "asc",
 }: {
-  parentTableName: string;      // REQUIRED
-  parentName?: string;          // OPTIONAL — Segment filter
-  parentIdentifier?: string;    // OPTIONAL
+  parentTableName: string;
+  parentName?: string;
+  parentIdentifier?: string;
   page?: number;
   perPage?: number;
   sortColumn?: keyof DominionItem | null;
@@ -116,20 +135,26 @@ export const useDistinctDominionSubscriptionItems = ({
   const [subscriptionItemSearch, setSubscriptionItemSearch] = useState("");
   const [skewTotal, setSkewTotal] = useState<number>(0);
   const [skewTotalPages, setSkewTotalPages] = useState<number>(1);
-  const FETCH_TYPE = 'DistinctFetch';
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState<number>(0);
+  const FETCH_TYPE = "DistinctFetch";
+
+  const refetch = useCallback(() => {
+    setReloadKey((k) => k + 1);
+  }, []);
 
   useEffect(() => {
-    const fetchSubscriptionItems = async () => {
-      try {
-        console.log("🚀 [useDistinctDominionSubscriptionItems] Fetching SubscriptionItems . . . 🪝");
-        console.log("🧪 [Hook Params]", {
-          subscriptionItemSearch,
-          page,
-          perPage,
-          sortColumn,
-          sortDirection,
-        });
+    let active = true;
 
+    const fetchSubscriptionItems = async () => {
+      setIsLoading(true);
+      setError(null);
+      // Clear stale records immediately when parameters change so contradictory data is never shown
+      setSubscriptionItems([]);
+      setFilteredSubscriptionItems([]);
+
+      try {
         const result = await dominionService<{
           items: DominionItem[];
           skewPage: number;
@@ -139,49 +164,74 @@ export const useDistinctDominionSubscriptionItems = ({
           skewSearch?: string | null;
           skewSort?: string | null;
           skewColumnSort?: string | null;
-        }>(
-          "SubscriptionItem",
-          FETCH_TYPE,
-          {
-            parentTableName,                           // PARENT LEVEL KEY
-            ...(parentName ? { parentName } : {}),      // OPTIONAL — Segment filter, only sent when provided
-            ...(parentIdentifier ? { identifier: parentIdentifier } : {}), // OPTIONAL — only sent when provided
-            dynamicPage: page,
-            dynamicPerPage: perPage,
-            dynamicSearch: subscriptionItemSearch || "",
-            dynamicSortColumn: sortColumn,
-            dynamicSortDirection: sortDirection,
-          }
-        );
+        }>("SubscriptionItem", FETCH_TYPE, {
+          parentTableName,
+          ...(parentName ? { parentName } : {}),
+          ...(parentIdentifier ? { identifier: parentIdentifier } : {}),
+          dynamicPage: page,
+          dynamicPerPage: perPage,
+          dynamicSearch: subscriptionItemSearch || "",
+          ...(sortColumn ? { dynamicSortColumn: sortColumn } : {}),
+          dynamicSortDirection: sortDirection,
+        });
 
-        console.log("📥 Raw result:", result);
-        console.log("📦 result.data:", result?.data);
+        if (!active) return;
 
         if (result?.error) {
           throw new Error(result.error);
         }
 
-        const items = result?.data?.items ?? [];
-        const totalItems = result?.data?.skewTotal ?? 0;
+        const rawItems = Array.isArray(result?.data?.items) ? result.data.items : [];
+        const publishedItems = rawItems.filter(isPublishedDominionItem);
+        const totalItems =
+          typeof result?.data?.skewTotal === "number"
+            ? publishedItems.length === rawItems.length
+              ? result.data.skewTotal
+              : publishedItems.length
+            : publishedItems.length;
         const totalPages = result?.data?.skewTotalPages ?? 1;
 
-        setSubscriptionItems(items);
-        setFilteredSubscriptionItems(items);
+        setSubscriptionItems(publishedItems);
+        setFilteredSubscriptionItems(publishedItems);
         setSkewTotal(totalItems);
         setSkewTotalPages(totalPages);
-
       } catch (err) {
+        if (!active) return;
+        const message =
+          err instanceof Error ? err.message : "Unable to load subscription plans from backend.";
         console.error(
           "❌ [useDistinctDominionSubscriptionItems] Failed to fetch SubscriptionItems:",
           err
         );
+        setError(message);
+        setSubscriptionItems([]);
+        setFilteredSubscriptionItems([]);
+        setSkewTotal(0);
+        setSkewTotalPages(1);
+      } finally {
+        if (active) {
+          setIsLoading(false);
+        }
       }
     };
 
     fetchSubscriptionItems();
-  }, [parentTableName, parentName, parentIdentifier, subscriptionItemSearch, page, perPage, sortColumn, sortDirection]);
 
-  // Pass SubscriptionItems when search changes [ Frontend is just to display !]
+    return () => {
+      active = false;
+    };
+  }, [
+    parentTableName,
+    parentName,
+    parentIdentifier,
+    subscriptionItemSearch,
+    page,
+    perPage,
+    sortColumn,
+    sortDirection,
+    reloadKey,
+  ]);
+
   useEffect(() => {
     setFilteredSubscriptionItems(subscriptionItems);
   }, [subscriptionItems]);
@@ -193,14 +243,8 @@ export const useDistinctDominionSubscriptionItems = ({
     filteredSubscriptionItems,
     subscriptionItemSearch,
     setSubscriptionItemSearch,
+    isLoading,
+    error,
+    refetch,
   };
 };
-
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-
-
-
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// The End By : B.L.S.M.C ;  -  Skewblanc - The Winds Chase Us ⚓
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

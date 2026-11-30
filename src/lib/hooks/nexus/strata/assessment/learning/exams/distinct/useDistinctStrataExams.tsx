@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { strataService } from "@/lib/services/nexus/strata/strataService";
 
 export interface StrataItem {
@@ -50,6 +50,23 @@ export interface StrataItem {
   sectionsCount?: number;
 }
 
+const INACTIVE_STATUSES = new Set([
+  "inactive",
+  "archived",
+  "draft",
+  "deleted",
+  "retired",
+  "unpublished",
+  "disabled",
+]);
+
+export function isPublishedStrataExam(item: StrataItem): boolean {
+  if (item.status && INACTIVE_STATUSES.has(item.status.trim().toLowerCase())) {
+    return false;
+  }
+  return true;
+}
+
 export const useDistinctStrataExams = ({
   parentIdentifier,   //  PARENT STRATA IDENTIFIER
   page = 1,
@@ -68,20 +85,26 @@ export const useDistinctStrataExams = ({
   const [examSearch, setExamSearch] = useState("");
   const [skewTotal, setSkewTotal] = useState<number>(0);
   const [skewTotalPages, setSkewTotalPages] = useState<number>(1);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState<number>(0);
   const FETCH_TYPE = 'DistinctFetch';
 
-  useEffect(() => {
-    const fetchExams = async () => {
-      try {
-        console.log("🚀 [useDistinctStrataExams] Fetching Exams . . . 🪝");
-        console.log("🧪 [Hook Params]", {
-          examSearch,
-          page,
-          perPage,
-          sortColumn,
-          sortDirection,
-        });
+  const refetch = useCallback(() => {
+    setReloadKey((k) => k + 1);
+  }, []);
 
+  useEffect(() => {
+    let active = true;
+
+    const fetchExams = async () => {
+      setIsLoading(true);
+      setError(null);
+      // Clear stale records immediately so contradictory data is never shown
+      setExams([]);
+      setFilteredExams([]);
+
+      try {
         const result = await strataService<{
           items: StrataItem[];
           skewPage: number;
@@ -95,43 +118,60 @@ export const useDistinctStrataExams = ({
           "Exam",
           FETCH_TYPE,
           {
-            identifier: parentIdentifier,  // PARENT STRATA IDENTIFIER PASSED TO BACKEND AS "identifier" PARAMETER
+            identifier: parentIdentifier,
             dynamicPage: page,
             dynamicPerPage: perPage,
             dynamicSearch: examSearch || "",
-            dynamicSortColumn: sortColumn,
+            ...(sortColumn ? { dynamicSortColumn: sortColumn } : {}),
             dynamicSortDirection: sortDirection,
           }
         );
 
-        console.log("📥 Raw result:", result);
-        console.log("📦 result.data:", result?.data);
+        if (!active) return;
 
         if (result?.error) {
           throw new Error(result.error);
         }
 
-        const items = result?.data?.items ?? [];
-        const totalItems = result?.data?.skewTotal ?? 0;
+        const rawItems = Array.isArray(result?.data?.items) ? result.data.items : [];
+        const publishedItems = rawItems.filter(isPublishedStrataExam);
+        const totalItems =
+          typeof result?.data?.skewTotal === "number"
+            ? publishedItems.length === rawItems.length
+              ? result.data.skewTotal
+              : publishedItems.length
+            : publishedItems.length;
         const totalPages = result?.data?.skewTotalPages ?? 1;
 
-        setExams(items);
-        setFilteredExams(items);
+        setExams(publishedItems);
+        setFilteredExams(publishedItems);
         setSkewTotal(totalItems);
         setSkewTotalPages(totalPages);
 
       } catch (err) {
-        console.error(
-          "❌ [useDistinctStrataExams] Failed to fetch Exams:",
-          err
-        );
+        if (!active) return;
+        const message =
+          err instanceof Error ? err.message : "Unable to load examinations from backend.";
+        console.error("❌ [useDistinctStrataExams] Failed to fetch Exams:", err);
+        setError(message);
+        setExams([]);
+        setFilteredExams([]);
+        setSkewTotal(0);
+        setSkewTotalPages(1);
+      } finally {
+        if (active) {
+          setIsLoading(false);
+        }
       }
     };
 
     fetchExams();
-  }, [parentIdentifier, examSearch, page, perPage, sortColumn, sortDirection]);
 
-  // Pass Exams when search changes [ Frontend is just to display !]
+    return () => {
+      active = false;
+    };
+  }, [parentIdentifier, examSearch, page, perPage, sortColumn, sortDirection, reloadKey]);
+
   useEffect(() => {
     setFilteredExams(exams);
   }, [exams]);
@@ -143,6 +183,9 @@ export const useDistinctStrataExams = ({
     filteredExams,
     examSearch,
     setExamSearch,
+    isLoading,
+    error,
+    refetch,
   };
 };
 
