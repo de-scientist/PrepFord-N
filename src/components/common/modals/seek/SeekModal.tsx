@@ -262,7 +262,16 @@ function ResultCard({ item, scope, onNavigate }: { item: SeekItem; scope: SeekSc
     );
 }
 
-export default function SeekModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+export default function SeekModal({
+    open: rawOpen,
+    isOpen,
+    onClose,
+}: {
+    open?: boolean;
+    isOpen?: boolean;
+    onClose: () => void;
+}) {
+    const open = Boolean(rawOpen ?? isOpen);
     const { user, loading: userLoading } = useCurrentSystemUser();
 
     const [mounted, setMounted] = useState(false);

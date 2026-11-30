@@ -2,9 +2,7 @@ import Navbar from '@/app/(web)/includes/navbar';
 import Footer from '@/app/(web)/includes/footer';
 import type { Metadata } from 'next';
 import ScrollToTopButton from '@/components/common/ScrollToTopButton';
-import Whastapp from '@/app/(web)/includes/partials/Whastapp';
 import { APP_NAME } from '@/lib/config/config';
-import Tawkto from "@/app/(web)/includes/partials/Tawkto";
 import { SITE_URL, SITE_LINKS } from '@/lib/config/siteLinks';
 
 export const metadata: Metadata = {
@@ -51,11 +49,9 @@ export default function WebLayout({ children }: { children: React.ReactNode }) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }} />
       <Navbar />
-      <main className="flex-grow mt-12 px-0 sm:px-0 lg:px-0">{children}</main>
+      <main className="flex-grow px-0 sm:px-0 lg:px-0">{children}</main>
       <Footer />
       <ScrollToTopButton />
-      <Whastapp />
-      <Tawkto />
     </>
   );
 }

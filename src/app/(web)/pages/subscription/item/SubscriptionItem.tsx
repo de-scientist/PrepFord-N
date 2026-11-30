@@ -1,12 +1,24 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
+import {
+    AlertCircle,
+    CheckCircle2,
+    Clock,
+    CreditCard,
+    RefreshCw,
+    Search,
+    ShieldCheck,
+    Sparkles,
+} from "lucide-react";
 import { APP_NAME, EMAILS } from "@/lib/config/config";
 import { resolveNclexDashboardSlug } from "@/lib/config/nclexRouteBoundary";
 import {
     useDistinctDominionSubscriptionItems,
     type DominionItem,
 } from "@/lib/hooks/nexus/subscription/items/distinct/useDistinctDominionSubscriptionItems";
+import { useCurrentSystemUser } from "@/lib/hooks/users/account/current/useCurrentSystemUser";
 import { dominionService } from "@/lib/services/nexus/dominion/dominionService";
 
 interface SubscriptionItemProps {
@@ -15,9 +27,103 @@ interface SubscriptionItemProps {
     dashboardName: string;
     heading?: string;
     subheading?: string;
+    eyebrow?: string;
     perPage?: number;
     showSearch?: boolean;
+    showHeader?: boolean;
+    testIdPrefix?: string;
     onSubscribe?: (item: { guidId?: string; id: number; name: string }) => void;
+}
+
+function parseFeatureBullets(rawFeatures?: string | null): string[] {
+    if (!rawFeatures) return [];
+    const blockMatches = Array.from(
+        rawFeatures.matchAll(/<(?:p|li)[^>]*>([\s\S]*?)<\/(?:p|li)>/gi)
+    ).map((m) =>
+        m[1]
+            .replace(/<[^>]+>/g, " ")
+            .replace(/&nbsp;/gi, " ")
+            .replace(/&amp;/gi, "&")
+            .replace(/&lt;/gi, "<")
+            .replace(/&gt;/gi, ">")
+            .replace(/\s+/g, " ")
+            .trim()
+    );
+
+    const candidates =
+        blockMatches.length > 0
+            ? blockMatches
+            : rawFeatures
+                  .replace(/<br\s*\/?>/gi, "\n")
+                  .replace(/<[^>]+>/g, " ")
+                  .split(/\r?\n|•/)
+                  .map((line) => line.replace(/\s+/g, " ").trim());
+
+    return candidates.filter(Boolean);
+}
+
+export function formatSubscriptionDuration(
+    priceDuration?: string | number | null,
+    durationText?: string | null,
+    planText?: string | null
+): { shortLabel: string | null; badgeLabel: string } {
+    if (durationText && durationText.trim()) {
+        return {
+            shortLabel: `/ ${durationText.trim()}`,
+            badgeLabel: durationText.trim(),
+        };
+    }
+
+    const numericMinutes =
+        priceDuration !== undefined && priceDuration !== null && String(priceDuration).trim() !== ""
+            ? Number(priceDuration)
+            : NaN;
+
+    if (Number.isFinite(numericMinutes) && numericMinutes > 0) {
+        const totalDays = numericMinutes / (60 * 24);
+        if (totalDays >= 28) {
+            const daysRounded = Math.round(totalDays);
+            const months = Math.round(totalDays / 30);
+            return {
+                shortLabel: `/ ${daysRounded} days`,
+                badgeLabel: `${daysRounded}-Day Access (${months} month${months !== 1 ? "s" : ""})`,
+            };
+        }
+        if (totalDays >= 1) {
+            const days = Math.max(1, Math.round(totalDays));
+            return {
+                shortLabel: `/ ${days} day${days !== 1 ? "s" : ""}`,
+                badgeLabel: `${days}-Day Access`,
+            };
+        }
+    }
+
+    if (planText && planText.trim()) {
+        return {
+            shortLabel: `/ ${planText.trim()}`,
+            badgeLabel: planText.trim(),
+        };
+    }
+
+    return {
+        shortLabel: null,
+        badgeLabel: "Standard Access Term",
+    };
+}
+
+export function formatSubscriptionAmount(amount?: number | null, currency?: string | null): string | null {
+    if (amount === undefined || amount === null || Number.isNaN(Number(amount))) return null;
+    const iso = (currency || "USD").trim().toUpperCase();
+    try {
+        return new Intl.NumberFormat("en-US", {
+            style: "currency",
+            currency: iso,
+            minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+            maximumFractionDigits: 2,
+        }).format(amount);
+    } catch {
+        return `${iso} ${amount}`;
+    }
 }
 
 export default function SubscriptionItem({
@@ -26,8 +132,11 @@ export default function SubscriptionItem({
     dashboardName,
     heading = "Exam Prep Plans",
     subheading,
+    eyebrow,
     perPage = 50,
     showSearch = true,
+    showHeader = true,
+    testIdPrefix = "subscription",
     onSubscribe,
 }: SubscriptionItemProps) {
     const {
@@ -35,6 +144,9 @@ export default function SubscriptionItem({
         subscriptionItemSearch,
         setSubscriptionItemSearch,
         skewTotal,
+        isLoading,
+        error,
+        refetch,
     } = useDistinctDominionSubscriptionItems({
         parentTableName,
         parentName,
@@ -43,22 +155,51 @@ export default function SubscriptionItem({
         sortDirection: "asc",
     });
 
+    const { user } = useCurrentSystemUser();
+
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [reviewItem, setReviewItem] = useState<DominionItem | null>(null);
     const [termsAccepted, setTermsAccepted] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [selectedDurationFilter, setSelectedDurationFilter] = useState<string>("all");
 
-    const safeDashboardSlug = resolveNclexDashboardSlug(dashboardName || parentName);
+    const safeDashboardSlug = resolveNclexDashboardSlug(dashboardName || parentName) ?? "nclex-rn";
     const pathwayLabel = safeDashboardSlug === "nclex-pn" ? "NCLEX-PN" : "NCLEX-RN";
 
-    const sortedItems = useMemo(() =>
-        [...filteredSubscriptionItems].sort(
-            (a, b) => (a.cardNumber ?? 0) - (b.cardNumber ?? 0)
-        ),
+    const sortedItems = useMemo(
+        () =>
+            [...filteredSubscriptionItems].sort(
+                (a, b) => (a.cardNumber ?? 999) - (b.cardNumber ?? 999) || a.id - b.id
+            ),
         [filteredSubscriptionItems]
     );
 
-    const openTransparentCheckoutReview = (item: (typeof sortedItems)[number]) => {
+    const durationOptions = useMemo(() => {
+        const labels = new Set<string>();
+        sortedItems.forEach((item) => {
+            const { badgeLabel } = formatSubscriptionDuration(
+                item.priceDuration,
+                item.duration,
+                item.plan
+            );
+            if (badgeLabel) labels.add(badgeLabel);
+        });
+        return Array.from(labels);
+    }, [sortedItems]);
+
+    const visibleItems = useMemo(() => {
+        if (selectedDurationFilter === "all") return sortedItems;
+        return sortedItems.filter((item) => {
+            const { badgeLabel } = formatSubscriptionDuration(
+                item.priceDuration,
+                item.duration,
+                item.plan
+            );
+            return badgeLabel === selectedDurationFilter;
+        });
+    }, [sortedItems, selectedDurationFilter]);
+
+    const openTransparentCheckoutReview = (item: DominionItem) => {
         if (onSubscribe) {
             onSubscribe(item);
             return;
@@ -91,7 +232,11 @@ export default function SubscriptionItem({
 
             if (result?.error) {
                 console.error("🔔 Subscription Failed :", result.error);
-                setErrorMessage(typeof result.error === "string" ? result.error : "Subscription checkout initiation failed ⚓");
+                setErrorMessage(
+                    typeof result.error === "string"
+                        ? result.error
+                        : "Subscription checkout initiation failed. Please verify your session and try again."
+                );
                 setReviewItem(null);
                 return;
             }
@@ -111,193 +256,364 @@ export default function SubscriptionItem({
         }
     };
 
-    const formatDuration = (minutes?: number | null) => {
-        if (minutes === undefined || minutes === null) return null;
-
-        const totalDays = minutes / (60 * 24);
-
-        if (totalDays >= 28) {
-            const months = Math.round(totalDays / 30);
-            return `/ ${months} month${months !== 1 ? "s" : ""}`;
-        }
-
-        const days = Math.max(1, Math.round(totalDays));
-        return `/ ${days} day${days !== 1 ? "s" : ""}`;
-    };
-
-    const formatAmount = (amount?: number, currency?: string | null) => {
-        if (amount === undefined || amount === null) return null;
-        try {
-            return new Intl.NumberFormat("en-US", {
-                style: "currency",
-                currency: currency || "USD",
-                minimumFractionDigits: 0,
-                maximumFractionDigits: 2,
-            }).format(amount);
-        } catch {
-            return `${currency ?? "USD"} ${amount}`;
-        }
-    };
-
     return (
-        <div className="mx-auto max-w-7xl px-2 py-2 sm:px-2">
-            <div className="mb-4 text-center">
-                <h2 className="text-3xl font-bold text-slate-900">{heading}</h2>
-                <p className="mt-2 text-slate-500">
-                    {subheading ?? `Choose the Package that Fits your Prime Timeline. ${skewTotal} Plan${skewTotal !== 1 ? "s" : ""} Available.`}
-                </p>
-            </div>
+        <div
+            data-testid={`${testIdPrefix}-catalogue`}
+            data-pathway={pathwayLabel}
+            className="mx-auto max-w-7xl w-full"
+        >
+            {showHeader && (
+                <div className="mb-8 text-center max-w-3xl mx-auto">
+                    {eyebrow && (
+                        <p className="text-xs font-semibold uppercase tracking-widest text-secondary mb-2">
+                            {eyebrow}
+                        </p>
+                    )}
+                    <h2 className="text-3xl font-serif font-bold tracking-tight text-foreground sm:text-4xl">
+                        {heading}
+                    </h2>
+                    <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed">
+                        {subheading ??
+                            (isLoading
+                                ? `Retrieving live ${pathwayLabel} subscription plans from the ${APP_NAME} backend…`
+                                : `${skewTotal} authoritative ${pathwayLabel} plan${skewTotal !== 1 ? "s" : ""} currently published.`)}
+                    </p>
+                </div>
+            )}
 
+            {/* Dynamic Controls: Search + Backend-Derived Duration Filter */}
+            {(showSearch || durationOptions.length > 1) && !error && (
+                <div className="mb-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    {showSearch ? (
+                        <div className="relative w-full sm:max-w-sm">
+                            <Search
+                                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
+                                aria-hidden="true"
+                            />
+                            <input
+                                type="search"
+                                value={subscriptionItemSearch}
+                                onChange={(e) => setSubscriptionItemSearch(e.target.value)}
+                                placeholder={`Search ${pathwayLabel} plans…`}
+                                aria-label={`Search ${pathwayLabel} subscription plans`}
+                                className="w-full rounded-xl border border-border bg-card pl-10 pr-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground shadow-xs focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/30"
+                            />
+                        </div>
+                    ) : (
+                        <div />
+                    )}
+
+                    {durationOptions.length > 1 && (
+                        <div
+                            role="group"
+                            aria-label="Filter plans by backend billing duration"
+                            className="inline-flex flex-wrap items-center gap-1.5 rounded-2xl bg-muted p-1.5 ring-1 ring-border/70"
+                        >
+                            <button
+                                type="button"
+                                aria-pressed={selectedDurationFilter === "all"}
+                                onClick={() => setSelectedDurationFilter("all")}
+                                className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                                    selectedDurationFilter === "all"
+                                        ? "bg-primary text-primary-foreground shadow-xs"
+                                        : "text-muted-foreground hover:text-foreground"
+                                }`}
+                            >
+                                All Durations ({sortedItems.length})
+                            </button>
+                            {durationOptions.map((dur) => (
+                                <button
+                                    key={dur}
+                                    type="button"
+                                    aria-pressed={selectedDurationFilter === dur}
+                                    onClick={() => setSelectedDurationFilter(dur)}
+                                    className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                                        selectedDurationFilter === dur
+                                            ? "bg-primary text-primary-foreground shadow-xs"
+                                            : "text-muted-foreground hover:text-foreground"
+                                    }`}
+                                >
+                                    {dur}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {/* Checkout Initiation Error Banner */}
             {errorMessage && (
-                <div className="mb-8 flex justify-center">
-                    <div className="flex w-full max-w-md items-center justify-between gap-3 rounded-xl border border-red-300 bg-red-50 px-5 py-4 text-center shadow-sm">
-                        <p className="text-sm font-semibold text-red-700">{errorMessage}</p>
+                <div
+                    role="alert"
+                    data-testid={`${testIdPrefix}-checkout-error`}
+                    className="mb-8 mx-auto max-w-2xl flex items-start justify-between gap-3 rounded-2xl border border-red-300 dark:border-red-800/80 bg-red-50 dark:bg-red-950/40 px-5 py-4 text-left shadow-xs"
+                >
+                    <div className="flex items-start gap-3">
+                        <AlertCircle className="h-5 w-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
+                        <p className="text-sm font-medium text-red-800 dark:text-red-200">
+                            {errorMessage}
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setErrorMessage(null)}
+                        className="rounded-lg p-1 text-red-700 dark:text-red-300 font-bold hover:bg-red-100 dark:hover:bg-red-900/50 cursor-pointer"
+                        aria-label="Dismiss checkout error"
+                    >
+                        ✕
+                    </button>
+                </div>
+            )}
+
+            {/* 1. LOADING STATE */}
+            {isLoading && (
+                <div
+                    role="status"
+                    aria-live="polite"
+                    data-testid={`${testIdPrefix}-loading`}
+                    className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+                >
+                    {[0, 1, 2].map((idx) => (
+                        <div
+                            key={idx}
+                            className="rounded-3xl border border-border bg-card p-7 shadow-xs animate-pulse space-y-5"
+                        >
+                            <div className="flex items-center justify-between">
+                                <div className="h-5 w-28 rounded-full bg-muted" />
+                                <div className="h-4 w-24 rounded bg-muted" />
+                            </div>
+                            <div className="h-7 w-3/4 rounded-lg bg-muted" />
+                            <div className="h-10 w-1/2 rounded-lg bg-muted" />
+                            <div className="space-y-2.5 pt-2">
+                                <div className="h-3.5 w-full rounded bg-muted" />
+                                <div className="h-3.5 w-5/6 rounded bg-muted" />
+                                <div className="h-3.5 w-4/6 rounded bg-muted" />
+                            </div>
+                            <div className="h-11 w-full rounded-xl bg-muted pt-4" />
+                        </div>
+                    ))}
+                    <span className="sr-only">Loading {pathwayLabel} subscription plans from backend…</span>
+                </div>
+            )}
+
+            {/* 2. BACKEND ERROR STATE WITH RETRY */}
+            {!isLoading && error && (
+                <div
+                    role="alert"
+                    data-testid={`${testIdPrefix}-error`}
+                    className="rounded-3xl border border-red-300/80 dark:border-red-800/70 bg-card p-8 sm:p-10 text-center shadow-sm max-w-2xl mx-auto space-y-4"
+                >
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400">
+                        <AlertCircle className="h-6 w-6" aria-hidden="true" />
+                    </div>
+                    <h3 className="text-xl font-serif font-bold text-foreground">
+                        Unable to Load {pathwayLabel} Subscription Plans
+                    </h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                        {APP_NAME} could not retrieve live pricing and entitlement records from the subscription service ({error}). Static or unverified pricing is never substituted.
+                    </p>
+                    <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
                         <button
                             type="button"
-                            onClick={() => setErrorMessage(null)}
-                            className="rounded p-1 text-black font-bold hover:text-red-800"
-                            aria-label="Dismiss"
+                            data-testid={`${testIdPrefix}-retry-button`}
+                            onClick={refetch}
+                            className="inline-flex items-center gap-2 rounded-xl bg-[#0F766E] hover:bg-[#115E59] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors cursor-pointer"
                         >
-                            ✕
+                            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                            <span>Retry Loading Plans</span>
                         </button>
+                        <Link
+                            href="/pages/contact-us"
+                            className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-muted transition-colors"
+                        >
+                            <span>Contact Support</span>
+                        </Link>
                     </div>
                 </div>
             )}
 
-            {showSearch && (<div className="mb-8 flex justify-center">
-                <input
-                    type="text"
-                    value={subscriptionItemSearch}
-                    onChange={(e) => setSubscriptionItemSearch(e.target.value)}
-                    placeholder="Search plans…"
-                    className="w-full max-w-md rounded-lg border border-slate-300 px-4 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                />
-            </div>
-            )}
-
-            {sortedItems.length === 0 && (
-                <p className="text-center text-slate-400">No Plans Found ⚓</p>
-            )}
-
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {sortedItems.map((item) => {
-                    const style = item.style;
-
-                    const titleBg = style?.titleBackground ?? "#4F46E5";
-                    const titleColor = style?.titleColor ?? "#FFFFFF";
-                    const bodyGradient =
-                        style?.bodyGradientStart && style?.bodyGradientEnd
-                            ? `linear-gradient(${style.bodyGradientDirection ?? "to bottom"}, ${style.bodyGradientStart}, ${style.bodyGradientEnd})`
-                            : undefined;
-                    const descriptionColor = style?.descriptionColor ?? "#475569";
-                    const footerBg = style?.footerButtonBackground ?? "#4F46E5";
-                    const footerColor = style?.footerButtonColor ?? "#FFFFFF";
-                    const footerText = style?.footerButtonText || "Subscribe Now";
-
-                    const priceLabel = formatAmount(item.amount, item.currency);
-                    const durationLabel = formatDuration(item.priceDuration as unknown as number);
-
-                    return (
-                        <div
-                            key={item.guidId ?? item.id}
-                            className="relative flex flex-col transition-transform duration-200 hover:-translate-y-1"
-                        >
-                            {item.isFeatured && (
-                                <div className="absolute left-2 -top-3 z-20 flex items-center gap-1 rounded-full bg-indigo-500 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-green-100 shadow-md">
-                                    ⭐ Featured
-                                </div>
-                            )}
-
-                            {style?.badgeName && (
-                                <div
-                                    className="absolute right-2 -top-3 z-20 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide shadow-md"
-                                    style={{
-                                        background: style.badgeBackground ?? "#FBBF24",
-                                        color: style.badgeColor ?? "#111827",
-                                        fontSize: style.badgeFontSize,
-                                    }}
-                                >
-                                    {style.badgeName}
-                                </div>
-                            )}
-
-                            <div
-                                className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl"
-                                style={{ background: bodyGradient ?? "#FFFFFF" }}
+            {/* 3. AUTHORITATIVE EMPTY STATE WITH RETRY (NO MOCK FALLBACK) */}
+            {!isLoading && !error && visibleItems.length === 0 && (
+                <div
+                    data-testid={`${testIdPrefix}-empty`}
+                    className="rounded-3xl border border-border bg-card p-8 sm:p-10 text-center shadow-xs max-w-2xl mx-auto space-y-4"
+                >
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary/12 text-secondary">
+                        <CreditCard className="h-6 w-6" aria-hidden="true" />
+                    </div>
+                    <h3 className="text-xl font-serif font-bold text-foreground">
+                        {subscriptionItemSearch.trim()
+                            ? `No ${pathwayLabel} Plans Match "${subscriptionItemSearch.trim()}"`
+                            : `No Published ${pathwayLabel} Subscription Plans Available`}
+                    </h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                        {subscriptionItemSearch.trim()
+                            ? "Clear your search query or refresh the catalogue to view available backend plans."
+                            : `The ${APP_NAME} subscription catalogue returned 0 active published plans for ${pathwayLabel} under the current tenant configuration. Pricing is sourced strictly from the backend and is never fabricated.`}
+                    </p>
+                    <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+                        {subscriptionItemSearch.trim() && (
+                            <button
+                                type="button"
+                                onClick={() => setSubscriptionItemSearch("")}
+                                className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs sm:text-sm font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
                             >
-                                <div
-                                    className="flex items-center px-5 py-4"
-                                    style={{ background: titleBg, color: titleColor }}
-                                >
-                                    <h3
-                                        className="pr-16 text-lg font-bold leading-snug"
-                                        style={{ fontSize: style?.titleFontSize }}
-                                    >
+                                Clear Search
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            data-testid={`${testIdPrefix}-refresh-empty`}
+                            onClick={refetch}
+                            className="inline-flex items-center gap-2 rounded-xl bg-[#142B4A] hover:bg-[#142B4A]/90 dark:bg-[#0F766E] dark:hover:bg-[#115E59] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-xs transition-colors cursor-pointer"
+                        >
+                            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                            <span>Refresh Catalogue</span>
+                        </button>
+                        <Link
+                            href={`/dashboards/${safeDashboardSlug}`}
+                            className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs sm:text-sm font-semibold text-foreground hover:bg-muted transition-colors"
+                        >
+                            Open {pathwayLabel} Dashboard
+                        </Link>
+                    </div>
+                </div>
+            )}
+
+            {/* 4. DYNAMIC BACKEND SUBSCRIPTION CARDS */}
+            {!isLoading && !error && visibleItems.length > 0 && (
+                <div
+                    data-testid={`${testIdPrefix}-grid`}
+                    className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 items-stretch"
+                >
+                    {visibleItems.map((item) => {
+                        const style = item.style;
+                        const effectiveAmount = item.amount ?? item.planPrice;
+                        const priceLabel = formatSubscriptionAmount(effectiveAmount, item.currency);
+                        const { shortLabel: durationShort, badgeLabel: durationBadge } =
+                            formatSubscriptionDuration(item.priceDuration, item.duration, item.plan);
+                        const parsedFeatures = parseFeatureBullets(item.features);
+                        const footerText = style?.footerButtonText?.trim() || "Select Plan & Review Terms";
+                        const isHighlighted = Boolean(item.isFeatured || item.cardNumber === 2);
+
+                        return (
+                            <article
+                                key={item.guidId || item.id}
+                                data-testid={`${testIdPrefix}-card-${item.guidId || item.id}`}
+                                data-plan-id={item.id}
+                                data-plan-guid={item.guidId}
+                                className={`relative flex flex-col justify-between rounded-3xl bg-card text-card-foreground p-7 sm:p-8 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl ${
+                                    isHighlighted
+                                        ? "ring-2 ring-secondary shadow-lg"
+                                        : "border border-border shadow-sm"
+                                }`}
+                            >
+                                {item.isFeatured && (
+                                    <div className="absolute left-6 -top-3.5 z-10 inline-flex items-center gap-1.5 rounded-full bg-secondary px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-secondary-foreground shadow-xs">
+                                        <Sparkles className="h-3 w-3" aria-hidden="true" />
+                                        <span>Featured {pathwayLabel} Plan</span>
+                                    </div>
+                                )}
+
+                                {style?.badgeName && (
+                                    <div className="absolute right-6 -top-3.5 z-10 rounded-full bg-[#142B4A] dark:bg-teal-900 border border-teal-400/30 px-3 py-1 text-[11px] font-semibold tracking-wide text-white shadow-xs">
+                                        {style.badgeName}
+                                    </div>
+                                )}
+
+                                <div className="flex-1 flex flex-col">
+                                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                        <span className="inline-flex items-center rounded-full bg-secondary/12 px-3 py-1 text-xs font-semibold text-secondary">
+                                            {pathwayLabel} Pathway
+                                        </span>
+                                        <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                                            <Clock className="h-3.5 w-3.5 text-secondary shrink-0" aria-hidden="true" />
+                                            <span>{durationBadge}</span>
+                                        </span>
+                                    </div>
+
+                                    <h3 className="font-serif text-2xl font-bold text-foreground leading-snug">
                                         {item.name}
                                     </h3>
-                                </div>
-
-                                <div className="flex flex-1 flex-col gap-3 px-5 py-1">
-                                    {priceLabel && (
-                                        <div className="flex items-baseline gap-1">
-                                            <span className="text-3xl font-extrabold text-slate-900">
-                                                {priceLabel}
-                                            </span>
-                                            {durationLabel && (
-                                                <span className="text-sm text-slate-500"> {durationLabel}</span>
-                                            )}
-                                        </div>
-                                    )}
 
                                     {item.description && (
-                                        <p
-                                            className="text-sm leading-relaxed"
-                                            style={{ color: descriptionColor, fontSize: style?.descriptionFontSize }}
-                                        >
+                                        <p className="mt-2 text-xs sm:text-sm font-medium text-secondary">
                                             {item.description}
                                         </p>
                                     )}
 
-                                    {item.duration && (
-                                        <p className="text-sm text-slate-500">Access length: {item.duration}</p>
-                                    )}
+                                    {/* Authoritative Backend Price */}
+                                    <div className="mt-5 rounded-2xl bg-muted/60 p-4 border border-border/60">
+                                        {priceLabel ? (
+                                            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                                                <span
+                                                    data-testid={`${testIdPrefix}-price-${item.guidId || item.id}`}
+                                                    className="font-serif text-4xl font-bold tracking-tight text-foreground"
+                                                >
+                                                    {priceLabel}
+                                                </span>
+                                                <span className="text-xs font-semibold text-muted-foreground">
+                                                    {(item.currency || "USD").toUpperCase()}{" "}
+                                                    {durationShort ?? ""}
+                                                </span>
+                                            </div>
+                                        ) : (
+                                            <span className="text-sm font-semibold text-foreground">
+                                                Price confirmed at checkout
+                                            </span>
+                                        )}
+                                        {item.plan && (
+                                            <p className="mt-1 text-xs text-muted-foreground">
+                                                Tier: {item.plan}
+                                            </p>
+                                        )}
+                                    </div>
 
-                                    {item.plan && (
-                                        <p className="text-sm text-slate-500">Plan: {item.plan}</p>
-                                    )}
-
-                                    {item.features && (
-                                        <div
-                                            className="mt-1 max-h-88 overflow-y-auto rounded-lg border border-slate-100 bg-slate-50/60 p-3 pr-2 text-sm text-slate-700 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300"
-                                            style={{ fontSize: style?.bodyFontSize }}
-                                            dangerouslySetInnerHTML={{ __html: item.features }}
-                                        />
+                                    {/* Included Features from Backend Record */}
+                                    {parsedFeatures.length > 0 ? (
+                                        <ul className="mt-6 space-y-2.5 text-xs sm:text-sm text-foreground/90 flex-1">
+                                            {parsedFeatures.map((feat, idx) => (
+                                                <li key={`${item.id}-feat-${idx}`} className="flex items-start gap-2.5">
+                                                    <CheckCircle2
+                                                        className="mt-0.5 h-4 w-4 shrink-0 text-secondary"
+                                                        aria-hidden="true"
+                                                    />
+                                                    <span>{feat}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    ) : (
+                                        <p className="mt-6 text-xs sm:text-sm text-muted-foreground flex-1">
+                                            Includes {pathwayLabel} examination practice, clinical rationales, and learner dashboard analytics for the active subscription term.
+                                        </p>
                                     )}
                                 </div>
 
-                                <div className="px-5 pb-5 pt-1">
+                                <div className="mt-8 pt-4 border-t border-border/60">
                                     <button
                                         type="button"
+                                        data-testid={`select-plan-${item.guidId || item.id}`}
                                         onClick={() => openTransparentCheckoutReview(item)}
-                                        className="w-full rounded-lg px-4 py-2.5 text-sm font-semibold shadow transition-opacity hover:opacity-90"
-                                        style={{
-                                            background: footerBg,
-                                            color: footerColor,
-                                            fontSize: style?.footerButtonFontSize,
-                                        }}
+                                        className={`w-full rounded-xl px-5 py-3 text-sm font-semibold shadow-xs transition-colors cursor-pointer ${
+                                            isHighlighted
+                                                ? "bg-[#0F766E] hover:bg-[#115E59] text-white"
+                                                : "bg-[#142B4A] hover:bg-[#142B4A]/90 dark:bg-slate-800 dark:hover:bg-slate-700 text-white"
+                                        }`}
                                     >
                                         {footerText}
                                     </button>
-                                    <p className="mt-2 text-center text-[11px] text-slate-500">
-                                        Review full commercial, renewal, and cancellation terms before payment.
+                                    <p className="mt-2.5 flex items-center justify-center gap-1.5 text-center text-[11px] text-muted-foreground">
+                                        <ShieldCheck className="h-3.5 w-3.5 text-secondary shrink-0" aria-hidden="true" />
+                                        <span>Review commercial, renewal &amp; cancellation terms before payment</span>
                                     </p>
                                 </div>
-                            </div>
-                        </div>
-                    );
-                })}
-            </div>
+                            </article>
+                        );
+                    })}
+                </div>
+            )}
 
+            {/* 11-POINT TRANSPARENT CHECKOUT REVIEW & DISCLOSURE MODAL (PHASE 1 DECISION C PRESERVED) */}
             {reviewItem && (
                 <div
                     className="fixed inset-0 z-[10020] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
@@ -305,13 +621,13 @@ export default function SubscriptionItem({
                     aria-modal="true"
                     aria-labelledby="transparent-checkout-title"
                 >
-                    <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl">
-                        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-900 px-6 py-4 text-white">
+                    <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl">
+                        <div className="flex items-center justify-between border-b border-slate-800 bg-[#142B4A] px-6 py-4 text-white">
                             <div>
-                                <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-300">
+                                <p className="text-[11px] font-bold uppercase tracking-wider text-teal-300">
                                     {APP_NAME} Transparent Checkout Disclosure
                                 </p>
-                                <h3 id="transparent-checkout-title" className="text-lg font-bold">
+                                <h3 id="transparent-checkout-title" className="text-lg font-serif font-bold">
                                     Review Commercial Terms Before Checkout
                                 </h3>
                             </div>
@@ -320,49 +636,64 @@ export default function SubscriptionItem({
                                 onClick={closeTransparentCheckoutReview}
                                 disabled={isSubmitting}
                                 aria-label="Close checkout review"
-                                className="rounded-lg border border-white/20 px-2.5 py-1 text-sm font-bold text-white hover:bg-white/10 disabled:opacity-40"
+                                className="rounded-lg border border-white/20 px-2.5 py-1 text-sm font-bold text-white hover:bg-white/10 disabled:opacity-40 cursor-pointer"
                             >
                                 ✕
                             </button>
                         </div>
 
                         <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5 text-sm">
-                            <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-4">
-                                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            {!user && (
+                                <div className="rounded-xl border border-amber-300 dark:border-amber-700/80 bg-amber-50 dark:bg-amber-950/40 p-3.5 text-xs text-amber-950 dark:text-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <span>
+                                        <strong>Candidate Sign-In Recommended:</strong> Sign in to link this {pathwayLabel} subscription directly to your {APP_NAME} account.
+                                    </span>
+                                    <Link
+                                        href={`/dashboards/${safeDashboardSlug}/auth/login`}
+                                        className="shrink-0 rounded-lg bg-[#142B4A] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#142B4A]/90 text-center"
+                                    >
+                                        Sign In
+                                    </Link>
+                                </div>
+                            )}
+
+                            <div className="rounded-xl border border-secondary/30 bg-secondary/8 p-4">
+                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                     <div>
-                                        <span className="text-xs font-semibold uppercase text-slate-500">1. Subscription Plan Name</span>
-                                        <p className="font-bold text-slate-900">{reviewItem.name} ({pathwayLabel})</p>
+                                        <span className="text-xs font-semibold uppercase text-muted-foreground">1. Subscription Plan Name</span>
+                                        <p className="font-bold text-foreground">{reviewItem.name} ({pathwayLabel})</p>
                                     </div>
                                     <div>
-                                        <span className="text-xs font-semibold uppercase text-slate-500">3. Price &amp; Currency</span>
-                                        <p className="font-bold text-slate-900">
-                                            {formatAmount(reviewItem.amount, reviewItem.currency) ?? "Displayed at Provider Checkout"}{" "}
-                                            <span className="text-xs font-normal text-slate-600">
+                                        <span className="text-xs font-semibold uppercase text-muted-foreground">3. Price &amp; Currency</span>
+                                        <p className="font-bold text-foreground">
+                                            {formatSubscriptionAmount(reviewItem.amount ?? reviewItem.planPrice, reviewItem.currency) ?? "Displayed at Provider Checkout"}{" "}
+                                            <span className="text-xs font-normal text-muted-foreground">
                                                 ({reviewItem.currency || "USD"})
                                             </span>
                                         </p>
                                     </div>
                                     <div>
-                                        <span className="text-xs font-semibold uppercase text-slate-500">4. Billing Frequency / Access Term</span>
-                                        <p className="font-semibold text-slate-800">
-                                            {reviewItem.duration ||
-                                                formatDuration(reviewItem.priceDuration as unknown as number)?.replace(/^\/\s*/, "") ||
-                                                reviewItem.plan ||
-                                                "Standard Plan Term"}
+                                        <span className="text-xs font-semibold uppercase text-muted-foreground">4. Billing Frequency / Access Term</span>
+                                        <p className="font-semibold text-foreground">
+                                            {formatSubscriptionDuration(
+                                                reviewItem.priceDuration,
+                                                reviewItem.duration,
+                                                reviewItem.plan
+                                            ).badgeLabel}
                                         </p>
                                     </div>
                                     <div>
-                                        <span className="text-xs font-semibold uppercase text-slate-500">5. Payment Type (Recurring vs. One-Time)</span>
-                                        <p className="font-semibold text-slate-800">
+                                        <span className="text-xs font-semibold uppercase text-muted-foreground">5. Payment Type (Recurring vs. One-Time)</span>
+                                        <p className="font-semibold text-foreground">
                                             {reviewItem.type || "Provider-Managed Subscription Term (Auto-Renew Configurable)"}
                                         </p>
                                     </div>
                                 </div>
                             </div>
 
-                            <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-700">
+                            <div className="space-y-3 rounded-xl border border-border bg-muted/40 p-4 text-xs leading-relaxed text-muted-foreground">
                                 <div>
-                                    <p className="font-bold text-slate-900">2. Included Features &amp; Entitlements</p>
+                                    <p className="font-bold text-foreground">2. Included Features &amp; Entitlements</p>
                                     <p>
                                         Grants active learner entitlement to the <strong>{pathwayLabel}</strong> study pathway ({reviewItem.name}
                                         {reviewItem.description ? ` — ${reviewItem.description}` : ""}), including the {pathwayLabel} practice question bank, detailed clinical rationales, and performance analytics for the duration of the active term.
@@ -370,67 +701,67 @@ export default function SubscriptionItem({
                                 </div>
 
                                 <div>
-                                    <p className="font-bold text-slate-900">6. Trial Duration &amp; Conversion Terms</p>
+                                    <p className="font-bold text-foreground">6. Trial Duration &amp; Conversion Terms</p>
                                     <p>
                                         No hidden free trial or automatic trial-to-paid conversion is applied by {APP_NAME}. Your paid access term starts only after payment is authorized on the payment provider checkout screen.
                                     </p>
                                 </div>
 
                                 <div>
-                                    <p className="font-bold text-slate-900">7. Renewal Conditions</p>
+                                    <p className="font-bold text-foreground">7. Renewal Conditions</p>
                                     <p>
                                         Whether a plan auto-renews is governed by the payment provider session and recorded on your subscription record (<code>Auto Renew: Yes / No</code> in <em>My Subscriptions</em>). When auto-renewal is active, the plan renews at the standard plan price at the end of the current validity period unless cancelled before the renewal date.
                                     </p>
                                 </div>
 
                                 <div>
-                                    <p className="font-bold text-slate-900">8. Cancellation Procedure</p>
+                                    <p className="font-bold text-foreground">8. Cancellation Procedure</p>
                                     <p>
                                         You may review your active plan, validity dates, and renewal status at any time under <strong>Dashboard → Subscriptions → My Subscriptions</strong> (<code>/dashboards/{safeDashboardSlug}/vista/subscriptions/packages</code>), or request cancellation by contacting <strong>{EMAILS.SUPPORT}</strong> with your Subscription ID.
                                     </p>
                                 </div>
 
                                 <div>
-                                    <p className="font-bold text-slate-900">9. Refund Policy &amp; Applicable Conditions</p>
+                                    <p className="font-bold text-foreground">9. Refund Policy &amp; Applicable Conditions</p>
                                     <p>
                                         No charge is made if you cancel or close checkout before completing payment. Post-purchase billing inquiries or refund requests are reviewed by {APP_NAME} Support at <strong>{EMAILS.SUPPORT}</strong>; please include your Subscription ID and payment provider receipt.
                                     </p>
                                 </div>
 
                                 <div>
-                                    <p className="font-bold text-slate-900">10. Additional Charges or Limitations</p>
+                                    <p className="font-bold text-foreground">10. Additional Charges or Limitations</p>
                                     <p>
                                         {APP_NAME} does not add hidden platform fees, deceptive defaults, or preselected paid upgrades. Any applicable local taxes or currency conversion fees are disclosed by the payment provider before you authorize payment. Entitlements are scoped to the selected pathway ({pathwayLabel}).
                                     </p>
                                 </div>
 
                                 <div>
-                                    <p className="font-bold text-slate-900">11. Expiration &amp; Failed Payment Behavior</p>
+                                    <p className="font-bold text-foreground">11. Expiration &amp; Failed Payment Behavior</p>
                                     <p>
                                         When a subscription reaches its <code>Valid Until</code> date without renewal or if a renewal payment fails, the backend transitions your subscription from <code>Active</code>, full exam access reverts to limited preview access, and your saved exam history and analytics remain preserved in your account.
                                     </p>
                                 </div>
                             </div>
 
-                            <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-300 bg-white p-3.5 text-xs font-medium text-slate-800 hover:border-indigo-500">
+                            <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-background p-3.5 text-xs font-medium text-foreground hover:border-secondary">
                                 <input
                                     type="checkbox"
                                     checked={termsAccepted}
                                     onChange={(e) => setTermsAccepted(e.target.checked)}
-                                    className="mt-0.5 h-4 w-4 shrink-0 accent-indigo-600"
+                                    className="mt-0.5 h-4 w-4 shrink-0 accent-[#0F766E]"
                                 />
                                 <span>
-                                    I have reviewed and understand the plan name, included {pathwayLabel} features, price ({formatAmount(reviewItem.amount, reviewItem.currency) ?? reviewItem.currency ?? "USD"}), billing duration, renewal conditions, cancellation procedure, refund policy, and expiration terms.
+                                    I have reviewed and understand the plan name, included {pathwayLabel} features, price ({formatSubscriptionAmount(reviewItem.amount ?? reviewItem.planPrice, reviewItem.currency) ?? reviewItem.currency ?? "USD"}), billing duration, renewal conditions, cancellation procedure, refund policy, and expiration terms.
                                 </span>
                             </label>
                         </div>
 
-                        <div className="flex flex-col-reverse items-center justify-end gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4 sm:flex-row">
+                        <div className="flex flex-col-reverse items-center justify-end gap-3 border-t border-border bg-muted/30 px-6 py-4 sm:flex-row">
                             <button
                                 type="button"
                                 onClick={closeTransparentCheckoutReview}
                                 disabled={isSubmitting}
-                                className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 sm:w-auto"
+                                className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-40 sm:w-auto cursor-pointer"
                             >
                                 Cancel — Do Not Proceed
                             </button>
@@ -438,7 +769,7 @@ export default function SubscriptionItem({
                                 type="button"
                                 onClick={handleConfirmSubscribe}
                                 disabled={!termsAccepted || isSubmitting}
-                                className="w-full rounded-lg bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+                                className="w-full rounded-xl bg-[#0F766E] px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#115E59] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto cursor-pointer"
                             >
                                 {isSubmitting ? "Initiating Authoritative Checkout…" : "Proceed to Authoritative Checkout"}
                             </button>
@@ -449,7 +780,3 @@ export default function SubscriptionItem({
         </div>
     );
 }
-
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// The End By : B.L.S.M.C ;  Skewblanc - The Winds Chase Us ⚓
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -35,20 +35,20 @@ export const USER_CUSTOM_COLORS_KEY = "userCustomColors";
 
 interface ThemeContextType {
   theme: Record<ThemeTarget, ThemeValue>;
-customColors: CustomColors | null;
+  customColors: CustomColors | null;
   setTheme: (target: ThemeTarget, value: ThemeValue) => void;
   setCustomColors: (colors: Partial<CustomColors>) => void;
   resetCustomColors: () => void;
-  toggleTheme: (target: ThemeTarget) => void;
+  toggleTheme: (target?: ThemeTarget) => void;
 }
 
 const defaultTheme: Record<ThemeTarget, ThemeValue> = {
-  global: "default",
-  navbar: "default",
-  leftSidebar: "default",
-  rightSidebar: "default",
-  content: "default",
-  footer: "default",
+  global: "light",
+  navbar: "light",
+  leftSidebar: "light",
+  rightSidebar: "light",
+  content: "light",
+  footer: "light",
 };
 
 
@@ -56,17 +56,13 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const [theme, setThemeState] = useState<Record<ThemeTarget, ThemeValue>>(defaultTheme);
-const [customColors, setCustomColorsState] =
-  useState<CustomColors | null>(null);
+  const [customColors, setCustomColorsState] = useState<CustomColors | null>(null);
 
-  
-  const effectiveColors: CustomColors =
-  customColors ?? DEFAULT_THEME_COLORS;
+  const effectiveColors: CustomColors = customColors ?? DEFAULT_THEME_COLORS;
 
   // Load persisted settings
   useEffect(() => {
     // Safely parse a stored JSON value, ignoring corrupted / legacy values
-    // (e.g. a raw string like "light" written by an older version).
     const safeParse = <T,>(raw: string | null): T | null => {
       if (!raw) return null;
       try {
@@ -99,7 +95,6 @@ const [customColors, setCustomColorsState] =
     }
   }, []);
 
-
   const getSystemTheme = (): ThemeValue => {
     if (typeof window !== "undefined" && window.matchMedia) {
       return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
@@ -110,16 +105,18 @@ const [customColors, setCustomColorsState] =
   // Save and apply theme
   useEffect(() => {
     const root = document.documentElement;
-const effectiveTheme =
-  theme.global === "system"
-    ? getSystemTheme()
-    : theme.global === "default"
-      ? "light"
-      : theme.global;
+    const effectiveTheme: ThemeValue =
+      theme.global === "dark"
+        ? "dark"
+        : theme.global === "system"
+          ? getSystemTheme()
+          : "light";
 
     // Apply global theme classes
     root.classList.remove("light", "dark");
     root.classList.add(effectiveTheme);
+    document.body.classList.remove("light", "dark");
+    document.body.classList.add(effectiveTheme);
     document.body.dataset.theme = effectiveTheme;
 
     // Define proper fallback light/dark colors for all components
@@ -200,9 +197,10 @@ const resetCustomColors = () => {
 };
 
 
-  const toggleTheme = (target: ThemeTarget) => {
+  const toggleTheme = (target: ThemeTarget = "global") => {
     const current = theme[target];
-    const next = current === "dark" ? "light" : current === "light" ? "dark" : getSystemTheme();
+    const isDark = current === "dark";
+    const next: ThemeValue = isDark ? "light" : "dark";
     setTheme(target, next);
   };
 
