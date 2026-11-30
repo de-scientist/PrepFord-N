@@ -88,6 +88,21 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "lh3.googleusercontent.com" },
     ],
   },
+  async rewrites() {
+    return [
+      { source: "/subscriptions", destination: "/pages/subscriptions" },
+      { source: "/testimonials", destination: "/pages/reviews" },
+      { source: "/faq", destination: "/pages/faqs" },
+      { source: "/about", destination: "/pages/about-us" },
+      { source: "/contact", destination: "/pages/contact-us" },
+      { source: "/sign-in", destination: "/auth/login" },
+      { source: "/sign-up", destination: "/auth/register" },
+      { source: "/courses", destination: "/pages/entrance" },
+      { source: "/cart", destination: "/pages/subscriptions" },
+      { source: "/study-guide", destination: "/pages/notes" },
+      { source: "/study-guide/:path*", destination: "/pages/notes" },
+    ];
+  },
 };
 
 export default nextConfig;

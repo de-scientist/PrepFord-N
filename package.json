@@ -6,7 +6,9 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "npx tsx --test tests/*.test.ts",
+    "test:parity": "npx tsx --test tests/preform-parity.test.ts"
   },
   "dependencies": {
     "@lexical/code": "^0.39.0",
