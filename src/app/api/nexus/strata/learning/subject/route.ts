@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
+import { verifyCatalogueMutationAuthorization } from "@/lib/auth/catalogueAuthorization";
 import {
   resolveNclexCourseGuid,
   isAllowedNclexIdentifier,
@@ -32,6 +33,10 @@ async function forwardToBackend(
     let body: unknown = {};
     if (method !== "GET") {
       body = await req.json().catch(() => ({}));
+      const auth = await verifyCatalogueMutationAuthorization(req, method, body);
+      if (!auth.authorized) {
+        return auth.response!;
+      }
     }
 
     const backendBaseUrl = getBackendBaseUrl();
@@ -43,7 +48,6 @@ async function forwardToBackend(
     const url = `${backendBaseUrl}${backendPath}${queryParams ? `?${queryParams}` : ""}`;
 
     console.log(`🌿 [${STRATA_NAME} Route] Forwarding ${method} To :`, url);
-    if (method !== "GET") console.log("Request Body : ", JSON.stringify(body));
 
     // EXTRACT SESSION HEADERS FIRST
     const castoLine = req.headers.get("x-casto-line");

@@ -813,7 +813,7 @@ export default function StrataExamsPage() {
                     // title={`${strataName.title ?? ""}${strataName.description ? "\n" + strataName.description : ""}`}
                     >
                       <h3 className="text-sm sm:text-lg font-bold text-gray-800 line-clamp-2 break-words leading-tight">
-                        {strataName.title ?? "—"}
+                        {(strataName.title || strataName.name) ?? "—"}
                       </h3>
                     </div>
 

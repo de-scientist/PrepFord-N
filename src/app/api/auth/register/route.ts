@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api"; // helper function to get backend URL
+import { isRedirectResponse } from "@/lib/config/backendTransport";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
 
 // Type definitions for incoming registration request
@@ -34,9 +35,14 @@ export async function POST(req: NextRequest) {
     const backendBaseUrl = getBackendBaseUrl(); // e.g., "http://127.0.0.1:8000"
     const backendUrl = `${backendBaseUrl}/api/castoline/auth/register`;
 
-    // Log request for debugging
-    console.log("💡 [register route] Forwarding POST request to:", backendUrl);
-    console.log("💡 [register route] Request body:", JSON.stringify(body));
+    // Log sanitized request diagnostics (never log credentials, passwords, or PINs)
+    console.log("💡 [register route] Forwarding POST request to:", backendUrl, {
+      loginMethod: body.loginMethod,
+      role: body.role || "user",
+      dashboardName: body.dashboardName || "web",
+      provider: body.provider || "email",
+      hasEmail: Boolean(body.email),
+    });
 
     // Forward request to backend
     const backendResponse = await fetch(backendUrl, {
@@ -60,18 +66,25 @@ export async function POST(req: NextRequest) {
         provider: body.provider || "email",
         challenge: body.challenge,
       }),
+      redirect: "manual",
     });
 
-    // Log backend response status and body
+    if (isRedirectResponse(backendResponse)) {
+      return NextResponse.json(
+        { error: "Registration backend returned an unexpected redirect" },
+        { status: 502 }
+      );
+    }
+
+    // Log backend response status
     console.log("💡 [register route] Backend response status:", backendResponse.status);
     const responseBody = await backendResponse.json().catch(() => ({ error: "Failed to parse backend response" }));
-    console.log("💡 [register route] Backend response body:", responseBody);
 
     // Return response to frontend
     return NextResponse.json(responseBody, { status: backendResponse.status });
   } catch (err: unknown) {
-    console.error("❌ [register route] Registration API route error:", err);
     const message = err instanceof Error ? err.message : "Registration failed";
+    console.error("❌ [register route] Registration API route error:", message);
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

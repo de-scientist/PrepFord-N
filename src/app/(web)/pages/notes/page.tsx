@@ -2,44 +2,29 @@
 
 import Link from "next/link";
 import {
-    ClipboardList,
     Stethoscope,
-    HeartPulse,
     GraduationCap,
-    Award,
-    BookOpen,
-    Syringe,
-    School,
     ArrowRight,
     Layers,
     LucideIcon,
 } from "lucide-react";
 import { useRelativeStrataPrograms } from "@/lib/hooks/nexus/strata/learning/programs/relative/useRelativeStrataPrograms";
+import { EcgHeartbeatSkeleton } from "@/components/ui/ecg-skeleton";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Segment → presentation mapping (icons/colors aren't stored in the DB,
-// so we key visual presentation off the known segment enum values)
-// ─────────────────────────────────────────────────────────────────────────────
 interface SegmentPresentation {
     icon: LucideIcon;
-    accent: string; // gradient classes for the icon badge
-    ring: string;   // hover ring color
+    accent: string;
+    ring: string;
 }
 
 const SEGMENT_PRESENTATION: Record<string, SegmentPresentation> = {
-    ATI_TEAS: { icon: ClipboardList, accent: "from-indigo-500 to-indigo-700", ring: "hover:ring-indigo-400" },
-    HESI_A2: { icon: Stethoscope, accent: "from-sky-500 to-sky-700", ring: "hover:ring-sky-400" },
-    RN_NURSING: { icon: HeartPulse, accent: "from-rose-500 to-rose-700", ring: "hover:ring-rose-400" },
-    LPN_NURSING: { icon: Syringe, accent: "from-emerald-500 to-emerald-700", ring: "hover:ring-emerald-400" },
-    PRE_NURSING: { icon: School, accent: "from-amber-500 to-amber-700", ring: "hover:ring-amber-400" },
-    CERTIFICATION: { icon: Award, accent: "from-purple-500 to-purple-700", ring: "hover:ring-purple-400" },
-    GED: { icon: GraduationCap, accent: "from-teal-500 to-teal-700", ring: "hover:ring-teal-400" },
-    CNA: { icon: BookOpen, accent: "from-orange-500 to-orange-700", ring: "hover:ring-orange-400" },
+    NCLEX_RN: { icon: GraduationCap, accent: "from-[#142B4A] to-[#0F766E]", ring: "hover:ring-[#0F766E]/40" },
+    NCLEX_PN: { icon: Stethoscope, accent: "from-[#0F766E] to-[#0D9488]", ring: "hover:ring-teal-500/40" },
 };
 
 const DEFAULT_PRESENTATION: SegmentPresentation = {
     icon: Layers,
-    accent: "from-slate-500 to-slate-700",
+    accent: "from-slate-600 to-slate-800",
     ring: "hover:ring-slate-400",
 };
 
@@ -80,14 +65,23 @@ export default function EntrancePage() {
                 </div>
 
                 {isLoading && (
-                    <p className="text-center text-slate-400">Loading Programs…</p>
+                    <div className="mx-auto max-w-xl py-8">
+                        <EcgHeartbeatSkeleton label="Loading NCLEX study tracks…" />
+                    </div>
                 )}
 
                 {!isLoading && orderedPrograms.length === 0 && (
-                    <p className="text-center text-slate-400">No Programs Found ⚓</p>
+                    <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+                        <p className="text-base font-bold text-slate-900">
+                            No study tracks found right now
+                        </p>
+                        <p className="mt-2 text-sm text-slate-500">
+                            Access the RN or PN study hub directly from your licensure dashboard.
+                        </p>
+                    </div>
                 )}
 
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 sm:grid-cols-2">
                     {orderedPrograms.map((program) => {
                         const segment = program.segment ?? "";
                         const presentation = SEGMENT_PRESENTATION[segment] ?? DEFAULT_PRESENTATION;

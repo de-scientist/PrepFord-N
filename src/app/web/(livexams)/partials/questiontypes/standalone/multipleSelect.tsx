@@ -8,6 +8,10 @@ import type {
 import { QuestionToolbar } from "../../components/QuestionToolbar";
 import { useLiveExamActionContext } from "@/lib/contexts/web/assessment/live/useLiveExamActionContext";
 import { useClearOnEvent } from "@/lib/hooks/nexus/strata/assessment/learning/exams/live/useClearLiveExamUserAnswers";
+import {
+  getRequiredSataSelectionCount,
+  validateSataSelectionCount,
+} from "@/lib/utils/exams/examContract";
 
 interface Props {
   q: StrataSessionQuestionFull;
@@ -87,14 +91,28 @@ export const MultipleSelectQuestion = ({
 
   useClearOnEvent(q.id, () => setPicked(new Set()));
 
+  const requiredSelectionCount = getRequiredSataSelectionCount(
+    q as unknown as Record<string, unknown>
+  );
+  const sataValidation = validateSataSelectionCount(picked.size, requiredSelectionCount);
+
   const toggle = (optId: number) => {
     const next = new Set(picked);
     if (next.has(optId)) {
       next.delete(optId);
     } else {
+      // Enforce exact selection cap when the question contract specifies an exact count
+      if (requiredSelectionCount !== null && next.size >= requiredSelectionCount) {
+        return;
+      }
       next.add(optId);
     }
     setPicked(next);
+
+    // Do not submit an invalid selection count when the question contract requires an exact count
+    if (requiredSelectionCount !== null && next.size !== requiredSelectionCount) {
+      return;
+    }
 
     // only user-picked data goes to backend — q data is never mutated
     submitAnswer(hideQuestionHeader ? "ActionCaseBasedMultipleSelect" : "ActionMultipleSelect", {
@@ -144,6 +162,23 @@ export const MultipleSelectQuestion = ({
         )}
 
       {/* ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── */}
+
+      {requiredSelectionCount !== null && (
+        <div
+          role={sataValidation.valid ? "status" : "alert"}
+          className={`flex items-center justify-between rounded-lg border px-3 py-1.5 text-xs font-medium ${
+            sataValidation.valid
+              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+              : "border-amber-200 bg-amber-50 text-amber-800"
+          }`}
+        >
+          <span>
+            {sataValidation.valid
+              ? `Exact selection requirement met (${picked.size}/${requiredSelectionCount}).`
+              : sataValidation.error}
+          </span>
+        </div>
+      )}
 
       <div className="space-y-1">
         {q.questionOptions?.map((opt: StrataSessionQuestionOption) => {

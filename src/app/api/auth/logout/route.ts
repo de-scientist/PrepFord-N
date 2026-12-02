@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api";
+import { isRedirectResponse } from "@/lib/config/backendTransport";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
 
 export interface LogoutResponse {
@@ -44,14 +45,22 @@ export async function POST(req: NextRequest) {
         "x-casto-badge": req.headers.get("x-casto-badge") ?? "",
       },
       body: JSON.stringify({ target_dashboard: targetDashboard }),
+      redirect: "manual",
     });
+
+    if (isRedirectResponse(backendResponse)) {
+      return NextResponse.json(
+        { success: false, error: "Logout backend returned an unexpected redirect" },
+        { status: 502 }
+      );
+    }
 
     const responseBody: LogoutResponse =
       await backendResponse.json().catch(() => ({
         error: "Failed to parse backend Response 💎",
       }));
 
-    console.log("Backend response body:", responseBody);
+    console.log("🚪 Logout backend response status:", backendResponse.status);
 
     return NextResponse.json(responseBody, {
       status: backendResponse.status,

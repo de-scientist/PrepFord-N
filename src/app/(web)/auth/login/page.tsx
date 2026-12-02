@@ -1,41 +1,51 @@
-// SkewLine\castoline\src\app\web\(auth)\login\page.tsx
-'use client'
+"use client";
 
-import { useState, useCallback } from 'react'
-import Link from 'next/link'
-import 'react-phone-number-input/style.css'
-import { FcGoogle } from 'react-icons/fc'
-import { FaEye, FaEyeSlash } from 'react-icons/fa'
-import { FiCheckCircle } from 'react-icons/fi'
-import { APP_NAME } from '@/lib/config/config'
-import { login, LoginCredentials } from '@/lib/services/auth/loginService' //  use your authService.ts which calls apiFetch to login - avoid direct axios calls to backend
-import { useEffect } from 'react'
-import Image from 'next/image'
-import { session } from '@/lib/services/auth/sessionService'
-import { useSearchParams } from 'next/navigation'
-import { redirectToSocialProvider } from '@/lib/services/auth/socialService'
+import { useState, useCallback, useEffect, Suspense } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { FcGoogle } from "react-icons/fc";
+import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
+import { login, LoginCredentials } from "@/lib/services/auth/loginService";
+import { session } from "@/lib/services/auth/sessionService";
+import { redirectToSocialProvider } from "@/lib/services/auth/socialService";
+import { AuthSplitLayout } from "@/components/auth/AuthSplitLayout";
+import { DevAuthQuickPanel } from "@/components/auth/DevAuthQuickPanel";
+import { EcgHeartbeatSkeleton } from "@/components/ui/ecg-skeleton";
+import {
+  resolveSafeReturnPath,
+  validateEmail,
+  validatePassword,
+} from "@/lib/auth/authValidation";
 
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+const DEFAULT_LANDING_PATH = "/pages/entrance";
 
-import { Suspense } from 'react'
-
-// Extract searchParams logic into a child
 function LoginSearchParamsHandler({
   onRegistered,
   onSocialError,
+  onReturnPath,
 }: {
   onRegistered: (email: string, message: string) => void;
   onSocialError: (message: string) => void;
+  onReturnPath: (path: string) => void;
 }) {
   const searchParams = useSearchParams();
-  const justRegistered = searchParams.get('registered') === 'true';
-  const registeredEmail = searchParams.get('email') ?? '';
+  const justRegistered = searchParams.get("registered") === "true";
+  const registeredEmail = searchParams.get("email") ?? "";
+  const rawReturn =
+    searchParams.get("next") ??
+    searchParams.get("returnUrl") ??
+    searchParams.get("redirect");
+
+  useEffect(() => {
+    onReturnPath(resolveSafeReturnPath(rawReturn, DEFAULT_LANDING_PATH));
+  }, [rawReturn, onReturnPath]);
 
   useEffect(() => {
     if (justRegistered && registeredEmail) {
+      const decoded = decodeURIComponent(registeredEmail);
       onRegistered(
-        decodeURIComponent(registeredEmail),
-        `Account created successfully ⚓ You can now log in as ${decodeURIComponent(registeredEmail)}`
+        decoded,
+        `Account created successfully. You can now sign in with ${decoded}.`
       );
     }
   }, [justRegistered, registeredEmail, onRegistered]);
@@ -44,47 +54,45 @@ function LoginSearchParamsHandler({
     const match = document.cookie.match(/(?:^|; )socialError=([^;]*)/);
     if (match) {
       onSocialError(decodeURIComponent(match[1]));
-      // clear it so refresh/back doesn't re-show a stale error
-      document.cookie = 'socialError=; path=/; max-age=0';
+      document.cookie = "socialError=; path=/; max-age=0";
     }
   }, [onSocialError]);
 
   return null;
 }
 
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-// Main Login Page User Inputs and Logic
 export default function WebLoginPage() {
   const [form, setForm] = useState({
-    email: '',
-    password: '',
-    pin: '',
-    phone: '',
+    email: "",
+    password: "",
     remember: false,
-  })
+  });
 
-  // ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
+  const [returnPath, setReturnPath] = useState(DEFAULT_LANDING_PATH);
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState('')
-  const [success, setSuccess] = useState('')
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
-  const [showPassword, setShowPassword] = useState(false)
+  const role = "Learner";
 
-  const loginMethod: "password" | "pin" = "password";
+  const handleSocialClick = (
+    provider: Parameters<typeof redirectToSocialProvider>[0]["provider"]
+  ) => {
+    redirectToSocialProvider({
+      provider,
+      context: "login",
+      redirectPath: returnPath,
+    }).catch(() => {
+      setError("Could not start social sign-in. Please try again.");
+    });
+  };
 
-  const role = "Learner"; // hidden, fixed role
-  const LANDING_PATH = "/pages/entrance"; // Landing page
-
-  const handleSocialClick = (provider: Parameters<typeof redirectToSocialProvider>[0]['provider']) => {
-    redirectToSocialProvider({ provider, context: 'login', redirectPath: LANDING_PATH }).catch((err) => {
-      console.error(`Social redirect (${provider}) failed:`, err)
-      setError('Could not start social sign-in. Please try again.')
-    })
-  }
   const handleRegisteredRedirect = useCallback((email: string, message: string) => {
-    setForm(prev => ({ ...prev, email }));
+    setForm((prev) => ({ ...prev, email }));
     setSuccess(message);
   }, []);
 
@@ -92,358 +100,328 @@ export default function WebLoginPage() {
     setError(message);
   }, []);
 
-  // Check if user is already authenticated for him to avoid login again
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value, type, checked } = e.target
-    setForm(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value,
-    }))
-  }
+  const handleReturnPath = useCallback((path: string) => {
+    setReturnPath(path);
+  }, []);
 
-  // ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  // Check if the User in Logged In
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value, type, checked } = e.target;
+    setForm((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+    if (name === "email" || name === "password") {
+      setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
+    }
+  };
+
   useEffect(() => {
+    let cancelled = false;
     const checkAuth = async () => {
       try {
-        const data = await session.check()
-
-        // 🔹 Debug log only
-        console.log("➡️ Login status check :", {
-          logged_in: data.logged_in,
-          // user_id: data.user_id,
-          // user_email: data.user_email,
-          redirect_url: data.redirect_url,
-        })
-
-        //  Only update state
-        setIsAuthenticated(!!data.logged_in)
-      } catch (err) {
-        console.error("Session check failed:", err)
-        setIsAuthenticated(false)
+        const data = await session.check();
+        if (!cancelled) {
+          setIsAuthenticated(Boolean(data.logged_in));
+        }
+      } catch {
+        if (!cancelled) setIsAuthenticated(false);
+      } finally {
+        if (!cancelled) setCheckingSession(false);
       }
+    };
+    checkAuth();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setSuccess("");
+
+    const emailCheck = validateEmail(form.email);
+    const passwordCheck = validatePassword(form.password);
+    if (!emailCheck.valid || !passwordCheck.valid) {
+      setFieldErrors({
+        email: emailCheck.error,
+        password: passwordCheck.error,
+      });
+      return;
     }
 
-    checkAuth()
-  }, []) // ❗ no router dependency
-
-  // ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-  // Handle login submission using authService.ts
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsLoading(true)
-    setError('')
-
+    setIsLoading(true);
     try {
-      // Build credentials object based on selected login method
-      let credentials: LoginCredentials;
+      const credentials: LoginCredentials = {
+        email: form.email.trim(),
+        password: form.password,
+        pin: "",
+        loginMethod: "password",
+        LoginProvider: "email",
+        loginProviderPayload: "Void",
+        dashboardName: "web",
+        role,
+        challenge: "learner.login.skew8lancasto",
+        remember: form.remember,
+      };
 
-      if (loginMethod === "password") {
-        credentials = {
-          email: form.email,
-          password: form.password,
-          pin: "",              // not used for password login
-          loginMethod: "password",
-          LoginProvider: "email",
-          loginProviderPayload: "Void",
-          dashboardName: "web", // hardcoded
-          role: role,           // Predefined
-          challenge: "learner.login.skew8lancasto",
-          remember: form.remember,
-        }
-      } else {
-        credentials = {
-          email: form.email,
-          password: "",         // not used for pin login
-          pin: form.pin!,
-          loginMethod: "pin",
-          LoginProvider: "email",
-          loginProviderPayload: "Void",
-          dashboardName: "web", // hardcoded
-          role: role,           // from dropdown
-          challenge: "learner.login.skew8lancasto",
-          remember: form.remember,
-        }
-      }
-
-      // Call authService login function 
-      const data = await login(credentials); // LoginResponse object already
+      const data = await login(credentials);
 
       if (data?.error) {
-        console.warn("⚠️ Login error (400 body):", data.error, data);
-        setError(data.error)
-        setSuccess('')
-        return
+        setError(data.error);
+        setSuccess("");
+        return;
       }
 
-      setSuccess("Login Successful ! Redirecting . . . ⚓")
-      setError('')
+      if (!data?.casto_line && !data?.casto_badge && !data?.redirect_url) {
+        setError("Sign-in could not be verified. Please check your credentials and try again.");
+        return;
+      }
+
+      setSuccess("Signed in successfully. Redirecting to your learning workspace…");
+      setError("");
       setTimeout(() => {
-        window.location.assign(LANDING_PATH)
-      }, 800)
-      return
-
+        window.location.assign(returnPath);
+      }, 600);
     } catch (err: unknown) {
-      console.error("Login failed:", err)
-      setError(err instanceof Error ? err.message : "Login failed. Please try again.")
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to sign in right now. Please try again."
+      );
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
-  // ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-  // Render the login form
   return (
-    <div className="flex flex-col items-center justify-center bg-gradient-to-br from-blue-300 to-white px-4 py-8">
-
+    <AuthSplitLayout
+      mode="login"
+      title="Welcome back"
+      subtitle="Sign in to continue your NCLEX-RN or NCLEX-PN preparation."
+    >
       <Suspense fallback={null}>
-        <LoginSearchParamsHandler onRegistered={handleRegisteredRedirect} onSocialError={handleSocialError} />
+        <LoginSearchParamsHandler
+          onRegistered={handleRegisteredRedirect}
+          onSocialError={handleSocialError}
+          onReturnPath={handleReturnPath}
+        />
       </Suspense>
 
-      {/* App Title / Branding */}
-      <div className="flex flex-col items-center justify-center mb-3 text-center">
-        <div className="flex items-center justify-center gap-2">
-          <span className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-gray-500 drop-shadow-md">
-            Welcome to
-          </span>
-          <h1 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-blue-800 drop-shadow-md">
-            {APP_NAME}
-          </h1>
-          <FiCheckCircle
-            className="text-green-500 text-xl md:text-2xl drop-shadow-sm"
-            title="Verified"
-          />
-        </div>
-
-        <p className="text-xs text-gray-600 mt-1">
-          Your trusted platform for streamlined access to all Nursing Resources .
-        </p>
-      </div>
-
-      {/* Login Card Container */}
-      <div className="max-w-5xl w-full bg-white rounded-2xl shadow-2xl grid grid-cols-1 md:grid-cols-2 overflow-hidden">
-
-
-        {/* LEFT SIDE: Full Image Background + Text at Bottom */}
-        <div className="hidden md:flex relative w-full h-full items-end justify-center overflow-hidden">
-          {/* Background Image */}
-          <Image
-            src="/web/auth/login/loginFoto.jpg"
-            alt="Welcome"
-            layout="fill"
-            objectFit="cover"
-            priority
-            className="z-0"
-          />
-
-          {/* Top Social Login Buttons Overlay DESKTOP */}
-          <div className="absolute top-0 left-0 z-10 w-full p-4">
-            <div className="bg-black/30 backdrop-blur-md rounded-2xl p-4 shadow-lg">
-              <p className="text-center text-white text-xs font-semibold tracking-wide uppercase mb-3 drop-shadow-md">
-                Sign in with
+      {checkingSession ? (
+        <EcgHeartbeatSkeleton label="Checking your clinical session…" />
+      ) : isAuthenticated ? (
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-6 space-y-4 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+          <div className="flex items-start gap-3">
+            <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" />
+            <div>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                You are already signed in
+              </h2>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                Continue directly to your programme selector or nursing dashboard.
               </p>
-              <button
-                type="button"
-                className="w-full flex items-center justify-center gap-2 bg-white/90 border border-gray-300 px-4 py-2.5 rounded-lg hover:bg-white transition text-gray-700 font-semibold text-sm"
-                onClick={() => handleSocialClick('google')}
-              >
-                <FcGoogle className="text-xl" />
-                Continue with Google (Gmail)
-              </button>
             </div>
           </div>
 
-          {/* Bottom Text Overlay */}
-          <div className="z-10 w-full p-8 bg-gradient-to-t from-black/70 via-black/40 to-transparent text-white text-center">
-            {isAuthenticated ? (
-              <>
-                <h2 className="text-3xl font-extrabold drop-shadow-lg">Welcome Back !</h2>
-                <p className="text-sm mt-2 drop-shadow-md">
-                  You&apos;re already signed in. Ready to dive into {APP_NAME}?
-                </p>
-              </>
-            ) : (
-              <>
-                <h2 className="text-3xl font-extrabold drop-shadow-lg">Hello, there !</h2>
-                <p className="text-sm mt-2 drop-shadow-md">
-                  Sign in to continue exploring {APP_NAME}. Secure. Fast. Reliable.
-                </p>
-              </>
-            )}
-          </div>
-        </div>
-
-        <div className="w-full px-2 md:px-4 py-3 space-y-2 border-l border-gray-200">
-
-          {/* Mobile-only Social Login Buttons (hidden on md+, shown inside photo panel instead) */}
-          <div className="md:hidden">
-            <button
-              type="button"
-              className="w-full flex items-center justify-center gap-2 bg-white/90 border border-gray-300 px-4 py-2.5 rounded-lg hover:bg-white transition text-gray-700 font-semibold text-sm"
-              onClick={() => handleSocialClick('google')}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <Link
+              href="/dashboards/nclex-rn"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#142B4A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1B3A63] transition"
             >
-              <FcGoogle className="text-xl" />
-              Continue with Google (Gmail)
-            </button>
+              NCLEX-RN Dashboard
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/dashboards/nclex-pn"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#115E59] transition"
+            >
+              NCLEX-PN Dashboard
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
 
-          <div className="text-center text-md">
-            <span className="font-medium text-transparent bg-clip-text bg-gradient-to-r from-yellow-800 via-gray-300 to-green-600 bg-[length:200%_100%] [animation:shimmer_3s_linear_infinite]">
+          <Link
+            href={returnPath}
+            className="block text-center text-xs font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white underline underline-offset-4"
+          >
+            Continue to Programme Entrance
+          </Link>
+        </div>
+      ) : (
+        <div className="space-y-5">
+          {/* Social Sign-In */}
+          <button
+            type="button"
+            onClick={() => handleSocialClick("google")}
+            className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-xs hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] transition cursor-pointer dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <FcGoogle className="text-lg" aria-hidden="true" />
+            Continue with Google
+          </button>
+
+          <div className="relative flex items-center">
+            <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
+            <span className="mx-3 shrink-0 text-xs font-medium uppercase tracking-wider text-slate-400">
               or sign in with email
             </span>
+            <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
           </div>
 
-          <style>{`
-            @keyframes shimmer {
-              0% { background-position: 200% 0; }
-              100% { background-position: -200% 0; }
-            }
-          `}</style>
-          
-          {/* Error Message */}
+          {/* Alerts */}
           {error && (
-            <div className="flex justify-center mt-4">
-              <div className="relative max-w-md w-full bg-yellow-100 border border-red-200 text-red-800 px-4 py-3 rounded-xl shadow-md text-sm flex items-center gap-3">
-
-                <span className="text-red-600 text-base shrink-0">⚓</span>
-
-                <span className="flex-1 leading-tight">
-                  {error}
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => setError("")}
-                  className="absolute top-2 right-2 text-red-800 hover:text-red-700"
-                >
-                  ✕
-                </button>
-              </div>
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
+            >
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" aria-hidden="true" />
+              <span className="flex-1 leading-snug">{error}</span>
             </div>
           )}
 
-          {/* Success Message */}
           {success && (
-            <div className="flex justify-center mt-4">
-              <div className="relative max-w-md w-full bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-xl shadow-md text-sm flex items-center gap-3">
-
-                <FiCheckCircle className="text-green-600 text-base shrink-0" />
-
-                <span className="flex-1 leading-tight">
-                  {success}
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => setSuccess("")}
-                  className="absolute top-2 right-2 text-green-800 hover:text-green-700"
-                >
-                  ✕
-                </button>
-              </div>
+            <div
+              role="status"
+              className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200"
+            >
+              <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              <span className="flex-1 leading-snug">{success}</span>
             </div>
           )}
 
-          {/* If authenticated, show dashboard button */}
-          {isAuthenticated ? (
-            <div className="text-center">
-              <button
-                onClick={() => window.location.assign('/dashboards')}
-                className="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 font-semibold transition"
+          {/* Email & Password Form */}
+          <form onSubmit={handleLogin} noValidate className="space-y-4">
+            <div>
+              <label
+                htmlFor="login-email"
+                className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5"
               >
-                🚀 Dive in &amp; Continue
-              </button>
-              <p className="text-md text-gray-600 mt-3">
-                Your trusted platform for streamlined Nursing Resources  .
-              </p>
-
+                Email address
+              </label>
+              <input
+                id="login-email"
+                type="email"
+                name="email"
+                autoComplete="username"
+                required
+                placeholder="you@example.com"
+                value={form.email}
+                onChange={handleChange}
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? "login-email-error" : undefined}
+                className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0F766E] transition dark:bg-slate-900 dark:text-white ${
+                  fieldErrors.email
+                    ? "border-rose-400 focus:ring-rose-500"
+                    : "border-slate-300 dark:border-slate-700"
+                }`}
+              />
+              {fieldErrors.email && (
+                <p id="login-email-error" className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">
+                  {fieldErrors.email}
+                </p>
+              )}
             </div>
-          ) : (
-            <form onSubmit={handleLogin} className="space-y-4 p-1">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Enter your Email</label>
-                <input
-                  type="email"
-                  name="email"
-                  autoComplete="username"
-                  required
-                  value={form.email}
-                  onChange={handleChange}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-pink-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
 
-              {/* PASSWORD FIELD — always in DOM, hidden when not active */}
-              <div className={`mb-4 relative ${loginMethod !== "password" ? "hidden" : ""}`}>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Enter Your Password
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label
+                  htmlFor="login-password"
+                  className="block text-sm font-semibold text-slate-700 dark:text-slate-200"
+                >
+                  Password
                 </label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    name="password"
-                    autoComplete="current-password"
-                    required={loginMethod === "password"}
-                    value={form.password}
-                    onChange={handleChange}
-                    maxLength={32}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 pr-10 text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute top-2.5 right-3 text-gray-500 hover:text-gray-700"
-                  >
-                    {showPassword ? <FaEyeSlash /> : <FaEye />}
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    id="remember"
-                    name="remember"
-                    checked={form.remember}
-                    onChange={handleChange}
-                    className="accent-blue-600"
-                  />
-                  Remember me
-                </label>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
-              >
-                {isLoading ? 'Logging in . . . ⚓' : 'Submit and Login'}
-              </button>
-
-              {/* Links */}
-              <div className="mt-2 flex flex-row space-x-3 w-full">
                 <Link
                   href="/auth/recovery/password"
-                  className="flex-1 text-center bg-white border border-indigo-600 text-indigo-600 font-semibold py-2 px-1 rounded-lg hover:bg-indigo-50 hover:scale-105 transition-all duration-300"
+                  className="text-xs font-semibold text-[#0F766E] hover:text-[#115E59] dark:text-teal-400"
                 >
-                  Forgot Password ?
-                </Link>
-                <Link
-                  href="/auth/register"
-                  className="flex-1 text-center bg-white border border-indigo-600 text-indigo-600 font-semibold py-2 px-1 rounded-lg hover:bg-indigo-50 hover:scale-105 transition-all duration-300"
-                >
-                  Register Instead ?
+                  Forgot password?
                 </Link>
               </div>
+              <div className="relative">
+                <input
+                  id="login-password"
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  autoComplete="current-password"
+                  required
+                  maxLength={64}
+                  placeholder="Enter your password"
+                  value={form.password}
+                  onChange={handleChange}
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={fieldErrors.password ? "login-password-error" : undefined}
+                  className={`w-full rounded-xl border bg-white px-3.5 py-2.5 pr-11 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0F766E] transition dark:bg-slate-900 dark:text-white ${
+                    fieldErrors.password
+                      ? "border-rose-400 focus:ring-rose-500"
+                      : "border-slate-300 dark:border-slate-700"
+                  }`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              {fieldErrors.password && (
+                <p id="login-password-error" className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">
+                  {fieldErrors.password}
+                </p>
+              )}
+            </div>
 
-            </form>
-          )}
+            <div className="flex items-center justify-between pt-0.5">
+              <label className="inline-flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  id="remember"
+                  name="remember"
+                  checked={form.remember}
+                  onChange={handleChange}
+                  className="h-4 w-4 rounded border-slate-300 accent-[#0F766E]"
+                />
+                Keep me signed in
+              </label>
+            </div>
+
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#142B4A] px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#1B3A63] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed transition cursor-pointer dark:bg-[#0F766E] dark:hover:bg-[#115E59]"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  Signing in…
+                </>
+              ) : (
+                <>
+                  Sign In
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </>
+              )}
+            </button>
+
+            {isLoading && (
+              <EcgHeartbeatSkeleton compact label="Verifying credentials securely…" />
+            )}
+          </form>
+
+          <p className="text-center text-sm text-slate-600 dark:text-slate-400">
+            New to PrepFord?{" "}
+            <Link
+              href="/auth/register"
+              className="font-semibold text-[#0F766E] hover:text-[#115E59] dark:text-teal-400 underline underline-offset-4"
+            >
+              Create an account
+            </Link>
+          </p>
+
+          <DevAuthQuickPanel />
         </div>
-      </div>
-
-    </div>
-  )
+      )}
+    </AuthSplitLayout>
+  );
 }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api"; // helper functions
+import { isRedirectResponse } from "@/lib/config/backendTransport";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
 
 // Type definitions for incoming login request
@@ -43,11 +44,14 @@ export async function POST(req: NextRequest) {
     const backendBaseUrl = getBackendBaseUrl(); // e.g., "http://127.0.0.1:8000"
     const backendUrl = `${backendBaseUrl}/api/castoline/auth/login`;
 
-    // Log the request URL and body for debugging
-    console.log("Making POST request to:", backendUrl);
-    console.log("Request body:", JSON.stringify(body));
+    // Log sanitized request diagnostics for debugging (never log credentials, passwords, or PINs)
+    console.log("Making POST request to:", backendUrl, {
+      loginMethod: body.loginMethod,
+      LoginProvider: body.LoginProvider,
+      hasEmail: Boolean(body.email),
+    });
 
-    // Forward request to the actual backend
+    // Forward request to the actual backend (never follow redirects with credentials or tenant keys)
     const backendResponse = await fetch(backendUrl, {
       method: "POST",
       headers: {
@@ -55,15 +59,21 @@ export async function POST(req: NextRequest) {
         ...(await getSiteHeaders()),
       },
       body: JSON.stringify(body),
+      redirect: "manual",
     });
 
-    // Log the backend response status and body for debugging
+    if (isRedirectResponse(backendResponse)) {
+      return NextResponse.json(
+        { error: "Authentication backend returned an unexpected redirect" },
+        { status: 502 }
+      );
+    }
+
+    // Log the backend response status for debugging
     console.log("Backend Response Status : ", backendResponse.status);
     const responseBody = await backendResponse.json().catch(() => ({
       error: "Failed to Parse Backend Response ⚓",
     }));
-
-    console.log("📌 Backend Response Body : ", responseBody);
 
     const { user, ...rest } = responseBody;
 
@@ -75,8 +85,8 @@ export async function POST(req: NextRequest) {
     }, { status: backendResponse.status });
 
   } catch (err: unknown) {
-    console.error("Login API route error:", err);
     const message = err instanceof Error ? err.message : "Login failed";
+    console.error("Login API route error:", message);
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

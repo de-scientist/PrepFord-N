@@ -1,4 +1,4 @@
-import { apiFetch } from "@/lib/api/api/api";
+import { apiFetch, normalizeApiError } from "@/lib/api/api/api";
 
 // Types for registration credentials
 export type RegisterCredentials = {
@@ -28,8 +28,6 @@ export interface RegisterResponse {
 // Register a new user
 
 export const registerUser = async (data: RegisterCredentials): Promise<RegisterResponse> => {
-  console.log("💡 [registerService] registerUser() called with data:", data);
-
   try {
     const result = await apiFetch<RegisterResponse>("/api/auth/register", {
       method: "POST",
@@ -51,12 +49,10 @@ export const registerUser = async (data: RegisterCredentials): Promise<RegisterR
       }),
     });
 
-    console.log("💡 [registerService] Backend response:", result);
     return result;
   } catch (err: unknown) {
-    console.error("❌ [registerService] registerUser() failed:", err);
-
-    return { error: err instanceof Error ? err.message : "Unknown registration error" };
+    const normalized = normalizeApiError(err);
+    return { error: normalized.message };
   }
 };
 // ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -3,78 +3,47 @@
 
 import Link from "next/link";
 import {
-    ClipboardList,
     Stethoscope,
-    HeartPulse,
     GraduationCap,
-    Award,
-    BookOpen,
-    Syringe,
-    School,
     ArrowRight,
     Layers,
     LucideIcon,
 } from "lucide-react";
 
 import { useRelativeStrataPrograms } from "@/lib/hooks/nexus/strata/learning/programs/relative/useRelativeStrataPrograms";
+import { EcgHeartbeatSkeleton } from "@/components/ui/ecg-skeleton";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Segment presentation
+// Segment presentation (strictly NCLEX-RN & NCLEX-PN)
 // ─────────────────────────────────────────────────────────────────────────────
 
 interface SegmentPresentation {
     icon: LucideIcon;
     accent: string;
     ring: string;
+    subtitle: string;
 }
 
 const SEGMENT_PRESENTATION: Record<string, SegmentPresentation> = {
-    ATI_TEAS: {
-        icon: ClipboardList,
-        accent: "from-indigo-500 to-indigo-700",
-        ring: "hover:ring-indigo-400",
-    },
-    HESI_A2: {
-        icon: Stethoscope,
-        accent: "from-sky-500 to-sky-700",
-        ring: "hover:ring-sky-400",
-    },
-    RN_NURSING: {
-        icon: HeartPulse,
-        accent: "from-rose-500 to-rose-700",
-        ring: "hover:ring-rose-400",
-    },
-    LPN_NURSING: {
-        icon: Syringe,
-        accent: "from-emerald-500 to-emerald-700",
-        ring: "hover:ring-emerald-400",
-    },
-    PRE_NURSING: {
-        icon: School,
-        accent: "from-amber-500 to-amber-700",
-        ring: "hover:ring-amber-400",
-    },
-    CERTIFICATION: {
-        icon: Award,
-        accent: "from-purple-500 to-purple-700",
-        ring: "hover:ring-purple-400",
-    },
-    GED: {
+    NCLEX_RN: {
         icon: GraduationCap,
-        accent: "from-teal-500 to-teal-700",
-        ring: "hover:ring-teal-400",
+        accent: "from-[#142B4A] to-[#0F766E]",
+        ring: "hover:ring-[#0F766E]/40",
+        subtitle: "Registered Nurse (RN) Licensure Preparation",
     },
-    CNA: {
-        icon: BookOpen,
-        accent: "from-orange-500 to-orange-700",
-        ring: "hover:ring-orange-400",
+    NCLEX_PN: {
+        icon: Stethoscope,
+        accent: "from-[#0F766E] to-[#0D9488]",
+        ring: "hover:ring-teal-500/40",
+        subtitle: "Practical / Vocational Nurse (LPN/LVN) Licensure Preparation",
     },
 };
 
 const DEFAULT_PRESENTATION: SegmentPresentation = {
     icon: Layers,
-    accent: "from-slate-500 to-slate-700",
+    accent: "from-slate-600 to-slate-800",
     ring: "hover:ring-slate-400",
+    subtitle: "NCLEX Licensure Preparation",
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -136,20 +105,39 @@ export default function EntrancePage() {
 
                 {/* Loading */}
                 {isLoading && (
-                    <p className="py-8 text-center text-sm text-slate-400">
-                        Loading Programs…
-                    </p>
+                    <div className="mx-auto max-w-xl py-8">
+                        <EcgHeartbeatSkeleton label="Loading NCLEX-RN and NCLEX-PN programmes…" />
+                    </div>
                 )}
 
                 {/* Empty state */}
                 {!isLoading && orderedPrograms.length === 0 && (
-                    <p className="py-8 text-center text-sm text-slate-400">
-                        No Programs Found ⚓
-                    </p>
+                    <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+                        <p className="text-base font-bold text-slate-900">
+                            No programmes are currently available
+                        </p>
+                        <p className="mt-2 text-sm text-slate-500">
+                            You can still explore our NCLEX-RN and NCLEX-PN overview pages directly.
+                        </p>
+                        <div className="mt-5 flex flex-wrap justify-center gap-3">
+                            <Link
+                                href="/nclex-rn"
+                                className="rounded-xl bg-[#142B4A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1B3A63] transition"
+                            >
+                                Explore NCLEX-RN
+                            </Link>
+                            <Link
+                                href="/nclex-pn"
+                                className="rounded-xl bg-[#0F766E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#115E59] transition"
+                            >
+                                Explore NCLEX-PN
+                            </Link>
+                        </div>
+                    </div>
                 )}
 
                 {/* Responsive cards */}
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:gap-6">
+                <div className="mx-auto grid max-w-5xl grid-cols-1 gap-5 sm:grid-cols-2 lg:gap-7">
 
                     {orderedPrograms.map((program) => {
                         const segment = program.segment ?? "";

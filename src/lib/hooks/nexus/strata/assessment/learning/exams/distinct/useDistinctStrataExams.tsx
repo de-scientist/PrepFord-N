@@ -7,7 +7,8 @@ export interface StrataItem {
   id: number;
   guidId: string;
 
-  title: string;
+  title?: string;
+  name?: string;
   description?: string;
 
   target?: string;

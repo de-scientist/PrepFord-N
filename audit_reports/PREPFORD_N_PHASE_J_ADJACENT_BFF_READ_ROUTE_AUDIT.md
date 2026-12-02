@@ -1,0 +1,37 @@
+# PREPFORD-N — PHASE J: ADJACENT BFF READ ROUTE AUDIT
+
+- **Repository:** `C:\Users\gitau\Documents\PrepFord-N`
+- **Audit Scope:** Targeted audit of BFF read routes retrieving assessment results, learner progress, exam attempts/delivery, subscription status, learner profiles, flashcards, study documents, and adjacent catalogue/system endpoints.
+- **Audit Date (UTC):** `2026-12-02`
+
+---
+
+## 1. Targeted BFF Read Route Audit Matrix
+
+| Route Path | Backend Resource | Auth Requirement | Ownership Requirement | Pathway Restriction | Existing Enforcement (Pre-Phase J) | Finding Classification | Phase J Remediation Status |
+|---|---|---|---|---|---|---|---|
+| `/api/nexus/dominion/subscription/package` (`GET`) | `/api/castoline/nexus/subscription/packages/list/*` | **Authenticated Learner** | **Strict Learner Ownership** | Optional NCLEX-RN/PN + bound pathway | None on `GET`; no `redirect: "manual"`; header-presence-only on `POST` | **CONFIRMED SECURITY VULNERABILITY** | **REMEDIATED IN PHASE J** (`verifyLearnerSession`, ownership filter, `systemUsers` pruning, identity param strip, `redirect: "manual"`) |
+| `/api/nexus/strata/assessment/result` (`GET`) | `/api/castoline/strata/assessment/exams/results/list/*` | **Authenticated Learner** | **Strict Learner Ownership** | Strict NCLEX-RN/PN + bound pathway | `verifyLearnerSession` + `results`/`items` filter + `redirect: "manual"`, but missed `users[]` on `absolute` and forwarded identity params | **AUTHORIZATION DESIGN GAP (PARTIAL)** | **REMEDIATED IN PHASE J** (`users[]` group filtering, `userGuidId` check, identity param strip) |
+| `/api/nexus/strata/assessment/exam` (`GET` `live`, `diy`) | `/api/castoline/strata/assessment/exams/list/live`, `/list/diy/live` | **Authenticated Learner** | Learner session / entitlement | NCLEX scope | No `verifyLearnerSession` on `live`/`diy`; no `redirect: "manual"` | **AUTHORIZATION DESIGN GAP** | **REMEDIATED IN PHASE J** (`verifyLearnerSession` on `live`/`diy`, `redirect: "manual"`, removed URL logging) |
+| `/api/users/user` (`GET` `current`) | `/api/castoline/system/user/list/current` | **Authenticated Learner** | Own user profile | N/A | No `verifyLearnerSession`; no `redirect: "manual"`; logged URL | **AUTHORIZATION DESIGN GAP** | **REMEDIATED IN PHASE J** (`verifyLearnerSession`, identity param strip, `redirect: "manual"`) |
+| `/api/users/user` (`GET` `absolute`/`distinct`/`relative`, `POST`/`PUT`/`DELETE`) | `/api/castoline/system/user/*` | **Administrator** | Admin directory / mutation | N/A | No admin auth; no `redirect: "manual"` | **CONFIRMED SECURITY VULNERABILITY** *(BFF)* | **REMEDIATED IN PHASE J** (`verifyCatalogueMutationAuthorization` admin gate + `redirect: "manual"`) |
+| `/api/nexus/dominion/subscription/item` (`GET`) | `/api/castoline/nexus/subscription/items/list/*` | **Public** | None (public pricing catalogue) | NCLEX-RN/PN allowlist filtered | NCLEX scope allowlist + `parentTableName` validation; admin auth on mutations | **INTENDED PUBLIC ENDPOINT** | **NO CHANGE REQUIRED (Preserved & Regression Tested)** |
+| `/api/nexus/strata/assessment/exam` (`GET` `distinct`, `absolute`, `relative`, `nominal`) | `/api/castoline/strata/assessment/exams/list/*` | **Public Catalogue** | None | NCLEX-RN/PN allowlist on `distinct`/`absolute` | NCLEX scope allowlist + schema normalization; admin auth on mutations | **INTENDED PUBLIC ENDPOINT** | **PRESERVED (Added `redirect: "manual"` & removed URL log)** |
+| `/api/learner/flashcards` (`GET`, `POST`) | Local curated decks + honest `501` (no backend persistence) | **Authenticated Learner** | Session + pathway | Required NCLEX-RN/PN + bound pathway | `verifyLearnerSession`, required pathway check, cross-pathway `403`, honest `501` | **NOT A VULNERABILITY** | **VERIFIED INTACT** |
+| `/api/nexus/strata/content/document` (`GET`) | `/api/castoline/strata/document/list/*` | **Authenticated Learner** | Session + learner/pathway filter | NCLEX-RN/PN + bound pathway | `verifyLearnerSession`, `filterRecordsByLearnerPathway`, `redirect: "manual"`, URL sanitization | **NOT A VULNERABILITY** | **VERIFIED INTACT** |
+| `/api/nexus/strata/assessment/exam/diy` (`POST`) | `/api/castoline/strata/assessment/exams/diy/learning/store` | **Authenticated Learner** | Session + bound pathway | Required NCLEX-RN/PN | `verifyLearnerSession`, pathway check, bounds check, `redirect: "manual"` | **NOT A VULNERABILITY** | **VERIFIED INTACT** |
+| `/api/nexus/strata/assessment/exam/upserts` (`POST`) | `/api/castoline/strata/assessment/exams/upsert/*` | **Authenticated Learner** | Session | Exam session | `verifyLearnerSession`, `redirect: "manual"` | **NOT A VULNERABILITY** | **VERIFIED INTACT** |
+| `/api/auth/session` (`GET`) | `/api/castoline/auth/system/user` | **Session Bootstrap** | Own session | N/A | `redirect: "manual"`, fail-closed `{ logged_in: false }` on 3xx/401/403/HTML, no token logging | **NOT A VULNERABILITY** | **VERIFIED INTACT** |
+| `/api/nexus/strata/learning/program` (`GET`) | `/api/castoline/strata/learning/programs/list/*` | **Public Catalogue** | None | NCLEX-RN/PN allowlist | NCLEX scope allowlist; admin auth on mutations | **INTENDED PUBLIC ENDPOINT** | **VERIFIED INTACT** |
+| `/api/nexus/strata/assessment/assessment` (`GET`) | `/api/castoline/strata/assessment/assessments/list/*` | **Public Catalogue** | None | NCLEX-RN/PN allowlist | NCLEX scope allowlist; admin auth on mutations | **INTENDED PUBLIC ENDPOINT** | **VERIFIED INTACT** |
+| `/api/system/backends` (`GET`) | None (local env metadata only) | **Public Diagnostics** | None | N/A | Returns non-sensitive booleans only; zero URLs/IPs/secrets | **INTENDED PUBLIC ENDPOINT** | **VERIFIED INTACT** |
+| `/api/media/[...path]` (`GET`) | Backend media path | **Public/Session Media Proxy** | N/A | N/A | Strict segment regex, `redirect: "manual"`, `403` on 3xx, `nosniff` | **NOT A VULNERABILITY** | **VERIFIED INTACT** |
+| `/api/seek` (`GET` `history`, `DELETE` `history`) | `/api/castoline/strata/seek/history` | **Authenticated Learner** | Learner search history | N/A | Relies on backend auth; no `verifyLearnerSession` or `redirect: "manual"` | **AUTHORIZATION DESIGN GAP** | **DOCUMENTED FOR BACKEND/FOLLOW-UP** *(kept out of Phase J to avoid broad refactor; public search `absolute`/`distinct`/`suggest` remains public)* |
+| `/api/nexus/strata/assessment/question`, `/section` (`GET`) | `/api/castoline/strata/assessment/questions\|sections/list/*` | **Backend-Controlled** | N/A | N/A | `redirect: "manual"`, admin auth on mutations; `GET` relies on backend auth | **INSUFFICIENT EVIDENCE** *(requires backend confirmation of whether question bank `GET` is gated by entitlement)* | **DOCUMENTED FOR BACKEND OWNER REVIEW** |
+| `/api/users/controls/session`, `/api/system/license`, `/privilege`, `/role` (`GET`) | `/api/castoline/system/*` | **Administrator** | System admin | N/A | Mutations admin-gated (except `system/role`); `GET` relies on backend auth | **AUTHORIZATION DESIGN GAP** | **DOCUMENTED FOR FOLLOW-UP HARDENING** *(non-learner admin routes; kept outside narrow learner-read remediation scope)* |
+
+---
+
+## 2. Key Audit Takeaway
+
+Zero public pricing, programme discovery, or NCLEX exam catalogue browsing routes were broken. All high-impact learner-owned read routes (`subscription/package`, `assessment/result`, `assessment/exam` live/diy, `users/user`, `learner/flashcards`, `content/document`) now enforce `verifyLearnerSession(req)` and `redirect: "manual"` at the PrepFord-N BFF boundary.

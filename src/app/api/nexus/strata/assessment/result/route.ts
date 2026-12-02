@@ -1,44 +1,130 @@
-// D:\Estupendo\FastAPI\skewblanc\frontend\src\app\api\strata\${STRATA_NAME}\route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
+import { verifyCatalogueMutationAuthorization } from "@/lib/auth/catalogueAuthorization";
+import {
+  verifyLearnerSession,
+  validateNclexPathwayParam,
+  filterRecordsByLearnerPathway,
+  matchRecordOwner,
+  stripClientIdentityParams,
+  type NclexPathway,
+  type AuthenticatedLearner,
+} from "@/lib/auth/learnerAuthorization";
 
 export interface DynamicStrataResponse<T = unknown> {
   message?: string;
   error?: string;
-  data?: T; // Optional Payload for List Endpoints 📌
+  data?: T;
+  success?: boolean;
 }
 
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-// Base Route Logic 📌
 const STRATA_GROUP = "assessment";
 const STRATA_NAME = "exams";
 const TARGET_NAME = "results";
 const BASE_ROUTE = `/api/castoline/strata/${STRATA_GROUP}/${STRATA_NAME}/${TARGET_NAME}`;
 
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// Helper function to Forward Requests to  Backend ⚓
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+/**
+ * Applies strict server-side learner ownership and NCLEX pathway filtering
+ * to backend assessment result payloads while reconciling totalResults.
+ */
+function filterResultPayload(
+  payload: unknown,
+  pathway: NclexPathway | null,
+  learner?: AuthenticatedLearner
+): unknown {
+  if (!payload || typeof payload !== "object") return payload;
+
+  if (Array.isArray(payload)) {
+    return filterRecordsByLearnerPathway(
+      payload as Record<string, unknown>[],
+      pathway,
+      learner
+    );
+  }
+
+  const obj = payload as Record<string, unknown>;
+  const cloned: Record<string, unknown> = { ...obj };
+
+  if (Array.isArray(obj.users)) {
+    // Handles StrataUserExamResultResponse ({ users: StrataUserResultGroup[], totalUsers, ... })
+    // returned by fetchtype=absolute. Fails closed: only the verified learner's own group is kept.
+    const filteredUsers: Record<string, unknown>[] = [];
+    for (const rawGroup of obj.users) {
+      if (!rawGroup || typeof rawGroup !== "object") continue;
+      const group = rawGroup as Record<string, unknown>;
+      const ownerMatch = matchRecordOwner(group, learner);
+      if (ownerMatch !== true) continue;
+
+      const groupResults = Array.isArray(group.results)
+        ? filterRecordsByLearnerPathway(
+            group.results as Record<string, unknown>[],
+            pathway,
+            learner
+          )
+        : [];
+      filteredUsers.push({
+        ...group,
+        results: groupResults,
+      });
+    }
+    cloned.users = filteredUsers;
+    if (typeof obj.totalUsers === "number") {
+      cloned.totalUsers = filteredUsers.length;
+    }
+  } else if (Array.isArray(obj.results)) {
+    const filtered = filterRecordsByLearnerPathway(
+      obj.results as Record<string, unknown>[],
+      pathway,
+      learner
+    );
+    cloned.results = filtered;
+    cloned.totalResults = filtered.length;
+  } else if (Array.isArray(obj.items)) {
+    const filtered = filterRecordsByLearnerPathway(
+      obj.items as Record<string, unknown>[],
+      pathway,
+      learner
+    );
+    cloned.items = filtered;
+    if (typeof obj.totalResults === "number") {
+      cloned.totalResults = filtered.length;
+    }
+    if (typeof obj.totalItems === "number") {
+      cloned.totalItems = filtered.length;
+    }
+  }
+
+  return cloned;
+}
+
 async function forwardToBackend(
   req: NextRequest,
   method: "POST" | "PUT" | "DELETE" | "GET",
-  backendPath: string
+  backendPath: string,
+  options?: {
+    pathway?: NclexPathway | null;
+    learner?: AuthenticatedLearner;
+  }
 ): Promise<NextResponse> {
   try {
     let body: unknown = {};
     if (method !== "GET") {
       body = await req.json().catch(() => ({}));
+      const auth = await verifyCatalogueMutationAuthorization(req, method, body);
+      if (!auth.authorized) {
+        return auth.response!;
+      }
     }
 
     const backendBaseUrl = getBackendBaseUrl();
-    const queryParams = method === "GET" ? new URL(req.url).searchParams.toString() : "";
+    const outgoingParams = new URLSearchParams(new URL(req.url).searchParams);
+    // Do not forward BFF-only pathway filter param or client-supplied learner identity overrides
+    outgoingParams.delete("pathway");
+    stripClientIdentityParams(outgoingParams);
+    const queryParams = method === "GET" ? outgoingParams.toString() : "";
     const url = `${backendBaseUrl}${backendPath}${queryParams ? `?${queryParams}` : ""}`;
 
-    console.log(`🌿 [${STRATA_NAME} Route] Forwarding ${method} To :`, url);
-    if (method !== "GET") console.log("Request Body : ", JSON.stringify(body));
-
-    //  EXTRACT SESSION HEADERS FIRST
     const castoLine = req.headers.get("x-casto-line");
     const castoBadge = req.headers.get("x-casto-badge");
 
@@ -54,18 +140,43 @@ async function forwardToBackend(
       method,
       headers,
       body: method !== "GET" ? JSON.stringify(body) : undefined,
+      redirect: "manual",
     });
 
-    const responseBody: DynamicStrataResponse = await backendResponse.json().catch(() => ({
-      error: "Failed to Parse Backend Response ⚓",
-    }));
-
-    // Normalize Backend Failures and Errors !
-    if ('success' in responseBody && responseBody.success === false) {
-      responseBody.error = responseBody.message ?? "Unknown Backend Error 🔖";
+    if (
+      backendResponse.status === 301 ||
+      backendResponse.status === 302 ||
+      backendResponse.status === 303 ||
+      backendResponse.status === 307 ||
+      backendResponse.status === 308 ||
+      backendResponse.type === "opaqueredirect"
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Unauthorized: Backend session redirect rejected.",
+        },
+        { status: 401 }
+      );
     }
 
-    console.log("📌 Backend Response Body : ", responseBody);
+    const responseBody: DynamicStrataResponse = await backendResponse
+      .json()
+      .catch(() => ({
+        error: "Failed to Parse Backend Response",
+      }));
+
+    if ("success" in responseBody && responseBody.success === false) {
+      responseBody.error = responseBody.message ?? "Unknown Backend Error";
+    }
+
+    if (method === "GET" && backendResponse.ok && responseBody.data !== undefined) {
+      responseBody.data = filterResultPayload(
+        responseBody.data,
+        options?.pathway ?? null,
+        options?.learner
+      );
+    }
 
     return NextResponse.json(responseBody, { status: backendResponse.status });
   } catch (err: unknown) {
@@ -74,48 +185,65 @@ async function forwardToBackend(
   }
 }
 
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-
-
-
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-// DELETE ROUTE -> Remove / Destroy Record !
+// DELETE ROUTE -> Remove / Destroy Record (Admin Only)
 export async function DELETE(req: NextRequest) {
   return forwardToBackend(req, "DELETE", `${BASE_ROUTE}/delete`);
 }
 
-// ────────────────────────────────────────────────────────────────────────────────────
-// GET ROUTE -> list [ Supports Filters / Pagination ]
+// GET ROUTE -> list [ Supports Filters / Pagination / Pathway Isolation ]
 export async function GET(req: NextRequest) {
   const params = new URL(req.url).searchParams;
   const fetchtype = params.get("fetchtype");
   const isDiy = params.get("isDiy") === "true";
 
-  const prefix = isDiy ? "list/diy" : "list";
-
-  if (
+  // 1. Validate fetchtype first
+  const validFetchtype =
     fetchtype === "absolute" ||
     fetchtype === "relative" ||
     fetchtype === "current" ||
-    fetchtype === "distinct"
+    fetchtype === "distinct" ||
+    (fetchtype === "nominal" && !isDiy);
+
+  if (!validFetchtype) {
+    return NextResponse.json({ error: "Invalid Fetchtype" }, { status: 400 });
+  }
+
+  // 2. Validate requested pathway parameter (rejects unsupported tracks such as ATI_TEAS, HESI_A2, GED)
+  const pathwayCheck = validateNclexPathwayParam(params.get("pathway"));
+  if (!pathwayCheck.valid) {
+    return pathwayCheck.response!;
+  }
+
+  // 3. Enforce server-side learner session verification
+  const sessionCheck = await verifyLearnerSession(req);
+  if (!sessionCheck.authenticated) {
+    return sessionCheck.response!;
+  }
+
+  // 4. If the learner account is bound to a specific pathway on the backend, enforce it
+  const effectivePathway = pathwayCheck.pathway ?? sessionCheck.learner?.pathway ?? null;
+  if (
+    pathwayCheck.pathway &&
+    sessionCheck.learner?.pathway &&
+    pathwayCheck.pathway !== sessionCheck.learner.pathway
   ) {
-    return forwardToBackend(req, "GET", `${BASE_ROUTE}/${prefix}/${fetchtype}`);
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Forbidden: Cross-pathway analytics access is not permitted.",
+      },
+      { status: 403 }
+    );
   }
 
-  if (fetchtype === "nominal" && !isDiy) {
-    return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/nominal`);
-  }
+  const prefix = isDiy ? "list/diy" : "list";
+  const targetPath =
+    fetchtype === "nominal"
+      ? `${BASE_ROUTE}/list/nominal`
+      : `${BASE_ROUTE}/${prefix}/${fetchtype}`;
 
-  return NextResponse.json({ error: "Invalid Fetchtype" }, { status: 400 });
+  return forwardToBackend(req, "GET", targetPath, {
+    pathway: effectivePathway,
+    learner: sessionCheck.learner,
+  });
 }
-
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-
-
-
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// The End By : B.L.S.M.C ;  The Winds Chase Us ⚓
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

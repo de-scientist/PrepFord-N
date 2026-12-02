@@ -1,0 +1,530 @@
+"use client";
+
+import React, { useEffect, useState, useCallback, useMemo } from "react";
+import Link from "next/link";
+import {
+  Activity,
+  ArrowRight,
+  Award,
+  BarChart3,
+  BookOpen,
+  CheckCircle2,
+  Flame,
+  Layers,
+  PlaySquare,
+  Sparkles,
+  Target,
+  TrendingUp,
+} from "lucide-react";
+import {
+  CLINICAL_PATHWAY_PROFILES,
+} from "@/lib/learner/clinicalPathway";
+import { getFrontendDataService, slugFromPathway } from "@/lib/frontend-data/service";
+import { computeReadinessTier } from "@/lib/frontend-data/devFixtureProvider";
+import type {
+  FrontendAssessmentAttempt,
+  FrontendFlashcardDeck,
+  FrontendStudyResource,
+  FrontendUserProfile,
+  NclexPathwayId,
+} from "@/lib/frontend-data/types";
+import { DevSimulationBanner, LoadingCardSkeleton } from "@/components/ui/state-views";
+import { ProgressBar } from "@/components/ui/progress";
+import {
+  ClientNeedsBarChart,
+  KpiCard,
+  PerformanceTrendAreaChart,
+} from "@/components/analytics/AnalyticsCharts";
+
+export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
+  const pathwaySlug = slugFromPathway(pathway);
+  const profile = CLINICAL_PATHWAY_PROFILES[pathway];
+  const base = `/dashboards/${pathwaySlug}`;
+
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<FrontendUserProfile | null>(null);
+  const [attempts, setAttempts] = useState<FrontendAssessmentAttempt[]>([]);
+  const [decks, setDecks] = useState<FrontendFlashcardDeck[]>([]);
+  const [resources, setResources] = useState<FrontendStudyResource[]>([]);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    const svc = getFrontendDataService();
+    const [u, a, d, r] = await Promise.all([
+      svc.getActiveUser(),
+      svc.listAttempts(pathway),
+      svc.listFlashcardDecks(pathway),
+      svc.listStudyResources(pathway),
+    ]);
+    setUser(u);
+    setAttempts(a);
+    setDecks(d);
+    setResources(r);
+    setLoading(false);
+  }, [pathway]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const handleReset = async () => {
+    await getFrontendDataService().resetDevState();
+    await loadData();
+  };
+
+  const stats = useMemo(() => {
+    const catAttempts = attempts.filter((a) => a.mode === "cat");
+    const ratAttempts = attempts.filter((a) => a.mode === "rat");
+    const standaloneAttempts = attempts.filter((a) => a.mode === "standalone");
+
+    const avgScore =
+      attempts.length > 0
+        ? Math.round(attempts.reduce((s, a) => s + a.scorePercent, 0) / attempts.length)
+        : null;
+
+    const latestRat = ratAttempts[0] ?? null;
+    const readinessTier = latestRat
+      ? latestRat.readinessTier ?? computeReadinessTier(latestRat.scorePercent)
+      : avgScore !== null
+        ? computeReadinessTier(avgScore)
+        : null;
+
+    const totalCards = decks.reduce((s, d) => s + d.cards.length, 0);
+    const completedResources = resources.filter((r) => r.readCompleted).length;
+
+    // Aggregate Client Needs across attempts while keeping unassessed categories strictly null
+    const needMap = new Map<string, { correct: number; total: number }>();
+    for (const a of attempts) {
+      for (const slice of a.clientNeedBreakdown) {
+        const cur = needMap.get(slice.code) ?? { correct: 0, total: 0 };
+        cur.correct += slice.correct;
+        cur.total += slice.total;
+        needMap.set(slice.code, cur);
+      }
+    }
+
+    const clientNeedsData = profile.clientNeeds.map((cn) => {
+      const agg = needMap.get(cn.code);
+      const score = agg && agg.total > 0 ? Math.round((agg.correct / agg.total) * 100) : null;
+      return {
+        code: cn.code,
+        name: cn.name,
+        weight: cn.ncsbnWeight,
+        score,
+        total: agg?.total ?? 0,
+      };
+    });
+
+    const weakAreas = clientNeedsData
+      .filter((c) => c.score !== null && c.score < 70)
+      .sort((a, b) => (a.score ?? 0) - (b.score ?? 0));
+
+    const unassessedAreas = clientNeedsData.filter((c) => c.score === null);
+
+    const trendData = [...attempts]
+      .reverse()
+      .map((a, idx) => ({
+        label: `#${idx + 1} ${a.mode.toUpperCase()}`,
+        score: a.scorePercent,
+        mode: a.mode,
+      }));
+
+    return {
+      catAttempts,
+      ratAttempts,
+      standaloneAttempts,
+      avgScore,
+      latestRat,
+      readinessTier,
+      totalCards,
+      completedResources,
+      clientNeedsData,
+      weakAreas,
+      unassessedAreas,
+      trendData,
+    };
+  }, [attempts, decks, resources, profile.clientNeeds]);
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+        <LoadingCardSkeleton rows={2} />
+        <div className="grid gap-4 md:grid-cols-3">
+          <LoadingCardSkeleton rows={2} />
+          <LoadingCardSkeleton rows={2} />
+          <LoadingCardSkeleton rows={2} />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+      <DevSimulationBanner onReset={handleReset} />
+
+      {/* Personalized Pathway Hero */}
+      <section className="rounded-3xl bg-gradient-to-br from-[#142B4A] via-[#1B3A63] to-[#0F766E] p-6 text-white shadow-lg sm:p-8">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider">
+                {profile.displayName} Pathway
+              </span>
+              <span className="rounded-full bg-emerald-400/20 px-3 py-1 text-xs font-semibold text-emerald-100">
+                {profile.frameworkName}
+              </span>
+            </div>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Welcome back, {user?.fullName?.split(",")[0] ?? `${profile.shortLabel} Candidate`}
+            </h1>
+            <p className="max-w-2xl text-sm text-slate-100/90">
+              {profile.scopeSummary} Track your CAT adaptive drills, Readiness Assessment Tests (RAT),
+              StandAlone banks, and NCSBN Client Needs mastery in one workspace.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href={`${base}/vista/assessment/cat`}
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#142B4A] shadow hover:bg-slate-100"
+            >
+              <Activity className="h-4 w-4 text-teal-700" />
+              Launch CAT
+            </Link>
+            <Link
+              href={`${base}/vista/assessment/rat`}
+              className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-bold text-white hover:bg-white/20"
+            >
+              <Award className="h-4 w-4" />
+              Start RAT
+            </Link>
+            <Link
+              href={`${base}/vista/assessment/standalone`}
+              className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-bold text-white hover:bg-white/20"
+            >
+              <Target className="h-4 w-4" />
+              StandAlone Test
+            </Link>
+          </div>
+        </div>
+
+        {/* Distinct RN (6-step CJMM) vs PN (4-step Procedural Care) Strip */}
+        <div className="mt-6 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {profile.judgmentSteps.map((s) => (
+            <div
+              key={s.step}
+              className="rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 backdrop-blur-xs"
+            >
+              <p className="text-[11px] font-bold uppercase tracking-wider text-teal-200">
+                Step {s.step} — {s.title}
+              </p>
+              <p className="mt-0.5 text-xs text-slate-100/85">{s.description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Core KPI Grid */}
+      <section aria-label="Performance overview" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard
+          label="Simulated Readiness"
+          value={stats.readinessTier ?? "Not Assessed"}
+          subtext={
+            stats.latestRat
+              ? `Latest RAT: ${stats.latestRat.scorePercent}% (Dev Simulation)`
+              : "Complete a RAT to compute tier"
+          }
+          icon={<Award className="h-5 w-5" />}
+          tone="teal"
+        />
+        <KpiCard
+          label="Average Score"
+          value={stats.avgScore !== null ? `${stats.avgScore}%` : "—"}
+          subtext={`${attempts.length} recorded simulated attempts`}
+          icon={<TrendingUp className="h-5 w-5" />}
+          tone="navy"
+        />
+        <KpiCard
+          label="Study Streak"
+          value={`${user?.studyStreakDays ?? 0} Days`}
+          subtext={`Goal: ${user?.preferences.dailyStudyGoalMinutes ?? 45} min/day`}
+          icon={<Flame className="h-5 w-5" />}
+          tone="amber"
+        />
+        <KpiCard
+          label="Study Studio"
+          value={`${stats.completedResources}/${resources.length} Guides`}
+          subtext={`${stats.totalCards} SM-2 flashcards ready`}
+          icon={<Sparkles className="h-5 w-5" />}
+          tone="emerald"
+        />
+      </section>
+
+      {/* Distinct Assessment Modes Row: CAT, RAT, StandAlone */}
+      <section aria-label="Assessment modes" className="grid gap-4 lg:grid-cols-3">
+        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
+                <Activity className="h-3.5 w-3.5" />
+                CAT — Adaptive Mode
+              </span>
+              <span className="text-xs font-medium text-slate-500">
+                {stats.catAttempts.length} completed
+              </span>
+            </div>
+            <h2 className="mt-3 text-lg font-bold text-slate-900 dark:text-white">
+              Computer Adaptive Testing
+            </h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              Simulated difficulty-stepping questions with optional Client Need filtering, calm timer,
+              scratchpad, and adaptive stopping summary.
+            </p>
+          </div>
+          <Link
+            href={`${base}/vista/assessment/cat`}
+            className="mt-4 inline-flex items-center justify-between rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-teal-600 dark:hover:bg-teal-500"
+          >
+            <span>Open CAT Workspace</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2.5 py-1 text-xs font-bold text-sky-900 dark:bg-sky-950/60 dark:text-sky-300">
+                <Award className="h-3.5 w-3.5" />
+                RAT — Readiness Test
+              </span>
+              <span className="text-xs font-medium text-slate-500">
+                {stats.ratAttempts.length} completed
+              </span>
+            </div>
+            <h2 className="mt-3 text-lg font-bold text-slate-900 dark:text-white">
+              Readiness Assessment Test
+            </h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              Fixed-length timed readiness simulation scored against the 4-tier PREform readiness scale
+              (Very High, High, Borderline, Low).
+            </p>
+          </div>
+          <Link
+            href={`${base}/vista/assessment/rat`}
+            className="mt-4 inline-flex items-center justify-between rounded-xl bg-[#142B4A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1e3d68] dark:bg-sky-600 dark:hover:bg-sky-500"
+          >
+            <span>Open RAT Workspace</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                <Target className="h-3.5 w-3.5" />
+                StandAlone Mode
+              </span>
+              <span className="text-xs font-medium text-slate-500">
+                {stats.standaloneAttempts.length} completed
+              </span>
+            </div>
+            <h2 className="mt-3 text-lg font-bold text-slate-900 dark:text-white">
+              StandAlone Practice & Exams
+            </h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              Build targeted drills by Subject or Client Need in Tutor Mode (instant rationales) or
+              Assessment Mode with exact SATA count enforcement.
+            </p>
+          </div>
+          <Link
+            href={`${base}/vista/assessment/standalone`}
+            className="mt-4 inline-flex items-center justify-between rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
+          >
+            <span>Open StandAlone Bank</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+
+      {/* Analytics Row: Trend + Client Needs */}
+      <section className="grid gap-6 lg:grid-cols-2">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                Performance Trajectory
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Simulated score trend across CAT, RAT & StandAlone attempts
+              </p>
+            </div>
+            <Link
+              href={`${base}/vista/performance`}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:underline dark:text-teal-400"
+            >
+              <BarChart3 className="h-3.5 w-3.5" />
+              Full Analytics
+            </Link>
+          </div>
+          <PerformanceTrendAreaChart data={stats.trendData} />
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                {profile.shortLabel} Client Needs Mastery
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Gray bars indicate domains not yet assessed (distinct from 0%)
+              </p>
+            </div>
+            <Link
+              href={`${base}/vista/client-needs`}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:underline dark:text-teal-400"
+            >
+              <Layers className="h-3.5 w-3.5" />
+              Explore All 8
+            </Link>
+          </div>
+          <ClientNeedsBarChart
+            data={stats.clientNeedsData.map((c) => ({
+              code: c.code,
+              name: c.name,
+              score: c.score,
+            }))}
+          />
+        </div>
+      </section>
+
+      {/* Recommendations + Recent Activity + Quick Study Links */}
+      <section className="grid gap-6 lg:grid-cols-3">
+        {/* Study Recommendations */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            Priority Study Focus
+          </h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Derived strictly from recorded attempts (no fabricated gaps)
+          </p>
+          <div className="mt-4 space-y-3">
+            {stats.weakAreas.length > 0 ? (
+              stats.weakAreas.slice(0, 3).map((w) => (
+                <div
+                  key={w.code}
+                  className="rounded-xl border border-amber-200 bg-amber-50/60 p-3 dark:border-amber-900/50 dark:bg-amber-950/20"
+                >
+                  <div className="flex items-center justify-between text-xs font-bold text-amber-950 dark:text-amber-200">
+                    <span>
+                      {w.code} — {w.name}
+                    </span>
+                    <span>{w.score}%</span>
+                  </div>
+                  <ProgressBar value={w.score ?? 0} tone="amber" size="sm" className="mt-2" />
+                  <Link
+                    href={`${base}/vista/assessment/standalone?clientNeed=${w.code}`}
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-teal-800 hover:underline dark:text-teal-300"
+                  >
+                    Practice {w.code} questions <ArrowRight className="h-3 w-3" />
+                  </Link>
+                </div>
+              ))
+            ) : (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 text-xs text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-200">
+                <CheckCircle2 className="mb-1 h-4 w-4" />
+                All assessed Client Needs are currently at or above 70%.
+              </div>
+            )}
+
+            {stats.unassessedAreas.length > 0 && (
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Not yet assessed ({stats.unassessedAreas.length}):{" "}
+                <span className="font-semibold">
+                  {stats.unassessedAreas.map((u) => u.code).join(", ")}
+                </span>
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Recent Activity */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            Recent Assessment Activity
+          </h2>
+          <div className="mt-4 space-y-2.5">
+            {attempts.slice(0, 4).map((a) => (
+              <div
+                key={a.id}
+                className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/40"
+              >
+                <div className="min-w-0 pr-2">
+                  <p className="truncate text-xs font-bold text-slate-900 dark:text-white">
+                    {a.title}
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {a.mode.toUpperCase()} · {a.totalQuestions} items ·{" "}
+                    {new Date(a.completedAt).toLocaleDateString()}
+                  </p>
+                </div>
+                <span className="shrink-0 rounded-lg bg-teal-100 px-2.5 py-1 text-xs font-bold text-teal-900 dark:bg-teal-900/50 dark:text-teal-200">
+                  {a.scorePercent}%
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Quick Actions into Learning Ecosystem */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            Study Studio Quick Actions
+          </h2>
+          <div className="mt-4 grid gap-2.5">
+            <Link
+              href={`${base}/vista/study/hub`}
+              className="flex items-center justify-between rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
+            >
+              <span className="inline-flex items-center gap-2">
+                <BookOpen className="h-4 w-4 text-teal-600" />
+                Study Library & Guides
+              </span>
+              <ArrowRight className="h-4 w-4 text-slate-400" />
+            </Link>
+            <Link
+              href={`${base}/vista/study/flashcards`}
+              className="flex items-center justify-between rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
+            >
+              <span className="inline-flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-amber-500" />
+                SM-2 Flashcards ({stats.totalCards})
+              </span>
+              <ArrowRight className="h-4 w-4 text-slate-400" />
+            </Link>
+            <Link
+              href={`${base}/vista/study/notes`}
+              className="flex items-center justify-between rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
+            >
+              <span className="inline-flex items-center gap-2">
+                <Layers className="h-4 w-4 text-sky-600" />
+                Clinical Study Notes
+              </span>
+              <ArrowRight className="h-4 w-4 text-slate-400" />
+            </Link>
+            <Link
+              href={`${base}/vista/study/videos`}
+              className="flex items-center justify-between rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
+            >
+              <span className="inline-flex items-center gap-2">
+                <PlaySquare className="h-4 w-4 text-emerald-600" />
+                Clinical Video Lectures
+              </span>
+              <ArrowRight className="h-4 w-4 text-slate-400" />
+            </Link>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

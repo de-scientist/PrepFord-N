@@ -235,6 +235,7 @@ export default function ExamsProgressAbsolutePage() {
     perPage,
     sortColumn: "attemptedAt",
     sortDirection: "asc", // oldest → newest, ideal for trend chart + streaks
+    pathway: "NCLEX_PN",
   });
 
   // The hook drives search server-side via examResultSearch — sync local

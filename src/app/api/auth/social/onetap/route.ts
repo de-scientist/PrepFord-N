@@ -1,6 +1,7 @@
 // src/app/api/auth/social/onetap/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api";
+import { isRedirectResponse } from "@/lib/config/backendTransport";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
 
 // Incoming payload now matches what socialService.oneTapLogin sends — same shape as
@@ -37,8 +38,11 @@ export async function POST(req: NextRequest) {
     const backendBaseUrl = getBackendBaseUrl();
     const backendUrl = `${backendBaseUrl}/api/castoline/auth/social/onetap`;
 
-    console.log("Making POST request to:", backendUrl);
-    console.log("Request body:", JSON.stringify({ ...body, credential: "[redacted]" }));
+    console.log("Making POST request to:", backendUrl, {
+      context: body.context ?? "login",
+      role: body.role ?? "Learner",
+      hasCredential: Boolean(body.credential),
+    });
 
     const backendResponse = await fetch(backendUrl, {
       method: "POST",
@@ -55,14 +59,20 @@ export async function POST(req: NextRequest) {
         fingerprint: body.fingerprint,
         ipAddress: body.ipAddress,
       }),
+      redirect: "manual",
     });
+
+    if (isRedirectResponse(backendResponse)) {
+      return NextResponse.json(
+        { error: "One Tap backend returned an unexpected redirect" },
+        { status: 502 }
+      );
+    }
 
     console.log("Backend Response Status : ", backendResponse.status);
     const responseBody = await backendResponse.json().catch(() => ({
       error: "Failed to Parse Backend Response ⚓",
     }));
-
-    console.log("📌 Backend Response Body : ", responseBody);
 
     const { user, ...rest } = responseBody;
 
@@ -75,8 +85,8 @@ export async function POST(req: NextRequest) {
       { status: backendResponse.status }
     );
   } catch (err: unknown) {
-    console.error("One Tap API route error:", err);
     const message = err instanceof Error ? err.message : "One Tap login failed";
+    console.error("One Tap API route error:", message);
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

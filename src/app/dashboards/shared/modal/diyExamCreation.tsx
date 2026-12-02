@@ -22,6 +22,10 @@ import { useDistinctStrataSubjects } from "@/lib/hooks/nexus/strata/learning/sub
 import { useNominalStrataExams } from "@/lib/hooks/nexus/strata/assessment/learning/exams/nominal/useNominalStrataExams";
 import { useCurrentSystemUser } from "@/lib/hooks/users/account/current/useCurrentSystemUser";
 import { strataService } from "@/lib/services/nexus/strata/strataService"; // ← adjust to your real path
+import {
+    DEFAULT_EXAM_QUESTION_COUNT,
+    validateExactQuestionCount,
+} from "@/lib/utils/exams/examContract";
 
 type Raw = {
     guidId?: string | null;
@@ -289,8 +293,8 @@ export default function DiyExamCreationModal({
 
     // form state
     const [title, setTitle] = useState("");
-    const [drawAll, setDrawAll] = useState(true);
-    const [drawCount, setDrawCount] = useState("20");
+    const [drawAll, setDrawAll] = useState(false);
+    const [drawCount, setDrawCount] = useState(String(DEFAULT_EXAM_QUESTION_COUNT));
     const [showAdvanced, setShowAdvanced] = useState(false);
     const [description, setDescription] = useState<string | null>(null);
     const [difficulty, setDifficulty] = useState("");
@@ -454,9 +458,15 @@ export default function DiyExamCreationModal({
         [selectedExams]
     );
 
-    const totalQuestions = drawAll
-        ? availableQuestions
-        : Math.min(Math.max(1, Number(drawCount) || 1), Math.max(availableQuestions, 1));
+    const countValidation = useMemo(
+        () =>
+            drawAll
+                ? { valid: availableQuestions > 0, count: availableQuestions, error: undefined }
+                : validateExactQuestionCount(drawCount, availableQuestions),
+        [drawAll, drawCount, availableQuestions]
+    );
+
+    const totalQuestions = drawAll ? availableQuestions : countValidation.count;
 
     const autoDuration = Math.min(totalQuestions * MINUTES_PER_QUESTION, MAX_AUTO_DURATION);
     const effectiveDuration = duration ?? String(autoDuration);
@@ -494,6 +504,7 @@ export default function DiyExamCreationModal({
         !!user &&
         pendingSubjects === 0 &&
         selectedExams.length > 0 &&
+        countValidation.valid &&
         totalQuestions > 0 &&
         availableQuestions > 0;
 
@@ -818,8 +829,13 @@ export default function DiyExamCreationModal({
                                     )}
                                 </div>
                                 <p className="mb-4 text-[11px] text-slate-500">
-                                    Random picks that many unique questions from the selected pool.
+                                    Random picks that many unique questions from the selected pool (default: {DEFAULT_EXAM_QUESTION_COUNT}).
                                 </p>
+                                {!drawAll && availableQuestions > 0 && countValidation.error && (
+                                    <p role="alert" className="mb-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+                                        {countValidation.error}
+                                    </p>
+                                )}
 
                                 <div className="mb-4 grid grid-cols-2 gap-2">
                                     <div>

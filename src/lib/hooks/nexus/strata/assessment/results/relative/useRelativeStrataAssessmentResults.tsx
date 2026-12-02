@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { assessmentService } from "@/lib/services/nexus/strata/assessmentService";
+import type { NclexPathway } from "@/lib/auth/learnerAuthorization";
 
 // ───────────────────────────────────────────────────────────────────────────────────────────────────────
-// EXAM RESULTS + PER-USER 
+// EXAM RESULTS + PER-USER
 // ───────────────────────────────────────────────────────────────────────────────────────────────────────
 export interface StrataExamResultItem {
   id: number;
@@ -75,7 +76,7 @@ export interface StrataExamResultItem {
   userId?: number;
   examId?: number;
   examGuidId?: string;
-  
+
   attemptNumber?: number;
   isAttempted?: boolean;
   attemptedAt?: string;
@@ -164,9 +165,6 @@ export interface StrataResultWrongQuestion {
   scoreWeight?: number;
 }
 
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────
-// ROOT RESPONSE (mirrors DynamicStrataUserExamResultResponseDto)
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────
 export interface StrataUserExamResultResponse {
   exam: StrataExamResultItem;
   examDetail?: StrataExamDetail | null;
@@ -185,30 +183,46 @@ export const useRelativeStrataAssessmentResults = ({
   perPage = 20,
   sortColumn = null,
   sortDirection = "asc",
+  pathway,
 }: {
   page?: number;
   perPage?: number;
   sortColumn?: keyof StrataExamResultItem | null;
   sortDirection?: "asc" | "desc";
+  pathway?: NclexPathway;
 }) => {
   const [examresults, setExams] = useState<StrataExamResultItem[]>([]);
   const [filteredExamResults, setFilteredExams] = useState<StrataExamResultItem[]>([]);
   const [examResultSearch, setExamResultSearch] = useState("");
   const [skewTotal, setSkewTotal] = useState<number>(0);
   const [skewTotalPages, setSkewTotalPages] = useState<number>(1);
-  const FETCH_TYPE = 'RelativeFetch';
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const FETCH_TYPE = "RelativeFetch";
 
   useEffect(() => {
+    let cancelled = false;
+
+    // Clear stale cross-pathway data immediately when pathway changes
+    setExams([]);
+    setFilteredExams([]);
+    setSkewTotal(0);
+    setSkewTotalPages(1);
+    setError(null);
+    setIsLoading(true);
+
     const fetchExams = async () => {
       try {
-        console.log("🚀 [useRelativeStrataAssessmentResults] Fetching Exams ... 🪝");
-        console.log("🧪 [Hook Params]", {
-          examResultSearch,
-          page,
-          perPage,
-          sortColumn,
-          sortDirection,
-        });
+        const params: Record<string, unknown> = {
+          dynamicPage: page,
+          dynamicPerPage: perPage,
+          dynamicSearch: examResultSearch || "",
+          dynamicSortColumn: sortColumn,
+          dynamicSortDirection: sortDirection,
+        };
+        if (pathway) {
+          params.pathway = pathway;
+        }
 
         const result = await assessmentService<{
           exam: StrataExamResultItem;
@@ -219,46 +233,42 @@ export const useRelativeStrataAssessmentResults = ({
           perPage: number;
           totalPages: number;
           results: StrataExamResultItem[];
-        }>(
-          "Result",
-          FETCH_TYPE,
-          {
-            dynamicPage: page,
-            dynamicPerPage: perPage,
-            dynamicSearch: examResultSearch || "",
-            dynamicSortColumn: sortColumn,
-            dynamicSortDirection: sortDirection,
-          }
-        );
+        }>("Result", FETCH_TYPE, params);
 
-        console.log("📥 Raw result:", result);
-        console.log("📦 result.data:", result?.data);
+        if (cancelled) return;
 
         if (result?.error) {
           throw new Error(result.error);
         }
 
         const items = result?.data?.results ?? [];
-        const totalItems = result?.data?.totalResults ?? 0;
+        const totalItems = result?.data?.totalResults ?? items.length;
         const totalPages = result?.data?.totalPages ?? 1;
 
         setExams(items);
         setFilteredExams(items);
         setSkewTotal(totalItems);
         setSkewTotalPages(totalPages);
-
-      } catch (err) {
-        console.error(
-          "❌ [useRelativeStrataAssessmentResults] Failed to fetch Exams:",
-          err
-        );
+      } catch (err: unknown) {
+        if (cancelled) return;
+        const message = err instanceof Error ? err.message : "Failed to load exam results.";
+        setError(message);
+        setExams([]);
+        setFilteredExams([]);
+        setSkewTotal(0);
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
       }
     };
 
     fetchExams();
-  }, [examResultSearch, page, perPage, sortColumn, sortDirection]);
+    return () => {
+      cancelled = true;
+    };
+  }, [examResultSearch, page, perPage, sortColumn, sortDirection, pathway]);
 
-  // Pass Exams when search changes [ Frontend is just to display !]
   useEffect(() => {
     setFilteredExams(examresults);
   }, [examresults]);
@@ -270,14 +280,7 @@ export const useRelativeStrataAssessmentResults = ({
     filteredExamResults,
     examResultSearch,
     setExamResultSearch,
+    isLoading,
+    error,
   };
 };
-
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-
-
-
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// The End By : B.L.S.M.C ;  -  Skewblanc - The Winds Chase Us ⚓
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

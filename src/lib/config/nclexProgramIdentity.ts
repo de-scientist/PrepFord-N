@@ -99,6 +99,10 @@ export const ALLOWED_PARENT_NAMES = new Set<string>([
   "NCLEX_PN",
 ]);
 
+export const ALLOWED_PARENT_TABLE_NAMES = new Set<string>([
+  "program",
+]);
+
 /**
  * Resolves any input (name, slug, id, GUID, code) to its authoritative NCLEX pathway ("NCLEX_RN" | "NCLEX_PN").
  * Returns null if the identifier is unknown, invalid, or belongs to an unsupported track (e.g. HESI, TEAS).

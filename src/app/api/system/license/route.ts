@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
+import { verifyCatalogueMutationAuthorization } from "@/lib/auth/catalogueAuthorization";
 
 export interface SystemUserRoleManagementResponse<T = unknown> {
   message?: string;
@@ -27,14 +28,15 @@ async function forwardToBackend(
     let body: unknown = {};
     if (method !== "GET") {
       body = await req.json().catch(() => ({}));
+      const auth = await verifyCatalogueMutationAuthorization(req, method, body);
+      if (!auth.authorized) {
+        return auth.response!;
+      }
     }
 
     const backendBaseUrl = getBackendBaseUrl();
     const queryParams = method === "GET" ? new URL(req.url).searchParams.toString() : "";
     const url = `${backendBaseUrl}${backendPath}${queryParams ? `?${queryParams}` : ""}`;
-
-    console.log(`🌿 [roleRoute] Forwarding ${method} to:`, url);
-    if (method !== "GET") console.log("Request body:", JSON.stringify(body));
 
     const backendResponse = await fetch(url, {
       method,
@@ -43,13 +45,23 @@ async function forwardToBackend(
         ...(await getSiteHeaders()),
       },
       body: method !== "GET" ? JSON.stringify(body) : undefined,
+      redirect: "manual",
     });
+
+    if (
+      backendResponse.status === 301 ||
+      backendResponse.status === 302 ||
+      backendResponse.status === 303 ||
+      backendResponse.status === 307 ||
+      backendResponse.status === 308 ||
+      backendResponse.type === "opaqueredirect"
+    ) {
+      return NextResponse.json({ error: "Unauthorized: Backend redirect rejected." }, { status: 401 });
+    }
 
     const responseBody: SystemUserRoleManagementResponse = await backendResponse.json().catch(() => ({
       error: "Failed to Parse Backend Response ⚓",
     }));
-
-    console.log("📌 Backend Response Body : ", responseBody);
 
     return NextResponse.json(responseBody, { status: backendResponse.status });
   } catch (err: unknown) {

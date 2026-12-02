@@ -1,35 +1,24 @@
-// D:\Estupendo\FastAPI\skewblanc\frontend\src\app\api\nexus\strata\document\route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
+import { verifyCatalogueMutationAuthorization } from "@/lib/auth/catalogueAuthorization";
 
 export interface DynamicStrataResponse<T = unknown> {
   message?: string;
   error?: string;
   data?: T;
+  success?: boolean;
 }
 
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-// Base Route
 const STRATA_NAME = "cognition";
 const BASE_ROUTE = `/api/castoline/strata/${STRATA_NAME}`;
 
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// Helper function to Forward Requests to  Backend ⚓
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 async function forwardToBackend(
   req: NextRequest,
   method: "POST" | "PUT" | "DELETE" | "GET",
   backendPath: string
 ): Promise<NextResponse> {
   try {
-    const backendBaseUrl = getBackendBaseUrl();
-    const queryParams = method === "GET" ? new URL(req.url).searchParams.toString() : "";
-    const url = `${backendBaseUrl}${backendPath}${queryParams ? `?${queryParams}` : ""}`;
-
-    console.log(`🌿 Forwarding ${method} to:`, url);
-
     const contentType = req.headers.get("content-type") || "";
     const isMultipart = contentType.includes("multipart/form-data");
 
@@ -38,74 +27,66 @@ async function forwardToBackend(
       ...(await getSiteHeaders()),
     };
 
-    // Forward Session Headers 📌
     const castoLine = req.headers.get("x-casto-line");
     const castoBadge = req.headers.get("x-casto-badge");
-
     if (castoLine) headers["x-casto-line"] = castoLine;
     if (castoBadge) headers["x-casto-badge"] = castoBadge;
 
-    // Handle Request Body 📌
     if (method !== "GET") {
       if (isMultipart) {
-        // Properly forward multipart as FormData (FILES + JSON METADATA)
         const formData = await req.formData();
-        body = formData;
-
-        // ❗ DO NOT SET Content-Type
-        // Fetch will automatically set correct multipart boundary
-
-        console.log("📦 Forwarding multipart FormData:");
-        for (const [key, val] of formData.entries()) {
-          if (val instanceof File) {
-            console.log(`  📁 ${key}: File(${val.name}, ${val.size})`);
-          } else {
-            console.log(`  📝 ${key}: ${val}`);
-          }
+        const auth = await verifyCatalogueMutationAuthorization(req, method, { multipart: true });
+        if (!auth.authorized) {
+          return auth.response!;
         }
-
+        body = formData;
       } else {
         const raw = await req.text();
-        if (!raw.trim()) {
-          body = "{}";
-          headers["Content-Type"] = "application/json";
-        } else {
+        let parsedBody: unknown = {};
+        if (raw.trim()) {
           try {
-            const parsed = JSON.parse(raw);
-            body = JSON.stringify(parsed);
+            parsedBody = JSON.parse(raw);
+            body = JSON.stringify(parsedBody);
             headers["Content-Type"] = "application/json";
-            console.log("📄 JSON keys:", Object.keys(parsed).join(", "));
           } catch {
+            parsedBody = { rawLength: raw.length };
             body = raw;
             headers["Content-Type"] = "text/plain";
-            console.log("📝 Plain text body length:", raw.length);
           }
+        } else {
+          body = "{}";
+          headers["Content-Type"] = "application/json";
+        }
+        const auth = await verifyCatalogueMutationAuthorization(req, method, parsedBody);
+        if (!auth.authorized) {
+          return auth.response!;
         }
       }
     }
 
-    // Forward request to backend
+    const backendBaseUrl = getBackendBaseUrl();
+    const queryParams = method === "GET" ? new URL(req.url).searchParams.toString() : "";
+    const url = `${backendBaseUrl}${backendPath}${queryParams ? `?${queryParams}` : ""}`;
+
     const backendResponse = await fetch(url, {
       method,
       headers,
       body,
+      redirect: "manual",
     });
 
-    const responseBody: DynamicStrataResponse = await backendResponse.json().catch(() => ({
-      error: "Failed to Parse Backend Response ⚓",
-    }));
+    const responseBody: DynamicStrataResponse = await backendResponse
+      .json()
+      .catch(() => ({
+        error: "Failed to Parse Backend Response",
+      }));
 
-    // Normalize Backend Failures and Errors !
-    if ('success' in responseBody && responseBody.success === false) {
-      responseBody.error = responseBody.message ?? "Unknown Backend Error 🔖";
+    if ("success" in responseBody && responseBody.success === false) {
+      responseBody.error = responseBody.message ?? "Unknown Backend Error";
     }
 
-    console.log("📌 Backend Response Body : ", responseBody);
-
-    console.log(`Backend response: ${backendResponse.status}`);
     return NextResponse.json(responseBody, { status: backendResponse.status });
   } catch (err: unknown) {
-    console.error("❌ Proxy error:", err);
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Proxy error" },
       { status: 500 }
@@ -113,57 +94,24 @@ async function forwardToBackend(
   }
 }
 
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-
-
-
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// POST ROUTE -> Store a New Record
 export async function POST(req: NextRequest) {
   return forwardToBackend(req, "POST", `${BASE_ROUTE}/store`);
 }
 
-// ────────────────────────────────────────────────────────────────────────────────────
-// PUT ROUTE -> Update Existing Record !
 export async function PUT(req: NextRequest) {
   return forwardToBackend(req, "PUT", `${BASE_ROUTE}/update`);
 }
 
-// ────────────────────────────────────────────────────────────────────────────────────
-// DELETE ROUTE -> Remove / Destroy Record !
 export async function DELETE(req: NextRequest) {
   return forwardToBackend(req, "DELETE", `${BASE_ROUTE}/delete`);
 }
 
-// ────────────────────────────────────────────────────────────────────────────────────
-// GET ROUTE -> list [ Supports Filters / Pagination ]
 export async function GET(req: NextRequest) {
   const fetchtype = new URL(req.url).searchParams.get("fetchtype");
 
-  if (fetchtype === "absolute") {
-    return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/absolute`);
+  if (fetchtype === "absolute" || fetchtype === "distinct" || fetchtype === "relative") {
+    return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/${fetchtype}`);
   }
 
-  if (fetchtype === "distinct") {
-    return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/distinct`);
-  }
-
-  if (fetchtype === "relative") {
-    return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/relative`);
-  }
-
-  return NextResponse.json(
-    { error: "Invalid Fetchtype" },
-    { status: 400 }
-  );
+  return NextResponse.json({ error: "Invalid Fetchtype" }, { status: 400 });
 }
-
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-
-
-
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// The End By : B.L.S.M.C ;  The Winds Chase Us ⚓
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

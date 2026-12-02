@@ -251,6 +251,7 @@ export default function ExamsReportsAbsolutePage() {
     perPage,
     sortColumn: sortColumn as keyof StrataExamResultItem,
     sortDirection,
+    pathway: "NCLEX_PN",
   });
 
   // The hook drives search server-side via examResultSearch — sync local

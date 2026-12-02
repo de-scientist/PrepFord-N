@@ -6,6 +6,7 @@ import RightSidebar from "./includes/sidebar/right/RightSidebar";
 import Footer from "./includes/footer/Footer";
 import ScrollToTopButton from "@/components/common/ScrollToTopButton";
 import DashboardPreloader from "@/components/common/dashboards/elements/DashboardPreloader";
+import { PrepFordWorkspaceNav } from "@/components/dashboards/learner/PrepFordWorkspaceNav";
 import type { Metadata } from "next";
 import { APP_TITLE } from "@/lib/config/config";
 import "@/styles/dashboards/sidebars/left/global.css";
@@ -24,7 +25,7 @@ export default function DashboardLayout({
 }) {
   return (
     <DashboardPreloader>
-      <div className="flex min-h-screen bg-white text-black dark:bg-gray-900 dark:text-white transition-colors duration-300">
+      <div className="flex min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300">
         {/* LEFT SIDEBAR */}
         <aside className="shrink-0">
           <LeftSidebar />
@@ -33,8 +34,9 @@ export default function DashboardLayout({
         {/* CENTER COLUMN (Navbar + Content + Footer) */}
         <div className="flex flex-col flex-1 min-w-0">
           <Navbar />
+          <PrepFordWorkspaceNav pathwaySlug="nclex-pn" />
 
-          <main className="flex-1 overflow-y-auto bg-white text-black dark:bg-blue-100 dark:text-white transition-colors duration-300">
+          <main className="flex-1 overflow-y-auto bg-slate-50/50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300">
             <div className="flex flex-col min-h-full">
               {children}
               <Footer />

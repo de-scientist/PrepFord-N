@@ -92,6 +92,10 @@ const ThemeDropdown: React.FC = () => {
   return (
     <div className="relative" ref={dropdownRef}>
       <button
+        type="button"
+        aria-label="Theme settings"
+        aria-expanded={isOpen}
+        aria-haspopup="menu"
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-1 px-3 py-2 text-gray-700 dark:text-[var(--text-color)] hover:bg-[var(--navbar-bg)] dark:hover:bg-[var(--navbar-bg)] rounded-lg transition"
       >

@@ -42,3 +42,8 @@ export const dynamicLogoutService = async (
   // Return what backend actually responded (with redirect_to if present)
   return backendResponse;
 };
+
+export const logout = (
+  fetchType: "distinct" | "relative" = "distinct",
+  targetDashboard = "web"
+): Promise<LogoutApiResponse> => dynamicLogoutService(targetDashboard, fetchType);

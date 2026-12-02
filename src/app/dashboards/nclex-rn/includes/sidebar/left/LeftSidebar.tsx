@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Home, LayoutDashboard, X } from "lucide-react";
+import { BookOpen, Home, Layers, LayoutDashboard, X } from "lucide-react";
 import { useLeftSidebar } from "@/lib/contexts/panel/layout/includes/sidebar/LeftSidebarContext";
 import { useThemeContext } from "@/lib/contexts/panel/layout/theme/PanelThemeContext";
 import { useEffect, useState } from "react";
@@ -427,6 +427,50 @@ export default function LeftSidebar() {
 
 
           {/* ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── */}
+
+          {/* Study Hub */}
+          <Link href={`/dashboards/${DASHBOARD_NAME.toLowerCase()}/vista/study/hub`}>
+            <div
+              onClick={handleItemClick}
+              onMouseEnter={(e) => handleItemHover("Study Hub", e)}
+              onMouseLeave={handleMouseLeave}
+              className={`relative flex items-center py-2 px-1 rounded-lg transition
+            border-1 border-transparent hover:border-gray-900 select-none
+            ${isLightSidebar ? "text-[var(--text-color)]" : "text-[var(--text-color)]"}
+            ${!isOpened && "justify-center"}`}
+            >
+              <BookOpen className="w-5 h-5" />
+              {isOpened && <span className="ml-3">Study Hub</span>}
+
+              {isCollapsed && hoveredItem === "Study Hub" && (
+                <Tooltip x={tooltipPosition.x} y={tooltipPosition.y}>
+                  Study Hub
+                </Tooltip>
+              )}
+            </div>
+          </Link>
+
+          {/* SM-2 Flashcards */}
+          <Link href={`/dashboards/${DASHBOARD_NAME.toLowerCase()}/vista/study/flashcards`}>
+            <div
+              onClick={handleItemClick}
+              onMouseEnter={(e) => handleItemHover("SM-2 Flashcards", e)}
+              onMouseLeave={handleMouseLeave}
+              className={`relative flex items-center py-2 px-1 rounded-lg transition
+            border-1 border-transparent hover:border-gray-900 select-none
+            ${isLightSidebar ? "text-[var(--text-color)]" : "text-[var(--text-color)]"}
+            ${!isOpened && "justify-center"}`}
+            >
+              <Layers className="w-5 h-5" />
+              {isOpened && <span className="ml-3">SM-2 Flashcards</span>}
+
+              {isCollapsed && hoveredItem === "SM-2 Flashcards" && (
+                <Tooltip x={tooltipPosition.x} y={tooltipPosition.y}>
+                  SM-2 Flashcards
+                </Tooltip>
+              )}
+            </div>
+          </Link>
 
           {/* LeftSidebarProgress */}
           <LeftSidebarProgress

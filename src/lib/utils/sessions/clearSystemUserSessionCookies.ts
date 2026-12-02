@@ -9,8 +9,9 @@ const AUTH_COOKIES = [
 export function clearSystemUserSessionCookies() {
   if (typeof document === "undefined") return;
 
+  const secureFlag = process.env.NODE_ENV === "production" ? "Secure; " : "";
   for (const name of AUTH_COOKIES) {
-    document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Strict`;
+    document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; ${secureFlag}SameSite=Strict`;
   }
 }
 

@@ -31,10 +31,6 @@ async function forwardToBackend(
     const queryParams = method === "GET" ? new URL(req.url).searchParams.toString() : "";
     const url = `${backendBaseUrl}${backendPath}${queryParams ? `?${queryParams}` : ""}`;
 
-    console.log(`🌿 [${STRATA_NAME} Route] Forwarding ${method} To :`, url);
-    if (method !== "GET") console.log("Request Body : ", JSON.stringify(body));
-
-    // EXTRACT SESSION HEADERS FIRST
     const castoLine = req.headers.get("x-casto-line");
     const castoBadge = req.headers.get("x-casto-badge");
 
@@ -50,13 +46,23 @@ async function forwardToBackend(
       method,
       headers,
       body: method !== "GET" ? JSON.stringify(body) : undefined,
+      redirect: "manual",
     });
+
+    if (
+      backendResponse.status === 301 ||
+      backendResponse.status === 302 ||
+      backendResponse.status === 303 ||
+      backendResponse.status === 307 ||
+      backendResponse.status === 308 ||
+      backendResponse.type === "opaqueredirect"
+    ) {
+      return NextResponse.json({ error: "Unauthorized: Backend redirect rejected." }, { status: 401 });
+    }
 
     const responseBody: DynamicStrataResponse = await backendResponse.json().catch(() => ({
       error: "Failed to Parse Backend Response ⚓",
     }));
-
-    console.log("📌 Backend Response Body : ", responseBody);
 
     return NextResponse.json(responseBody, { status: backendResponse.status });
   } catch (err: unknown) {

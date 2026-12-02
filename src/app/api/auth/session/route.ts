@@ -11,9 +11,10 @@ export async function GET(request: Request) {
     const castoLine = request.headers.get("x-casto-line");
     const castoBadge = request.headers.get("x-casto-badge");
 
+    // Sanitize diagnostic output - never log active session tokens or raw auth headers
     console.log("➡️ Forwarding Session Headers :", {
-      castoLine,
-      castoBadge,
+      hasCastoLine: Boolean(castoLine),
+      hasCastoBadge: Boolean(castoBadge),
     });
 
     const response = await fetch(backendUrl, {
@@ -23,21 +24,73 @@ export async function GET(request: Request) {
         ...(castoLine ? { "x-casto-line": castoLine } : {}),
         ...(castoBadge ? { "x-casto-badge": castoBadge } : {}),
       },
+      redirect: "manual",
     });
 
-    if (!response.ok) {
+    // Handle 3xx restoration redirects without crashing (DEF-02)
+    if (
+      response.status === 301 ||
+      response.status === 302 ||
+      response.status === 303 ||
+      response.status === 307 ||
+      response.status === 308 ||
+      response.type === "opaqueredirect"
+    ) {
+      return NextResponse.json({ logged_in: false }, { status: 200 });
+    }
+
+    // Unauthenticated or unauthorized responses
+    if (response.status === 401 || response.status === 403) {
+      return NextResponse.json({ logged_in: false }, { status: 200 });
+    }
+
+    // Preserve genuine upstream backend server failures (5xx)
+    if (response.status >= 500) {
       return NextResponse.json(
-        { logged_in: false },
+        { logged_in: false, error: "Backend service error" },
         { status: response.status }
       );
     }
 
-    const data = await response.json();
-    return NextResponse.json(data);
+    // Handle other non-OK responses
+    if (!response.ok) {
+      return NextResponse.json(
+        { logged_in: false, error: `Upstream error: ${response.status}` },
+        { status: response.status }
+      );
+    }
+
+    // Read response text safely to avoid HTML or empty body parsing errors
+    const text = await response.text();
+    const trimmed = text ? text.trim() : "";
+
+    if (!trimmed) {
+      // Empty response body
+      return NextResponse.json({ logged_in: false }, { status: 200 });
+    }
+
+    // Detect HTML responses (prevent SyntaxError)
+    const contentType = response.headers.get("content-type") || "";
+    const isHtml = contentType.includes("text/html") || trimmed.startsWith("<");
+
+    if (isHtml) {
+      return NextResponse.json({ logged_in: false }, { status: 200 });
+    }
+
+    try {
+      const data = JSON.parse(trimmed);
+      return NextResponse.json(data, { status: 200 });
+    } catch {
+      return NextResponse.json(
+        { logged_in: false, error: "Malformed backend response" },
+        { status: 502 }
+      );
+    }
 
   } catch (error) {
-    console.error("➡️ Session Route Error :", error);
-    return NextResponse.json({ logged_in: false }, { status: 500 });
+    const message = error instanceof Error ? error.message : "Session verification failed";
+    console.error("➡️ Session Route Error :", message);
+    return NextResponse.json({ logged_in: false, error: "Internal server error" }, { status: 500 });
   }
 }
 

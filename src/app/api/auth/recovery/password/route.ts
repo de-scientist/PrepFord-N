@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api"; // helper function to get backend URL
+import { isRedirectResponse } from "@/lib/config/backendTransport";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
 
 // Type definitions for incoming password recovery request
@@ -44,11 +45,14 @@ export async function POST(req: NextRequest) {
     const backendBaseUrl = getBackendBaseUrl(); // e.g., "http://127.0.0.1:8000"
     const backendUrl = `${backendBaseUrl}/api/castoline/auth/recovery/password`;
 
-    // Log the request URL and body for debugging
-    console.log("💡 [recovery/password route] Forwarding POST request to:", backendUrl);
-    console.log("💡 [recovery/password route] Request body:", JSON.stringify(body));
+    // Log sanitized diagnostics (never log passwords, PINs, recovery codes, or raw response bodies)
+    console.log("💡 [recovery/password route] Forwarding POST request to:", backendUrl, {
+      step: body.step,
+      context: body.context,
+      hasEmail: Boolean(body.email),
+    });
 
-    // Forward request to the actual backend
+    // Forward request to the actual backend (never follow redirects with credentials)
     const backendResponse = await fetch(backendUrl, {
       method: "POST",
       headers: {
@@ -56,22 +60,28 @@ export async function POST(req: NextRequest) {
         ...(await getSiteHeaders()),
       },
       body: JSON.stringify(body),
+      redirect: "manual",
     });
 
-    // Log the backend response status and body for debugging
+    if (isRedirectResponse(backendResponse)) {
+      return NextResponse.json(
+        { error: "Password recovery backend returned an unexpected redirect" },
+        { status: 502 }
+      );
+    }
+
+    // Log the backend response status only
     console.log("💡 [recovery/password route] Backend response status:", backendResponse.status);
     const responseBody = await backendResponse.json().catch(() => ({
       error: "Failed to Parse Backend Response ⚓",
     }));
 
-    console.log("📌 [recovery/password route] Backend response body:", responseBody);
-
     // Return data to frontend
     return NextResponse.json(responseBody, { status: backendResponse.status });
 
   } catch (err: unknown) {
-    console.error("❌ [recovery/password route] Password recovery API route error:", err);
     const message = err instanceof Error ? err.message : "Password recovery failed";
+    console.error("❌ [recovery/password route] Password recovery API route error:", message);
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

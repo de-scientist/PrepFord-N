@@ -1,9 +1,7 @@
-import Navbar from '@/app/(web)/includes/navbar';
-import Footer from '@/app/(web)/includes/footer';
 import type { Metadata } from 'next';
-import ScrollToTopButton from '@/components/common/ScrollToTopButton';
 import { APP_NAME } from '@/lib/config/config';
 import { SITE_URL, SITE_LINKS } from '@/lib/config/siteLinks';
+import { WebChromeShell } from './WebChromeShell';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -48,10 +46,7 @@ export default function WebLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }} />
-      <Navbar />
-      <main className="flex-grow px-0 sm:px-0 lg:px-0">{children}</main>
-      <Footer />
-      <ScrollToTopButton />
+      <WebChromeShell>{children}</WebChromeShell>
     </>
   );
 }

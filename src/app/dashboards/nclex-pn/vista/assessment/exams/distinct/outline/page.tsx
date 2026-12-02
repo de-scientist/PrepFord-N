@@ -493,7 +493,7 @@ export default function SubCategoriesPage() {
                       </span>
                     </td>
 
-                    <td className="px-4 py-2 truncate max-w-[220px]">{funcTruncateHelper(strataName.title)}</td>
+                    <td className="px-4 py-2 truncate max-w-[220px]">{funcTruncateHelper((strataName.title || strataName.name) ?? "")}</td>
                     <td className="px-4 py-2 truncate max-w-[220px]">{funcTruncateHelper(strataName.description)}</td>
                     <td className="px-4 py-2">{strataName.type ?? "—"}</td>
                     <td className="px-4 py-2">{strataName.status ?? "—"}</td>

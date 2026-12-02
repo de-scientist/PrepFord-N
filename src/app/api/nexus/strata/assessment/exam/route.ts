@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
+import { verifyCatalogueMutationAuthorization } from "@/lib/auth/catalogueAuthorization";
+import { verifyLearnerSession } from "@/lib/auth/learnerAuthorization";
+import { normalizeExamPayload } from "@/lib/utils/exams/examContract";
 import {
   resolveNclexAssessmentGuid,
   isAllowedNclexIdentifier,
@@ -32,6 +35,10 @@ async function forwardToBackend(
     let body: unknown = {};
     if (method !== "GET") {
       body = await req.json().catch(() => ({}));
+      const auth = await verifyCatalogueMutationAuthorization(req, method, body);
+      if (!auth.authorized) {
+        return auth.response!;
+      }
     }
 
     const backendBaseUrl = getBackendBaseUrl();
@@ -41,9 +48,6 @@ async function forwardToBackend(
     }
     const queryParams = method === "GET" ? searchParams.toString() : "";
     const url = `${backendBaseUrl}${backendPath}${queryParams ? `?${queryParams}` : ""}`;
-
-    console.log(`🌿 [${STRATA_NAME} Route] Forwarding ${method} To :`, url);
-    if (method !== "GET") console.log("Request Body : ", JSON.stringify(body));
 
     // EXTRACT SESSION HEADERS FIRST
     const castoLine = req.headers.get("x-casto-line");
@@ -61,7 +65,25 @@ async function forwardToBackend(
       method,
       headers,
       body: method !== "GET" ? JSON.stringify(body) : undefined,
+      redirect: "manual",
     });
+
+    if (
+      backendResponse.status === 301 ||
+      backendResponse.status === 302 ||
+      backendResponse.status === 303 ||
+      backendResponse.status === 307 ||
+      backendResponse.status === 308 ||
+      backendResponse.type === "opaqueredirect"
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Unauthorized: Backend session redirect rejected.",
+        },
+        { status: 401 }
+      );
+    }
 
     const responseBody: DynamicStrataResponse = await backendResponse.json().catch(() => ({
       error: "Failed to Parse Backend Response ⚓",
@@ -75,6 +97,11 @@ async function forwardToBackend(
     // Apply strict NCLEX programme scope filtering if provided
     if (responseFilter && responseBody.data) {
       responseBody.data = responseFilter(responseBody.data) as typeof responseBody.data;
+    }
+
+    // Apply contract normalization for exam title and name parity (DEF-04)
+    if (responseBody.data) {
+      responseBody.data = normalizeExamPayload(responseBody.data) as typeof responseBody.data;
     }
 
     return NextResponse.json(responseBody, { status: backendResponse.status });
@@ -187,10 +214,18 @@ export async function GET(req: NextRequest) {
   }
 
   if (fetchtype === "live") {
+    const sessionCheck = await verifyLearnerSession(req);
+    if (!sessionCheck.authenticated) {
+      return sessionCheck.response!;
+    }
     return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/live`);
   }
 
   if (fetchtype === "diy") {
+    const sessionCheck = await verifyLearnerSession(req);
+    if (!sessionCheck.authenticated) {
+      return sessionCheck.response!;
+    }
     return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/diy/live`);
   }
 

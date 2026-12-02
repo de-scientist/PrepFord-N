@@ -32,7 +32,6 @@ async function forwardToBackend(
     const url = `${backendBaseUrl}${backendPath}${queryParams ? `?${queryParams}` : ""}`;
 
     console.log(`🌿 [${STRATA_NAME} Route] Forwarding ${method} To :`, url);
-    if (method !== "GET") console.log("Request Body : ", JSON.stringify(body));
 
     // EXTRACT SESSION HEADERS FIRST
     const castoLine = req.headers.get("x-casto-line");
@@ -50,13 +49,14 @@ async function forwardToBackend(
       method,
       headers,
       body: method !== "GET" ? JSON.stringify(body) : undefined,
+      redirect: "manual",
     });
 
     const responseBody: DynamicStrataResponse = await backendResponse.json().catch(() => ({
       error: "Failed to Parse Backend Response ⚓",
     }));
 
-    console.log("📌 Backend Response Body : ", responseBody);
+    console.log(`📌 [${STRATA_NAME} Route] Backend Response Status :`, backendResponse.status);
 
     return NextResponse.json(responseBody, { status: backendResponse.status });
   } catch (err: unknown) {

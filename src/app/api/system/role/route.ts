@@ -39,7 +39,6 @@ async function forwardToBackend(
       }`;
 
     console.log(`🌿 [roleRoute] Forwarding ${method} to:`, url);
-    if (method !== "GET") console.log("Request body:", JSON.stringify(body));
 
     // ────────────────────────────────────────────────────────────────────────────────────
     //  Forward Casto session headers
@@ -55,14 +54,15 @@ async function forwardToBackend(
     if (castoBadge) headers["x-casto-badge"] = castoBadge;
 
     console.log("🔐 Forwarded session headers:", {
-      "x-casto-line": castoLine ?? "NONE",
-      "x-casto-badge": castoBadge ?? "NONE",
+      hasCastoLine: Boolean(castoLine),
+      hasCastoBadge: Boolean(castoBadge),
     });
 
     const backendResponse = await fetch(url, {
       method,
       headers,
       body: method !== "GET" ? JSON.stringify(body) : undefined,
+      redirect: "manual",
     });
 
     const responseBody: SystemUserRoleManagementResponse =
@@ -70,7 +70,7 @@ async function forwardToBackend(
         error: "Failed to Parse Backend Response ⚓",
       }));
 
-    console.log("📌 Backend Response Body : ", responseBody);
+    console.log("📌 [roleRoute] Backend Response Status :", backendResponse.status);
 
     return NextResponse.json(responseBody, {
       status: backendResponse.status,

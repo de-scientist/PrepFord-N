@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
+import { verifyCatalogueMutationAuthorization } from "@/lib/auth/catalogueAuthorization";
 
 export interface DynamicStrataResponse<T = unknown> {
   message?: string;
@@ -28,6 +29,10 @@ async function forwardToBackend(
     let body: unknown = {};
     if (method !== "GET") {
       body = await req.json().catch(() => ({}));
+      const auth = await verifyCatalogueMutationAuthorization(req, method, body);
+      if (!auth.authorized) {
+        return auth.response!;
+      }
     }
 
     const backendBaseUrl = getBackendBaseUrl();
@@ -35,7 +40,6 @@ async function forwardToBackend(
     const url = `${backendBaseUrl}${backendPath}${queryParams ? `?${queryParams}` : ""}`;
 
     console.log(`🌿 [${STRATA_NAME} Route] Forwarding ${method} To :`, url);
-    if (method !== "GET") console.log("Request Body : ", JSON.stringify(body));
 
     //  EXTRACT SESSION HEADERS FIRST
     const castoLine = req.headers.get("x-casto-line");
@@ -53,6 +57,7 @@ async function forwardToBackend(
       method,
       headers,
       body: method !== "GET" ? JSON.stringify(body) : undefined,
+      redirect: "manual",
     });
 
     const responseBody: DynamicStrataResponse = await backendResponse.json().catch(() => ({
@@ -64,7 +69,7 @@ async function forwardToBackend(
       responseBody.error = responseBody.message ?? "Unknown Backend Error 🔖";
     }
 
-    console.log("📌 Backend Response Body : ", responseBody);
+    console.log("📌 Backend Response Status : ", backendResponse.status);
 
     return NextResponse.json(responseBody, { status: backendResponse.status });
   } catch (err: unknown) {

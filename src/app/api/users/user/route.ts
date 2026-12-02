@@ -1,47 +1,49 @@
-// frontend\src\app\api\users\user\route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
+import { verifyCatalogueMutationAuthorization } from "@/lib/auth/catalogueAuthorization";
+import {
+  verifyLearnerSession,
+  stripClientIdentityParams,
+} from "@/lib/auth/learnerAuthorization";
 
 export interface DynamicSystemUserResponse<T = unknown> {
   message?: string;
   error?: string;
-  data?: T; // Optional Payload for List Endpoints 📌
+  data?: T;
+  success?: boolean;
 }
 
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-// Base Route Logic 📌
 const TARGET_NAME = "user";
 const BASE_ROUTE = `/api/castoline/system/${TARGET_NAME}`;
 
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// Helper function to Forward Requests to  Backend ⚓
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 async function forwardToBackend(
   req: NextRequest,
   method: "POST" | "PUT" | "DELETE" | "GET",
-  backendPath: string
+  backendPath: string,
+  options?: {
+    preparsedBody?: unknown;
+    stripIdentityQuery?: boolean;
+  }
 ): Promise<NextResponse> {
   try {
-    let body: unknown = {};
-    if (method !== "GET") {
+    let body: unknown = options?.preparsedBody ?? {};
+    if (method !== "GET" && options?.preparsedBody === undefined) {
       body = await req.json().catch(() => ({}));
     }
 
     const backendBaseUrl = getBackendBaseUrl();
-    const queryParams =
-      method === "GET"
-        ? new URL(req.url).searchParams.toString()
-        : "";
+    let queryParams = "";
+    if (method === "GET") {
+      const outgoingParams = new URLSearchParams(new URL(req.url).searchParams);
+      if (options?.stripIdentityQuery) {
+        stripClientIdentityParams(outgoingParams);
+      }
+      queryParams = outgoingParams.toString();
+    }
 
-    const url = `${backendBaseUrl}${backendPath}${queryParams ? `?${queryParams}` : ""
-      }`;
+    const url = `${backendBaseUrl}${backendPath}${queryParams ? `?${queryParams}` : ""}`;
 
-    console.log(`🌿 [roleRoute] Forwarding ${method} to:`, url);
-    if (method !== "GET") console.log("Request body:", JSON.stringify(body));
-
-    //  EXTRACT SESSION HEADERS FIRST
     const castoLine = req.headers.get("x-casto-line");
     const castoBadge = req.headers.get("x-casto-badge");
 
@@ -53,22 +55,35 @@ async function forwardToBackend(
     if (castoLine) headers["x-casto-line"] = castoLine;
     if (castoBadge) headers["x-casto-badge"] = castoBadge;
 
-    console.log("🔐 Forwarded Session Headers :", {
-      "x-casto-line": castoLine ?? "Void",
-      "x-casto-badge": castoBadge ?? "Void",
-    });
-
     const backendResponse = await fetch(url, {
       method,
       headers,
       body: method !== "GET" ? JSON.stringify(body) : undefined,
+      redirect: "manual",
     });
 
-    const responseBody: DynamicSystemUserResponse = await backendResponse.json().catch(() => ({
-      error: "Failed to Parse Backend Response ⚓",
-    }));
+    if (
+      backendResponse.status === 301 ||
+      backendResponse.status === 302 ||
+      backendResponse.status === 303 ||
+      backendResponse.status === 307 ||
+      backendResponse.status === 308 ||
+      backendResponse.type === "opaqueredirect"
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Unauthorized: Backend session redirect rejected.",
+        },
+        { status: 401 }
+      );
+    }
 
-    console.log("📌 Backend Response Body : ", responseBody);
+    const responseBody: DynamicSystemUserResponse = await backendResponse
+      .json()
+      .catch(() => ({
+        error: "Failed to Parse Backend Response",
+      }));
 
     return NextResponse.json(responseBody, {
       status: backendResponse.status,
@@ -79,61 +94,65 @@ async function forwardToBackend(
     return NextResponse.json({ error: errorMsg }, { status: 500 });
   }
 }
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-
-
-
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// POST ROUTE -> Store a New Record
+// POST ROUTE -> Store a New Record (Admin Only)
 export async function POST(req: NextRequest) {
-  return forwardToBackend(req, "POST", `${BASE_ROUTE}/store`);
+  const body = await req.json().catch(() => ({}));
+  const auth = await verifyCatalogueMutationAuthorization(req, "POST", body);
+  if (!auth.authorized) {
+    return auth.response!;
+  }
+  return forwardToBackend(req, "POST", `${BASE_ROUTE}/store`, {
+    preparsedBody: body,
+  });
 }
 
-// ────────────────────────────────────────────────────────────────────────────────────
-// PUT ROUTE -> Update Existing Record !
+// PUT ROUTE -> Update Existing Record (Admin Only)
 export async function PUT(req: NextRequest) {
-  return forwardToBackend(req, "PUT", `${BASE_ROUTE}/update`);
+  const body = await req.json().catch(() => ({}));
+  const auth = await verifyCatalogueMutationAuthorization(req, "PUT", body);
+  if (!auth.authorized) {
+    return auth.response!;
+  }
+  return forwardToBackend(req, "PUT", `${BASE_ROUTE}/update`, {
+    preparsedBody: body,
+  });
 }
 
-// ────────────────────────────────────────────────────────────────────────────────────
-// DELETE ROUTE -> Remove / Destroy Record !
+// DELETE ROUTE -> Remove / Destroy Record (Admin Only)
 export async function DELETE(req: NextRequest) {
+  const auth = await verifyCatalogueMutationAuthorization(req, "DELETE");
+  if (!auth.authorized) {
+    return auth.response!;
+  }
   return forwardToBackend(req, "DELETE", `${BASE_ROUTE}/delete`);
 }
 
-// ────────────────────────────────────────────────────────────────────────────────────
-// GET ROUTE -> list [ Supports Filters / Pagination ]
+// GET ROUTE -> Current learner profile (Authenticated Learner) or directory lists (Admin Only)
 export async function GET(req: NextRequest) {
   const fetchtype = new URL(req.url).searchParams.get("fetchtype");
 
   if (fetchtype === "current") {
-    return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/current`);
+    const sessionCheck = await verifyLearnerSession(req);
+    if (!sessionCheck.authenticated) {
+      return sessionCheck.response!;
+    }
+    return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/current`, {
+      stripIdentityQuery: true,
+    });
   }
 
-  if (fetchtype === "absolute") {
-    return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/absolute`);
+  if (
+    fetchtype === "absolute" ||
+    fetchtype === "distinct" ||
+    fetchtype === "relative"
+  ) {
+    const auth = await verifyCatalogueMutationAuthorization(req, "DELETE");
+    if (!auth.authorized) {
+      return auth.response!;
+    }
+    return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/${fetchtype}`);
   }
 
-  if (fetchtype === "distinct") {
-    return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/distinct`);
-  }
-
-  if (fetchtype === "relative") {
-    return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/relative`);
-  }
-
-  return NextResponse.json(
-    { error: "Invalid Fetchtype" },
-    { status: 400 }
-  );
+  return NextResponse.json({ error: "Invalid Fetchtype" }, { status: 400 });
 }
-
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-
-
-
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// The End By : B.L.S.M.C ;  The Winds Chase Us ⚓
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -1,7 +1,14 @@
-// D:\Estupendo\FastAPI\skewblanc\frontend\src\app\api\strata\${STRATA_NAME}\route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
+import { verifyCatalogueMutationAuthorization } from "@/lib/auth/catalogueAuthorization";
+import {
+  ALLOWED_ASSESSMENT_IDS,
+  ALLOWED_ASSESSMENT_GUIDS,
+  isAllowedNclexIdentifier,
+  resolveNclexPathway,
+  NCLEX_CONFIGS,
+} from "@/lib/config/nclexProgramIdentity";
 
 export interface DynamicStrataResponse<T = unknown> {
   message?: string;
@@ -22,20 +29,29 @@ const BASE_ROUTE = `/api/castoline/strata/${STRATA_GROUP}/${STRATA_NAME}`;
 async function forwardToBackend(
   req: NextRequest,
   method: "POST" | "PUT" | "DELETE" | "GET",
-  backendPath: string
+  backendPath: string,
+  searchParamsModifier?: (params: URLSearchParams) => void,
+  responseFilter?: (data: unknown) => unknown
 ): Promise<NextResponse> {
   try {
     let body: unknown = {};
     if (method !== "GET") {
       body = await req.json().catch(() => ({}));
+      const auth = await verifyCatalogueMutationAuthorization(req, method, body);
+      if (!auth.authorized) {
+        return auth.response!;
+      }
     }
 
     const backendBaseUrl = getBackendBaseUrl();
-    const queryParams = method === "GET" ? new URL(req.url).searchParams.toString() : "";
+    const searchParams = new URL(req.url).searchParams;
+    if (searchParamsModifier) {
+      searchParamsModifier(searchParams);
+    }
+    const queryParams = method === "GET" ? searchParams.toString() : "";
     const url = `${backendBaseUrl}${backendPath}${queryParams ? `?${queryParams}` : ""}`;
 
     console.log(`🌿 [${STRATA_NAME} Route] Forwarding ${method} To :`, url);
-    if (method !== "GET") console.log("Request Body : ", JSON.stringify(body));
 
     //  EXTRACT SESSION HEADERS FIRST
     const castoLine = req.headers.get("x-casto-line");
@@ -64,7 +80,10 @@ async function forwardToBackend(
       responseBody.error = responseBody.message ?? "Unknown Backend Error 🔖";
     }
 
-    console.log("📌 Backend Response Body : ", responseBody);
+    // Apply strict NCLEX programme scope filtering if provided
+    if (responseFilter && responseBody.data) {
+      responseBody.data = responseFilter(responseBody.data) as typeof responseBody.data;
+    }
 
     return NextResponse.json(responseBody, { status: backendResponse.status });
   } catch (err: unknown) {
@@ -99,14 +118,97 @@ export async function DELETE(req: NextRequest) {
 // ────────────────────────────────────────────────────────────────────────────────────
 // GET ROUTE -> list [ Supports Filters / Pagination ]
 export async function GET(req: NextRequest) {
-  const fetchtype = new URL(req.url).searchParams.get("fetchtype");
+  const url = new URL(req.url);
+  const fetchtype = url.searchParams.get("fetchtype");
+  const rawIdentifier = url.searchParams.get("identifier");
 
+  // STRICT NCLEX SCOPE FILTERING FOR ABSOLUTE FETCH (DEF-03)
   if (fetchtype === "absolute") {
-    return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/absolute`);
+    return forwardToBackend(
+      req,
+      "GET",
+      `${BASE_ROUTE}/list/absolute`,
+      undefined,
+      (data: unknown) => {
+        if (!data || typeof data !== "object") return data;
+        const d = data as { items?: Array<{ guidId?: string; id?: number }> };
+        if (Array.isArray(d.items)) {
+          d.items = d.items.filter((item) => {
+            if (item.guidId) {
+              return ALLOWED_ASSESSMENT_GUIDS.has(item.guidId.toLowerCase());
+            }
+            if (item.id) {
+              return ALLOWED_ASSESSMENT_IDS.has(item.id);
+            }
+            return false;
+          });
+        }
+        return d;
+      }
+    );
   }
 
+  // STRICT NCLEX SCOPE VALIDATION FOR DISTINCT FETCH
   if (fetchtype === "distinct") {
-    return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/distinct`);
+    if (rawIdentifier) {
+      if (!isAllowedNclexIdentifier(rawIdentifier)) {
+        return NextResponse.json(
+          { error: "Unsupported or unauthorized programme identifier. Only NCLEX-RN and NCLEX-PN are supported." },
+          { status: 400 }
+        );
+      }
+
+      const pathway = resolveNclexPathway(rawIdentifier);
+      const targetGuid = pathway ? NCLEX_CONFIGS[pathway].assessmentGuidId : rawIdentifier;
+
+      return forwardToBackend(
+        req,
+        "GET",
+        `${BASE_ROUTE}/list/distinct`,
+        (params) => {
+          params.set("identifier", targetGuid);
+        },
+        (data: unknown) => {
+          if (!data || typeof data !== "object") return data;
+          const d = data as { items?: Array<{ guidId?: string; id?: number }> };
+          if (Array.isArray(d.items)) {
+            d.items = d.items.filter((item) => {
+              if (item.guidId) {
+                return ALLOWED_ASSESSMENT_GUIDS.has(item.guidId.toLowerCase());
+              }
+              if (item.id) {
+                return ALLOWED_ASSESSMENT_IDS.has(item.id);
+              }
+              return false;
+            });
+          }
+          return d;
+        }
+      );
+    }
+
+    return forwardToBackend(
+      req,
+      "GET",
+      `${BASE_ROUTE}/list/distinct`,
+      undefined,
+      (data: unknown) => {
+        if (!data || typeof data !== "object") return data;
+        const d = data as { items?: Array<{ guidId?: string; id?: number }> };
+        if (Array.isArray(d.items)) {
+          d.items = d.items.filter((item) => {
+            if (item.guidId) {
+              return ALLOWED_ASSESSMENT_GUIDS.has(item.guidId.toLowerCase());
+            }
+            if (item.id) {
+              return ALLOWED_ASSESSMENT_IDS.has(item.id);
+            }
+            return false;
+          });
+        }
+        return d;
+      }
+    );
   }
 
   if (fetchtype === "relative") {
