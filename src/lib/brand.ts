@@ -4,15 +4,15 @@
  */
 
 export const BRAND = {
-  name: "PrepFord",
-  fullName: "PrepFord",
-  wordmarkLines: ["Prep", "Ford"] as const,
+  name: "PrepFord NCLEX",
+  fullName: "PrepFord NCLEX",
+  wordmarkLines: ["PrepFord", "NCLEX"] as const,
   tagline: "Prepare with clarity",
   description:
-    "A focused learning platform for NCLEX-RN and NCLEX-PN candidates, built with clinical accuracy and transparent assessment at its core.",
+    "PrepFord NCLEX is a focused examination preparation platform for NCLEX-RN and NCLEX-PN candidates, built with clinical accuracy and transparent assessment at its core.",
   logo: {
     assetPath: "/prepford-logo.png",
-    alt: "PrepFord logo",
+    alt: "PrepFord NCLEX logo",
     width: 1024,
     height: 1024,
   },

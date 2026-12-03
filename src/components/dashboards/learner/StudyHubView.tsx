@@ -381,7 +381,7 @@ export function StudyHubView({ pathway }: StudyHubViewProps) {
                                 section.clinicalAlert.type === "critical"
                                   ? "border-rose-300 bg-rose-50 text-rose-950"
                                   : section.clinicalAlert.type === "pharmacology"
-                                    ? "border-indigo-300 bg-indigo-50 text-indigo-950"
+                                    ? "border-[#0F766E] bg-teal-50 text-[#142B4A]"
                                     : "border-amber-300 bg-amber-50 text-amber-950"
                               }`}
                             >

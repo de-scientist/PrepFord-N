@@ -3,33 +3,121 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
+  color-scheme: light;
+
+  /* PrepFord Core Brand Palette — Verified against PREform apps/web/src/app/globals.css */
+  --background: #F8FAFC;
   --foreground: #142B4A;
-  --card: #ffffff;
+  --card: #FFFFFF;
   --card-foreground: #142B4A;
+  --popover: #FFFFFF;
+  --popover-foreground: #142B4A;
   --primary: #142B4A;
-  --primary-foreground: #ffffff;
+  --primary-foreground: #FFFFFF;
   --secondary: #0F766E;
-  --secondary-foreground: #ffffff;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --border: #e2e8f0;
+  --secondary-foreground: #FFFFFF;
+  --muted: #F1F5F9;
+  --muted-foreground: #475569;
+  --accent: #F1F5F9;
+  --accent-foreground: #142B4A;
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+  --border: #E2E8F0;
+  --input: #CBD5E1;
+  --ring: #0F766E;
+  --radius: 0.75rem;
+
+  /* Brand semantic aliases */
+  --navy: #142B4A;
+  --teal: #0F766E;
+  --teal-dark: #115E59;
+  --gold: #D4A72C;
+
+  /* Status tokens */
+  --success: #16A34A;
+  --success-foreground: #FFFFFF;
+  --warning: #D97706;
+  --warning-foreground: #FFFFFF;
+  --error: #DC2626;
+  --error-foreground: #FFFFFF;
+  --info: #2563EB;
+  --info-foreground: #FFFFFF;
 }
 
 html.dark,
 .dark {
-  --background: #0b1220;
-  --foreground: #f8fafc;
-  --card: #0f172a;
-  --card-foreground: #f8fafc;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
+  color-scheme: dark;
+
+  /* PrepFord Core Brand Palette (Dark) — Verified against PREform apps/web/src/app/globals.css */
+  --background: #0B1220;
+  --foreground: #F8FAFC;
+  --card: #142033;
+  --card-foreground: #F8FAFC;
+  --popover: #142033;
+  --popover-foreground: #F8FAFC;
+  --primary: #60A5FA;
+  --primary-foreground: #0B1220;
+  --secondary: #14B8A6;
+  --secondary-foreground: #0B1220;
+  --muted: #1E293B;
+  --muted-foreground: #CBD5E1;
+  --accent: #1E293B;
+  --accent-foreground: #F8FAFC;
+  --destructive: #EF4444;
+  --destructive-foreground: #FFFFFF;
   --border: #334155;
+  --input: #475569;
+  --ring: #14B8A6;
+
+  /* Brand semantic aliases (Dark) */
+  --navy: #60A5FA;
+  --teal: #14B8A6;
+  --teal-dark: #0F766E;
+  --gold: #D4A72C;
+
+  /* Status tokens (Dark) */
+  --success: #22C55E;
+  --success-foreground: #0B1220;
+  --warning: #F59E0B;
+  --warning-foreground: #0B1220;
+  --error: #EF4444;
+  --error-foreground: #FFFFFF;
+  --info: #3B82F6;
+  --info-foreground: #0B1220;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-navy: var(--navy);
+  --color-teal: var(--teal);
+  --color-teal-dark: var(--teal-dark);
+  --color-gold: var(--gold);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-error: var(--error);
+  --color-error-foreground: var(--error-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
   --font-sans: var(--font-geist-sans, Arial, Helvetica, sans-serif);
   --font-mono: var(--font-geist-mono, monospace);
 }

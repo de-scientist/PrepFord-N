@@ -146,8 +146,7 @@ export default function Contact({
     return (
         <section
             id={id}
-            className={`py-3 px-4 ${className}`}
-            style={{ background: 'linear-gradient(135deg, #e1f6e7, #d6e4ff, #f0ebfb)' }}
+            className={`py-3 px-4 bg-[#F8FAFC] dark:bg-[#0B1220] ${className}`}
         >
             <div className="mx-auto max-w-5xl">
                 <div className="text-center mb-6">
@@ -306,7 +305,7 @@ export default function Contact({
                                 <button
                                     type="button"
                                     onClick={resetForm}
-                                    className="mt-2 text-sm font-bold border rounded-md p-3 text-blue-600 hover:bg-indigo-200"
+                                    className="mt-2 text-sm font-bold border border-[#E2E8F0] rounded-md p-3 text-[#142B4A] hover:bg-[#F1F5F9]"
                                 >
                                     Send Another Message
                                 </button>

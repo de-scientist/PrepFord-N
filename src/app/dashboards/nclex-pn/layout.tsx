@@ -1,21 +1,19 @@
-// castoline/src/app/dashboards/admin/layout.tsx
+// src/app/dashboards/nclex-pn/layout.tsx
 
-import Navbar from "./includes/navbar/Navbar";
-import LeftSidebar from "./includes/sidebar/left/LeftSidebar";
-import RightSidebar from "./includes/sidebar/right/RightSidebar";
 import Footer from "./includes/footer/Footer";
 import ScrollToTopButton from "@/components/common/ScrollToTopButton";
 import DashboardPreloader from "@/components/common/dashboards/elements/DashboardPreloader";
 import { PrepFordWorkspaceNav } from "@/components/dashboards/learner/PrepFordWorkspaceNav";
 import type { Metadata } from "next";
 import { APP_TITLE } from "@/lib/config/config";
-import "@/styles/dashboards/sidebars/left/global.css";
-import "@/styles/dashboards/sidebars/right/global.css";
-import "@/styles/dashboards/nexus/strata/hierarchy/global.css";
 
 export const metadata: Metadata = {
-  title: APP_TITLE,
-  description: `${APP_TITLE} Systems`,
+  title: {
+    default: "NCLEX-PN Dashboard",
+    template: `${APP_TITLE} | %s`,
+  },
+  description: `NCLEX-PN learner workspace on ${APP_TITLE}.`,
+  robots: { index: false, follow: false },
 };
 
 export default function DashboardLayout({
@@ -25,31 +23,15 @@ export default function DashboardLayout({
 }) {
   return (
     <DashboardPreloader>
-      <div className="flex min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300">
-        {/* LEFT SIDEBAR */}
-        <aside className="shrink-0">
-          <LeftSidebar />
-        </aside>
+      <div className="flex min-h-screen flex-col bg-background text-foreground transition-colors duration-300">
+        <PrepFordWorkspaceNav pathwaySlug="nclex-pn" />
 
-        {/* CENTER COLUMN (Navbar + Content + Footer) */}
-        <div className="flex flex-col flex-1 min-w-0">
-          <Navbar />
-          <PrepFordWorkspaceNav pathwaySlug="nclex-pn" />
+        <main className="flex-1 bg-background text-foreground transition-colors duration-300">
+          {children}
+        </main>
 
-          <main className="flex-1 overflow-y-auto bg-slate-50/50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300">
-            <div className="flex flex-col min-h-full">
-              {children}
-              <Footer />
-            </div>
-          </main>
-
-          <ScrollToTopButton />
-        </div>
-
-        {/* RIGHT SIDEBAR */}
-        <aside className="shrink-0">
-          <RightSidebar />
-        </aside>
+        <Footer />
+        <ScrollToTopButton />
       </div>
     </DashboardPreloader>
   );

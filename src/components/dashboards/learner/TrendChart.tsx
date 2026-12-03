@@ -29,7 +29,7 @@ export interface TrendChartProps {
 export function TrendChart({
   data,
   pathwayLabel,
-  accentColor = "#0D9488",
+  accentColor = "#0F766E",
   targetPassMark = 75,
   height = 240,
   emptyMessage,
@@ -131,12 +131,12 @@ export function TrendChart({
             />
             <ReferenceLine
               y={targetPassMark}
-              stroke="#6366f1"
+              stroke="#142B4A"
               strokeDasharray="4 4"
               label={{
                 value: `${targetPassMark}% Benchmark`,
                 position: "insideTopRight",
-                fill: "#4f46e5",
+                fill: "#142B4A",
                 fontSize: 10,
                 fontWeight: 700,
               }}

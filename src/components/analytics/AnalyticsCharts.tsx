@@ -39,7 +39,7 @@ export function KpiCard({
 
   return (
     <div
-      className={`rounded-2xl border bg-white p-5 shadow-xs dark:bg-slate-900 ${accent}`}
+      className={`rounded-2xl border bg-card p-5 shadow-xs ${accent}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div>
@@ -116,7 +116,7 @@ export function ClientNeedsBarChart({
   const chartData = data.map((d) => ({
     code: d.code,
     name: d.name,
-    score: d.score ?? 0,
+    score: d.score ?? 10,
     unassessed: d.score === null,
   }));
 

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Activity,
@@ -20,15 +21,14 @@ import {
   LogOut,
   Menu,
   PlaySquare,
-  Shield,
   Sparkles,
   Target,
   User,
   X,
 } from "lucide-react";
+import { BRAND } from "@/lib/brand";
 import { getFrontendDataService } from "@/lib/frontend-data/service";
 import type {
-  DevUserRole,
   FrontendNotification,
   FrontendUserProfile,
   PathwaySlug,
@@ -40,6 +40,8 @@ interface NavItem {
   icon: React.ComponentType<{ className?: string }>;
   group: "core" | "assessments" | "study" | "account";
 }
+
+const IS_DEV_MODE = process.env.NODE_ENV !== "production";
 
 export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
   const pathname = usePathname();
@@ -54,10 +56,15 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
 
   const loadHeaderState = useCallback(async () => {
     const svc = getFrontendDataService();
-    const [u, notifs] = await Promise.all([svc.getActiveUser(), svc.listNotifications()]);
+    const expectedPathway = isRn ? "NCLEX_RN" : "NCLEX_PN";
+    let u = await svc.getActiveUser();
+    if (svc.isSimulated && u && u.pathway !== expectedPathway) {
+      u = await svc.signInAsDevRole(isRn ? "learner_rn" : "learner_pn");
+    }
+    const notifs = await svc.listNotifications();
     setUser(u);
     setNotifications(notifs);
-  }, []);
+  }, [isRn]);
 
   useEffect(() => {
     loadHeaderState();
@@ -82,19 +89,6 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
     { label: "Support", href: `${base}/vista/support`, icon: HelpCircle, group: "account" },
   ];
 
-  const handleRoleSwitch = async (role: DevUserRole) => {
-    const svc = getFrontendDataService();
-    const nextUser = await svc.signInAsDevRole(role);
-    setUser(nextUser);
-    if (role === "admin" || role === "exam_manager" || role === "content_manager") {
-      router.push("/dashboards/admin");
-    } else if (role === "learner_pn") {
-      router.push("/dashboards/nclex-pn");
-    } else {
-      router.push("/dashboards/nclex-rn");
-    }
-  };
-
   const handleSignOut = async () => {
     await getFrontendDataService().signOut();
     setUser(null);
@@ -112,61 +106,71 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
   };
 
   return (
-    <div className="border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-        {/* Pathway Badge + Mobile Trigger */}
-        <div className="flex items-center gap-2.5">
+    <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-3 py-2.5 sm:px-6">
+        {/* Brand Logo + Pathway Badge + Mobile Trigger */}
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Toggle workspace navigation"
             aria-expanded={mobileOpen}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 lg:hidden dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 lg:hidden dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
 
           <Link
             href={base}
-            className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold tracking-wide ${
+            className="inline-flex min-w-0 items-center gap-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+            aria-label={`${BRAND.fullName} ${isRn ? "NCLEX-RN" : "NCLEX-PN"} workspace`}
+          >
+            <Image
+              src={BRAND.logo.assetPath}
+              alt={BRAND.logo.alt}
+              width={28}
+              height={28}
+              className="h-7 w-7 shrink-0 rounded-lg object-contain"
+            />
+            <span className="hidden sm:inline text-sm font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
+              {BRAND.fullName}
+            </span>
+          </Link>
+
+          <span
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wide ${
               isRn
                 ? "bg-[#142B4A] text-white dark:bg-sky-600"
                 : "bg-teal-700 text-white dark:bg-teal-600"
             }`}
           >
             <span>{isRn ? "NCLEX-RN" : "NCLEX-PN"}</span>
-            <span className="opacity-75">Workspace</span>
-          </Link>
-
-          <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200">
-            <FlaskConical className="h-3 w-3" />
-            Dev Mode
           </span>
+
+          {IS_DEV_MODE && (
+            <span
+              title="Frontend development simulation mode"
+              className="hidden md:inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200"
+            >
+              <FlaskConical className="h-3 w-3" />
+              Dev Preview
+            </span>
+          )}
         </div>
 
-        {/* Right Controls: Role Switcher, Admin Link, Notifications, Sign Out */}
+        {/* Right Controls: Learner Name, Notifications, Sign Out */}
         <div className="flex items-center gap-2">
-          <label className="sr-only" htmlFor="dev-role-switcher">
-            Switch development identity
-          </label>
-          <select
-            id="dev-role-switcher"
-            value={user?.role ?? (isRn ? "learner_rn" : "learner_pn")}
-            onChange={(e) => handleRoleSwitch(e.target.value as DevUserRole)}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-teal-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-          >
-            <option value="learner_rn">RN Learner (Amara)</option>
-            <option value="learner_pn">PN Learner (Daniel)</option>
-            <option value="admin">Admin Console</option>
-          </select>
-
-          <Link
-            href="/dashboards/admin"
-            className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            <Shield className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
-            Admin
-          </Link>
+          {user && (
+            <Link
+              href={`${base}/vista/profile`}
+              className="hidden sm:inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            >
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-teal-600 text-[10px] font-bold text-white">
+                {user.avatarInitials}
+              </span>
+              <span className="max-w-[130px] truncate">{user.fullName}</span>
+            </Link>
+          )}
 
           {/* Notifications Bell */}
           <div className="relative">
@@ -174,7 +178,7 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
               type="button"
               onClick={() => setNotifOpen((v) => !v)}
               aria-label={`Notifications (${unreadCount} unread)`}
-              className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
             >
               <Bell className="h-4 w-4" />
               {unreadCount > 0 && (
@@ -188,7 +192,7 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
               <div
                 role="dialog"
                 aria-label="Notifications panel"
-                className="absolute right-0 z-50 mt-2 w-80 max-w-[90vw] rounded-2xl border border-slate-200 bg-white p-3 shadow-xl dark:border-slate-700 dark:bg-slate-900"
+                className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white p-3 shadow-xl dark:border-slate-700 dark:bg-slate-900"
               >
                 <div className="mb-2 flex items-center justify-between border-b border-slate-100 pb-2 dark:border-slate-800">
                   <span className="text-sm font-bold text-slate-900 dark:text-white">
@@ -197,7 +201,7 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
                   <button
                     type="button"
                     onClick={handleMarkAllRead}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:underline dark:text-teal-400"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:underline dark:text-teal-400 cursor-pointer"
                   >
                     <CheckCheck className="h-3.5 w-3.5" />
                     Mark all read
@@ -222,7 +226,7 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
                             <button
                               type="button"
                               onClick={() => handleMarkRead(n.id)}
-                              className="shrink-0 text-[11px] font-semibold text-teal-700 hover:underline dark:text-teal-400"
+                              className="shrink-0 text-[11px] font-semibold text-teal-700 hover:underline dark:text-teal-400 cursor-pointer"
                             >
                               Read
                             </button>
@@ -240,9 +244,9 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
           <button
             type="button"
             onClick={handleSignOut}
-            title="Sign out of dev session"
+            title="Sign out"
             aria-label="Sign out"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 cursor-pointer"
           >
             <LogOut className="h-4 w-4" />
           </button>
@@ -254,7 +258,7 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
         aria-label="Learner workspace navigation"
         className="hidden border-t border-slate-100 lg:block dark:border-slate-800/80"
       >
-        <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 py-1.5 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-1 px-4 py-1.5 sm:px-6">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active =
@@ -265,7 +269,7 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
               <Link
                 key={item.href}
                 href={item.href}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition ${
                   active
                     ? "bg-[#142B4A] text-white dark:bg-teal-600"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
@@ -283,18 +287,21 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
       {mobileOpen && (
         <nav
           aria-label="Mobile workspace navigation"
-          className="border-t border-slate-200 bg-white px-4 py-3 lg:hidden dark:border-slate-800 dark:bg-slate-900"
+          className="border-t border-slate-200 bg-white px-3 py-3 lg:hidden dark:border-slate-800 dark:bg-slate-900"
         >
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {navItems.map((item) => {
               const Icon = item.icon;
-              const active = item.href === base ? pathname === base : pathname.startsWith(item.href);
+              const active =
+                item.href === base
+                  ? pathname === base
+                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold ${
+                  className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold ${
                     active
                       ? "bg-[#142B4A] text-white dark:bg-teal-600"
                       : "bg-slate-50 text-slate-700 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200"
@@ -305,17 +312,9 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
                 </Link>
               );
             })}
-            <Link
-              href="/dashboards/admin"
-              onClick={() => setMobileOpen(false)}
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200"
-            >
-              <Shield className="h-4 w-4 shrink-0 text-teal-600" />
-              <span>Admin Console</span>
-            </Link>
           </div>
         </nav>
       )}
-    </div>
+    </header>
   );
 }

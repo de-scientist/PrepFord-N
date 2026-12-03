@@ -158,8 +158,8 @@ export const CLINICAL_PATHWAY_PROFILES: Record<NclexPathway, ClinicalPathwayProf
     scopeSummary:
       "Clinical judgment, prioritization, delegation, IV/parenteral pharmacology, and complex physiological adaptation.",
     frameworkName: "NCSBN Clinical Judgment Measurement Model (NCJMM)",
-    accentGradient: "from-[#112b51] via-[#164c78] to-blue-600",
-    badgeClasses: "bg-blue-100 text-blue-800 border-blue-300",
+    accentGradient: "from-[#142B4A] via-[#1E3D68] to-[#0F766E]",
+    badgeClasses: "bg-sky-100 text-[#142B4A] border-sky-300",
     judgmentSteps: [
       { step: "1", title: "Recognize Cues", description: "Identify relevant clinical & vital sign trends" },
       { step: "2", title: "Analyze Cues", description: "Connect cues to acute pathophysiology" },
@@ -179,7 +179,7 @@ export const CLINICAL_PATHWAY_PROFILES: Record<NclexPathway, ClinicalPathwayProf
     scopeSummary:
       "Focused data collection, coordinated care, safe medication administration, bedside comfort, and timely escalation to RN/MD.",
     frameworkName: "PN Clinical Judgment & Safe Practice Cycle",
-    accentGradient: "from-[#0f3d3e] via-[#115e59] to-teal-600",
+    accentGradient: "from-[#142B4A] via-[#115E59] to-[#0F766E]",
     badgeClasses: "bg-teal-100 text-teal-800 border-teal-300",
     judgmentSteps: [
       { step: "1", title: "Focused Data Collection", description: "Collect vital signs, physical findings & baseline trends" },

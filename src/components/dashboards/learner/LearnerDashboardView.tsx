@@ -61,8 +61,8 @@ import { TrendChart } from "@/components/dashboards/learner/TrendChart";
 import { ClientNeedsBreakdown } from "@/components/dashboards/learner/ClientNeedsBreakdown";
 
 const funcTruncateHelper = (text: string | undefined, max = 60) => {
-  if (!text) return "—";
-  return text.length > max ? text.slice(0, max) + "…" : text;
+  if (!text) return "â€”";
+  return text.length > max ? text.slice(0, max) + "â€¦" : text;
 };
 
 const getFlagUrl = (countryCode: string) => {
@@ -71,9 +71,9 @@ const getFlagUrl = (countryCode: string) => {
 };
 
 const formatShortDate = (value?: string | null) => {
-  if (!value) return "—";
+  if (!value) return "â€”";
   const d = new Date(value);
-  if (isNaN(d.getTime())) return "—";
+  if (isNaN(d.getTime())) return "â€”";
   return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 };
 
@@ -149,7 +149,7 @@ function CircularGauge({
           )}
           <defs>
             <linearGradient id="circularGaugeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#babbff" />
+              <stop offset="0%" stopColor="#0F766E" />
               <stop offset="100%" stopColor="#14b8a6" />
             </linearGradient>
           </defs>
@@ -157,7 +157,7 @@ function CircularGauge({
 
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span className="text-sm font-black text-green-100">
-            {hasData ? `${clamped}%` : "—"}
+            {hasData ? `${clamped}%` : "â€”"}
           </span>
           <span className="text-[8px] font-semibold uppercase text-white">
             {hasData ? "AVG" : "NO DATA"}
@@ -180,7 +180,7 @@ function CircularGauge({
             style={{ top: panelPos.top, left: panelPos.left, width: 288 }}
             className="fixed z-[100] rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden"
           >
-            <div className="px-4 py-3 bg-gradient-to-r from-indigo-800 to-teal-700 text-center text-white">
+            <div className="px-4 py-3 bg-gradient-to-r from-[#142B4A] to-[#0F766E] text-center text-white">
               <p className="text-[10px] font-bold uppercase tracking-wide opacity-80">
                 Observed Pathway Average
               </p>
@@ -215,7 +215,7 @@ function CircularGauge({
                     </div>
                     <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-teal-500"
+                        className="h-full rounded-full bg-gradient-to-r from-[#142B4A] to-[#0F766E]"
                         style={{ width: `${Math.max(0, Math.min(100, s.score))}%` }}
                       />
                     </div>
@@ -280,14 +280,14 @@ function MySubscriptionBanner({
                 isActive ? "bg-emerald-400 text-slate-950" : "bg-red-500 text-white"
               }`}
             >
-              Status: {sub.subscriptionStatus ?? "—"}
+              Status: {sub.subscriptionStatus ?? "â€”"}
             </span>
             <span
               className={`inline-flex items-center gap-1 text-[9px] font-bold uppercase px-2 py-0.5 rounded-full ${
                 isPaid ? "bg-emerald-400 text-slate-950" : "bg-red-500 text-white"
               }`}
             >
-              Paid: {sub.subscriptionHasPaid ?? "—"}
+              Paid: {sub.subscriptionHasPaid ?? "â€”"}
             </span>
           </div>
           <p className="text-[10px] text-white/80 mt-1">
@@ -302,7 +302,7 @@ function MySubscriptionBanner({
 
 type CourseNode = { guid: string; name: string; description: string; subjects: number; order: number };
 
-const COURSE_EMOJIS = ["❤️", "👶", "💊", "🧠", "🩺", "🦴", "🫀", "🧬"];
+const COURSE_EMOJIS = ["â¤ï¸", "ðŸ‘¶", "ðŸ’Š", "ðŸ§ ", "ðŸ©º", "ðŸ¦´", "ðŸ«€", "ðŸ§¬"];
 const COURSE_TINTS = [
   "bg-pink-100 border-pink-400",
   "bg-emerald-100 border-emerald-400",
@@ -313,11 +313,11 @@ const COURSE_BTNS = ["bg-pink-400", "bg-emerald-400", "bg-sky-400", "bg-orange-4
 const PILL_TINTS = [
   "bg-green-600",
   "bg-amber-900",
-  "bg-violet-900",
-  "bg-indigo-700",
+  "bg-[#142B4A]",
+  "bg-[#0F766E]",
   "bg-teal-600",
   "bg-rose-900",
-  "bg-violet-600",
+  "bg-[#115E59]",
   "bg-orange-900",
 ];
 
@@ -690,7 +690,7 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
                 <div className="flex flex-wrap items-center gap-2 mb-1">
                   <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${profile.badgeClasses}`}>
                     <ShieldCheck className="w-3 h-3" />
-                    {profile.displayName} · {profile.shortLabel}
+                    {profile.displayName} Â· {profile.shortLabel}
                   </span>
                   <span className="text-xs font-semibold text-white/80">
                     {now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
@@ -715,7 +715,7 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
                 </h1>
 
                 <p className="text-xs md:text-sm text-white/85 mt-0.5">
-                  {APP_TITLE} {TARGET_NAME} Learner Platform — {profile.licensureTitle}
+                  {APP_TITLE} {TARGET_NAME} Learner Platform â€” {profile.licensureTitle}
                 </p>
                 <p className="hidden md:block text-[11px] text-white/75 mt-0.5 max-w-2xl">
                   {profile.scopeSummary}
@@ -741,7 +741,7 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
                   </div>
                 ) : (
                   <div className="hidden md:flex mt-2 max-w-xl items-center justify-between gap-2 rounded-lg border border-white/25 bg-white/15 px-3 py-1.5 text-[11px] md:text-xs text-white">
-                    <span>No {TARGET_NAME} exams taken yet — start a practice test to track readiness.</span>
+                    <span>No {TARGET_NAME} exams taken yet â€” start a practice test to track readiness.</span>
                     <Link href={`/pages/exams/${TARGET_PANEL}`} className="font-bold underline shrink-0">
                       Explore Exams
                     </Link>
@@ -772,7 +772,7 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
               <button
                 type="button"
                 onClick={toggleLeftSidebar}
-                className="md:hidden w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm text-white bg-indigo-600 shadow-lg"
+                className="md:hidden w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm text-white bg-[#142B4A] shadow-lg"
               >
                 Open Navigation <ArrowRight className="w-4 h-4" />
               </button>
@@ -797,7 +797,7 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
           </div>
         </div>
 
-        {/* Continue Exam — only shows if an exam in this pathway is InProgress */}
+        {/* Continue Exam â€” only shows if an exam in this pathway is InProgress */}
         {activeExam && (
           <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-cyan-500/10 px-5 py-4">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
@@ -830,13 +830,13 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
           </div>
         )}
 
-        {/* Quick Auth Actions — hidden once logged in */}
+        {/* Quick Auth Actions â€” hidden once logged in */}
         {!isUserLoading && !user && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => setAuthModalStep("login")}
-              className="group rounded-xl border border-[var(--text-color)]/20 bg-gradient-to-br from-blue-500/10 to-indigo-500/10 px-4 py-3 flex items-center justify-between hover:border-[var(--text-color)]/50 transition text-left"
+              className="group rounded-xl border border-[var(--text-color)]/20 bg-gradient-to-br from-[#142B4A]/10 to-[#0F766E]/10 px-4 py-3 flex items-center justify-between hover:border-[var(--text-color)]/50 transition text-left"
             >
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center">
@@ -882,12 +882,12 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
           <button
             type="button"
             onClick={() => openDiy(null)}
-            className="rounded-2xl border border-indigo-200 bg-white p-3.5 text-left text-slate-900 shadow-sm hover:-translate-y-0.5 hover:border-indigo-400 transition"
+            className="rounded-2xl border border-slate-200 bg-white p-3.5 text-left text-slate-900 shadow-sm hover:-translate-y-0.5 hover:border-[#0F766E] transition"
           >
-            <span className="text-xl" aria-hidden="true">📝</span>
+            <span className="text-xl" aria-hidden="true">ðŸ“</span>
             <h3 className="mt-1 text-xs md:text-sm font-extrabold">DIY Custom Test</h3>
             <p className="text-[11px] text-slate-500">Build a {TARGET_NAME} practice test.</p>
-            <span className="mt-2 block rounded-lg bg-indigo-600 py-1.5 text-center text-[11px] font-bold text-white">
+            <span className="mt-2 block rounded-lg bg-[#142B4A] py-1.5 text-center text-[11px] font-bold text-white">
               Launch Builder
             </span>
           </button>
@@ -896,7 +896,7 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
             href={`/dashboards/${TARGET_PANEL}/vista/assessment/exams/distinct/overview?identifier=${config.assessmentGuidId}`}
             className="rounded-2xl border border-blue-200 bg-white p-3.5 text-left text-slate-900 shadow-sm hover:-translate-y-0.5 hover:border-blue-400 transition"
           >
-            <span className="text-xl" aria-hidden="true">📋</span>
+            <span className="text-xl" aria-hidden="true">ðŸ“‹</span>
             <h3 className="mt-1 text-xs md:text-sm font-extrabold">Practice Exams</h3>
             <p className="text-[11px] text-slate-500">Standard {TARGET_NAME} exams.</p>
             <span className="mt-2 block rounded-lg bg-blue-600 py-1.5 text-center text-[11px] font-bold text-white">
@@ -907,15 +907,15 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
           <button
             type="button"
             onClick={() => setCatOpen(true)}
-            className="relative rounded-2xl border border-violet-200 bg-white p-3.5 text-left text-slate-900 shadow-sm hover:-translate-y-0.5 hover:border-violet-400 transition"
+            className="relative rounded-2xl border border-teal-200 bg-white p-3.5 text-left text-slate-900 shadow-sm hover:-translate-y-0.5 hover:border-[#0F766E] transition"
           >
-            <span className="absolute right-2 top-2 rounded-full bg-violet-700 px-2 py-0.5 text-[9px] font-extrabold text-white">
+            <span className="absolute right-2 top-2 rounded-full bg-[#0F766E] px-2 py-0.5 text-[9px] font-extrabold text-white">
               Pending Backend
             </span>
-            <span className="text-xl" aria-hidden="true">🎯</span>
+            <span className="text-xl" aria-hidden="true">ðŸŽ¯</span>
             <h3 className="mt-1 text-xs md:text-sm font-extrabold">CAT Simulation</h3>
             <p className="text-[11px] text-slate-500">Adaptive {TARGET_NAME} engine.</p>
-            <span className="mt-2 block rounded-lg bg-violet-100 py-1.5 text-center text-[11px] font-bold text-violet-900">
+            <span className="mt-2 block rounded-lg bg-teal-100 py-1.5 text-center text-[11px] font-bold text-[#142B4A]">
               View Status
             </span>
           </button>
@@ -925,7 +925,7 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
             onClick={() => setWeakOpen(true)}
             className="rounded-2xl border border-amber-200 bg-white p-3.5 text-left text-slate-900 shadow-sm hover:-translate-y-0.5 hover:border-amber-400 transition"
           >
-            <span className="text-xl" aria-hidden="true">⚠️</span>
+            <span className="text-xl" aria-hidden="true">âš ï¸</span>
             <h3 className="mt-1 text-xs md:text-sm font-extrabold">Weak Areas</h3>
             <p className="text-[11px] text-slate-500">Target lowest-scoring topics.</p>
             <span className="mt-2 block rounded-lg bg-amber-500 py-1.5 text-center text-[11px] font-bold text-white">
@@ -1014,7 +1014,7 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
               </div>
               <Link
                 href={PROGRESS_ROUTE}
-                className="text-xs font-bold text-indigo-700 hover:underline flex items-center gap-1"
+                className="text-xs font-bold text-[#0F766E] hover:underline flex items-center gap-1"
               >
                 Full Analytics <ArrowRight className="w-3.5 h-3.5" />
               </Link>
@@ -1022,7 +1022,7 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
 
             {isResultsLoading ? (
               <div className="flex h-[240px] items-center justify-center rounded-xl bg-slate-50 text-xs text-slate-500">
-                Loading {TARGET_NAME} analytics…
+                Loading {TARGET_NAME} analyticsâ€¦
               </div>
             ) : resultsError && !user ? (
               <div className="flex h-[240px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 text-center">
@@ -1066,13 +1066,13 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
               <div className="mt-3 grid grid-cols-2 gap-2 text-center">
                 <div className="rounded-xl bg-slate-50 p-2.5 border border-slate-100">
                   <p className="text-lg font-black text-slate-900">
-                    {readiness.averageScore !== null ? `${readiness.averageScore}%` : "—"}
+                    {readiness.averageScore !== null ? `${readiness.averageScore}%` : "â€”"}
                   </p>
                   <p className="text-[10px] font-semibold uppercase text-slate-500">Observed Avg</p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-2.5 border border-slate-100">
                   <p className="text-lg font-black text-slate-900">
-                    {readiness.passRate !== null ? `${readiness.passRate}%` : "—"}
+                    {readiness.passRate !== null ? `${readiness.passRate}%` : "â€”"}
                   </p>
                   <p className="text-[10px] font-semibold uppercase text-slate-500">Pass Rate</p>
                 </div>
@@ -1175,7 +1175,7 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
                     <button
                       type="button"
                       onClick={() => openDiy(c.guid)}
-                      className="flex-1 rounded-lg bg-gradient-to-r from-blue-700 to-violet-700 py-1.5 text-[11px] font-extrabold text-white"
+                      className="flex-1 rounded-lg bg-gradient-to-r from-[#142B4A] to-[#0F766E] py-1.5 text-[11px] font-extrabold text-white"
                     >
                       Custom Test
                     </button>
@@ -1226,7 +1226,7 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
               </div>
               <Link
                 href={REPORTS_ROUTE}
-                className="text-xs font-bold text-indigo-700 hover:underline flex items-center gap-1"
+                className="text-xs font-bold text-[#0F766E] hover:underline flex items-center gap-1"
               >
                 All Reports <ArrowRight className="w-3 h-3" />
               </Link>
@@ -1258,7 +1258,7 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
                       {r.title ?? r.assessmentName ?? "Practice Exam"}
                     </span>
                     <span className="shrink-0 font-black text-slate-900">
-                      {typeof r.percentageScore === "number" ? `${Math.round(r.percentageScore)}%` : "—"}
+                      {typeof r.percentageScore === "number" ? `${Math.round(r.percentageScore)}%` : "â€”"}
                     </span>
                   </div>
                 ))}
@@ -1268,16 +1268,16 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
         </section>
 
         {/* Study By Course Selector + DistinctSubjects (Full RN & PN Parity) */}
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-900 px-5 py-4 text-white shadow">
+        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0B1220] via-[#142B4A] to-[#0F766E] px-5 py-4 text-white shadow">
           <div className="mb-3 flex flex-wrap items-center gap-3">
             <div className="flex-1 text-center text-base font-black">
-              <GraduationCap className="mr-1 inline h-4 w-4 text-violet-300" />
-              {TARGET_BADGE} — <span className="text-violet-300">Study By Course</span>
+              <GraduationCap className="mr-1 inline h-4 w-4 text-teal-300" />
+              {TARGET_BADGE} â€” <span className="text-teal-300">Study By Course</span>
             </div>
             <button
               type="button"
               onClick={() => openDiy(null)}
-              className="shrink-0 rounded-full bg-gradient-to-r from-violet-700 to-blue-700 px-4 py-1.5 text-xs font-extrabold shadow"
+              className="shrink-0 rounded-full bg-gradient-to-r from-[#0F766E] to-[#142B4A] px-4 py-1.5 text-xs font-extrabold shadow"
             >
               + Create Custom Test
             </button>
@@ -1302,22 +1302,22 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
                   title={`${c.subjects} subjects`}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-bold text-white transition hover:-translate-y-0.5 hover:brightness-110 ${PILL_TINTS[i % PILL_TINTS.length]} ${
                     isActive
-                      ? "ring-2 ring-white ring-offset-2 ring-offset-indigo-950"
+                      ? "ring-2 ring-white ring-offset-2 ring-offset-[#142B4A]"
                       : activeCourseGuid
                         ? "opacity-50"
                         : ""
                   }`}
                 >
-                  🔖 {c.name} <span className="text-[10px] opacity-70">({c.subjects})</span>
+                  ðŸ”– {c.name} <span className="text-[10px] opacity-70">({c.subjects})</span>
                 </button>
               );
             })}
           </div>
 
           <div className="mt-3 flex flex-wrap items-center justify-center gap-5 border-t border-white/10 pt-3 text-xs font-bold text-white/75">
-            <span><strong className="text-violet-300">{allCourses.length}</strong> Courses</span>
-            <span><strong className="text-violet-300">{totalCourseSubjects}</strong> Subjects</span>
-            <span><strong className="text-violet-300">{totalExamsDone}</strong> Exams Done</span>
+            <span><strong className="text-teal-300">{allCourses.length}</strong> Courses</span>
+            <span><strong className="text-teal-300">{totalCourseSubjects}</strong> Subjects</span>
+            <span><strong className="text-teal-300">{totalExamsDone}</strong> Exams Done</span>
           </div>
         </section>
 
@@ -1331,13 +1331,13 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
 
         {/* Motivational Quote */}
         <div className="w-full flex justify-center items-center py-1">
-          <div className="max-w-5xl w-full text-center px-5 py-3 rounded-xl border bg-gradient-to-r from-purple-500/10 via-pink-500/10 to-cyan-500/10 shadow-sm">
+          <div className="max-w-5xl w-full text-center px-5 py-3 rounded-xl border bg-gradient-to-r from-[#142B4A]/10 via-[#0F766E]/10 to-slate-200/20 shadow-sm">
             <div className="flex flex-col md:flex-row justify-center items-center gap-2 text-xs md:text-sm">
               <span className="font-bold tracking-wide text-[var(--text-color)]">
                 {randomQuote.quoteTitle}
               </span>
               <span className="opacity-70 text-[var(--text-color)]">
-                — {randomQuote.quoteDescription}
+                â€” {randomQuote.quoteDescription}
               </span>
             </div>
           </div>
@@ -1383,7 +1383,7 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
                 onClick={() => setWeakOpen(false)}
                 className="text-2xl leading-none text-slate-500 hover:text-slate-800"
               >
-                ×
+                Ã—
               </button>
             </div>
 
@@ -1396,7 +1396,7 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
                     setWeakOpen(false);
                     openDiy(null);
                   }}
-                  className="rounded-xl bg-gradient-to-r from-blue-700 to-violet-700 px-5 py-2 text-xs font-extrabold text-white"
+                  className="rounded-xl bg-gradient-to-r from-[#142B4A] to-[#0F766E] px-5 py-2 text-xs font-extrabold text-white"
                 >
                   Create a Practice Test
                 </button>
@@ -1440,10 +1440,10 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
             className="w-full max-w-md rounded-2xl bg-white p-6 text-center text-slate-900 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-violet-100 text-2xl">
-              🎯
+            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-teal-100 text-2xl">
+              ðŸŽ¯
             </div>
-            <h2 className="mb-1 text-lg font-black">{TARGET_NAME} CAT Engine — Backend Pending</h2>
+            <h2 className="mb-1 text-lg font-black">{TARGET_NAME} CAT Engine â€” Backend Pending</h2>
             <p className="mb-4 text-xs leading-relaxed text-slate-600">
               Computerized Adaptive Testing (IRT item selection &amp; logit passing standard) requires the hosted Castoline .NET CAT endpoint, which is not yet enabled. Use the supported DIY Custom Test builder or standard {TARGET_NAME} practice exams in the meantime.
             </p>
@@ -1454,7 +1454,7 @@ export function LearnerDashboardView({ pathway }: LearnerDashboardViewProps) {
                   setCatOpen(false);
                   openDiy(null);
                 }}
-                className="flex-1 rounded-xl bg-gradient-to-r from-blue-700 to-violet-700 py-2 text-xs font-extrabold text-white"
+                className="flex-1 rounded-xl bg-gradient-to-r from-[#142B4A] to-[#0F766E] py-2 text-xs font-extrabold text-white"
               >
                 Create Custom Test
               </button>

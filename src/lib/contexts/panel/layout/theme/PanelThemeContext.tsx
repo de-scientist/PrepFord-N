@@ -21,14 +21,14 @@ export type CustomColors = {
   text: string; // Added text color
 };
 
-// Default Dashboard Colors
+// Default Dashboard Colors (PREform-aligned)
 export const DEFAULT_THEME_COLORS: CustomColors = {
-  navbar: "#c7fff2",
-  leftSidebar: "#cee4ff",
-  rightSidebar: "#e2dbff",
-  content: "#fffce6",
-  footer: "#ffecad",
-  text: "#000000",
+  navbar: "#FFFFFF",
+  leftSidebar: "#F8FAFC",
+  rightSidebar: "#F1F5F9",
+  content: "#F8FAFC",
+  footer: "#FFFFFF",
+  text: "#142B4A",
 };
 
 export const USER_CUSTOM_COLORS_KEY = "userCustomColors";
@@ -119,23 +119,23 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     document.body.classList.add(effectiveTheme);
     document.body.dataset.theme = effectiveTheme;
 
-    // Define proper fallback light/dark colors for all components
+    // Define proper fallback light/dark colors for all components (PREform-aligned)
     const lightColors: Record<keyof CustomColors, string> = {
-      navbar: "#ffffff",
-      leftSidebar: "#f8fafc",
-      rightSidebar: "#f1f5f9",
-      content: "#ffffff",
-      footer: "#f1f5f9",
-      text: "#000000",
+      navbar: "#FFFFFF",
+      leftSidebar: "#F8FAFC",
+      rightSidebar: "#F1F5F9",
+      content: "#F8FAFC",
+      footer: "#FFFFFF",
+      text: "#142B4A",
     };
 
     const darkColors: Record<keyof CustomColors, string> = {
-      navbar: "#1e293b",
-      leftSidebar: "#0f172a",
-      rightSidebar: "#1e293b",
-      content: "#1e293b",
-      footer: "#0f172a",
-      text: "#ffffff",
+      navbar: "#142033",
+      leftSidebar: "#0B1220",
+      rightSidebar: "#142033",
+      content: "#0B1220",
+      footer: "#142033",
+      text: "#F8FAFC",
     };
 
     // Apply component-specific background and text colors
