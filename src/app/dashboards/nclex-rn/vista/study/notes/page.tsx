@@ -1,7 +1,11 @@
-"use client";
-
+﻿import type { Metadata } from "next";
 import { NotesWorkspace } from "@/components/study/NotesWorkspace";
 
-export default function NclexRnNotesPage() {
+export const metadata: Metadata = {
+  title: "NCLEX-RN Study Notes",
+  robots: { index: false, follow: false },
+};
+
+export default function Page() {
   return <NotesWorkspace pathwaySlug="nclex-rn" />;
 }

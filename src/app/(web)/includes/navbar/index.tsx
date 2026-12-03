@@ -100,8 +100,8 @@ export default function Navbar() {
               data-testid="brand-wordmark-stacked"
               className="flex flex-col font-serif tracking-tight font-bold leading-none text-left -space-y-0.5 justify-center"
             >
-              <span className="text-base sm:text-lg leading-none text-[#0D9488]">Prep</span>
-              <span className="text-base sm:text-lg leading-none text-slate-900 dark:text-white">Ford</span>
+              <span className="text-base sm:text-lg leading-none text-[#0D9488]">PrepFord</span>
+              <span className="text-[11px] sm:text-xs font-sans font-extrabold uppercase tracking-widest leading-none text-slate-900 dark:text-white mt-0.5">NCLEX</span>
             </span>
           </Link>
 
@@ -117,7 +117,7 @@ export default function Navbar() {
                 onClick={() => toggleDropdown('nursing')}
                 onMouseEnter={() => setActiveDropdown('nursing')}
               >
-                <span>Nursing Pathways</span>
+                <span>NCLEX Pathways</span>
                 <ChevronDown className={`h-4 w-4 transition-transform ${activeDropdown === 'nursing' ? 'rotate-180' : ''}`} />
               </button>
 
@@ -165,17 +165,6 @@ export default function Navbar() {
                         </p>
                       </div>
                     </Link>
-
-                    <div className="border-t border-slate-100 dark:border-slate-800 mt-2 pt-1">
-                      <Link
-                        href="/pages/entrance"
-                        className="flex items-center gap-2 p-2 rounded-lg text-xs text-slate-600 dark:text-slate-300 hover:text-[#0D9488] hover:bg-slate-50 dark:hover:bg-slate-800"
-                        onClick={() => setActiveDropdown(null)}
-                      >
-                        <BookOpen className="h-3.5 w-3.5 text-[#0D9488]" />
-                        <span>All Nursing Programs</span>
-                      </Link>
-                    </div>
                   </div>
                 </div>
               )}
@@ -254,7 +243,7 @@ export default function Navbar() {
                       onClick={() => setActiveDropdown(null)}
                     >
                       <Info className="h-4 w-4 text-[#0D9488]" />
-                      <span>About PrepFord</span>
+                      <span>About PrepFord NCLEX</span>
                     </Link>
                     <Link
                       href="/pages/contact-us"
@@ -336,7 +325,7 @@ export default function Navbar() {
           <div className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-5 space-y-4">
             <div className="space-y-1">
               <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-3 mb-1">
-                Nursing Pathways
+                NCLEX Pathways
               </p>
               <Link
                 href="/nclex-rn"
@@ -395,7 +384,7 @@ export default function Navbar() {
                 onClick={() => setMobileMenuOpen(false)}
               >
                 <Info className="h-4 w-4 text-[#0D9488]" />
-                <span>About PrepFord</span>
+                <span>About PrepFord NCLEX</span>
               </Link>
               <Link
                 href="/pages/contact-us"

@@ -19,8 +19,11 @@ import {
 import {
   CLINICAL_PATHWAY_PROFILES,
 } from "@/lib/learner/clinicalPathway";
-import { getFrontendDataService, slugFromPathway } from "@/lib/frontend-data/service";
-import { computeReadinessTier } from "@/lib/frontend-data/devFixtureProvider";
+import {
+  computeReadinessTier,
+  getFrontendDataService,
+  slugFromPathway,
+} from "@/lib/frontend-data/service";
 import type {
   FrontendAssessmentAttempt,
   FrontendFlashcardDeck,
@@ -159,7 +162,7 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+    <div className="mx-auto max-w-7xl space-y-6 overflow-x-clip px-4 py-6 sm:px-6">
       <DevSimulationBanner onReset={handleReset} />
 
       {/* Personalized Pathway Hero */}
@@ -209,7 +212,11 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
         </div>
 
         {/* Distinct RN (6-step CJMM) vs PN (4-step Procedural Care) Strip */}
-        <div className="mt-6 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          className={`mt-6 grid gap-2.5 sm:grid-cols-2 ${
+            profile.judgmentSteps.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"
+          }`}
+        >
           {profile.judgmentSteps.map((s) => (
             <div
               key={s.step}
@@ -349,7 +356,7 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
 
       {/* Analytics Row: Trend + Client Needs */}
       <section className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
@@ -370,8 +377,8 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
           <PerformanceTrendAreaChart data={stats.trendData} />
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-          <div className="mb-4 flex items-center justify-between">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+          <div className="mb-4 flex items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
                 {profile.shortLabel} Client Needs Mastery
@@ -401,7 +408,7 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
       {/* Recommendations + Recent Activity + Quick Study Links */}
       <section className="grid gap-6 lg:grid-cols-3">
         {/* Study Recommendations */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
             Priority Study Focus
           </h2>
@@ -449,7 +456,7 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
         </div>
 
         {/* Recent Activity */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
             Recent Assessment Activity
           </h2>
@@ -477,7 +484,7 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
         </div>
 
         {/* Quick Actions into Learning Ecosystem */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
             Study Studio Quick Actions
           </h2>

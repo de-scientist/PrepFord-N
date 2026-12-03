@@ -1,9 +1,7 @@
 import type {
   AssessmentMode,
   DevUserRole,
-  FrontendAdminUser,
   FrontendAssessmentAttempt,
-  FrontendAuditEvent,
   FrontendBookmark,
   FrontendCourse,
   FrontendFlashcard,
@@ -51,7 +49,6 @@ export interface FrontendDataProvider {
     subjectId?: string;
     difficulty?: FrontendQuestion["difficulty"];
   }): Promise<FrontendQuestion[]>;
-  createQuestion(question: Omit<FrontendQuestion, "id">): Promise<FrontendQuestion>;
   listAttempts(pathway: NclexPathwayId, mode?: AssessmentMode): Promise<FrontendAssessmentAttempt[]>;
   recordAttempt(attempt: FrontendAssessmentAttempt): Promise<FrontendAssessmentAttempt>;
 
@@ -93,8 +90,5 @@ export interface FrontendDataProvider {
     message: string;
   }): Promise<FrontendSupportTicket>;
 
-  // Admin Console
-  listAdminUsers(): Promise<FrontendAdminUser[]>;
-  listAuditEvents(): Promise<FrontendAuditEvent[]>;
   resetDevState(): Promise<void>;
 }

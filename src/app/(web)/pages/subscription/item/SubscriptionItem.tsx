@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
     AlertCircle,
@@ -19,6 +19,8 @@ import {
     type DominionItem,
 } from "@/lib/hooks/nexus/subscription/items/distinct/useDistinctDominionSubscriptionItems";
 import { useCurrentSystemUser } from "@/lib/hooks/users/account/current/useCurrentSystemUser";
+import { getFrontendDataService } from "@/lib/frontend-data/service";
+import type { FrontendSubscriptionPlan } from "@/lib/frontend-data/types";
 import { dominionService } from "@/lib/services/nexus/dominion/dominionService";
 
 interface SubscriptionItemProps {
@@ -126,7 +128,99 @@ export function formatSubscriptionAmount(amount?: number | null, currency?: stri
     }
 }
 
-export default function SubscriptionItem({
+function SimulatedSubscriptionPreview({
+    parentName,
+    dashboardName,
+    heading = "Exam Prep Plans",
+    subheading,
+    eyebrow,
+    showHeader = true,
+}: SubscriptionItemProps) {
+    const safeDashboardSlug = resolveNclexDashboardSlug(dashboardName || parentName) ?? "nclex-rn";
+    const pathway = safeDashboardSlug === "nclex-pn" ? "NCLEX_PN" : "NCLEX_RN";
+    const pathwayLabel = pathway === "NCLEX_PN" ? "NCLEX-PN" : "NCLEX-RN";
+    const [plans, setPlans] = useState<FrontendSubscriptionPlan[]>([]);
+
+    useEffect(() => {
+        getFrontendDataService()
+            .listSubscriptionPlans(pathway)
+            .then(setPlans)
+            .catch(() => setPlans([]));
+    }, [pathway]);
+
+    return (
+        <div className="space-y-8">
+            {showHeader && (
+                <div className="max-w-2xl space-y-2">
+                    {eyebrow && (
+                        <p className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+                            {eyebrow}
+                        </p>
+                    )}
+                    <h2 className="font-serif text-3xl font-bold text-slate-900 dark:text-white">
+                        {heading}
+                    </h2>
+                    <p className="text-sm text-slate-600 dark:text-slate-300">
+                        {subheading ||
+                            `Transparent ${pathwayLabel} preparation tiers. Live payment processing is paused in frontend development mode.`}
+                    </p>
+                </div>
+            )}
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                {plans.map((plan) => (
+                    <div
+                        key={plan.id}
+                        className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+                    >
+                        <div>
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
+                                    {pathwayLabel}
+                                </span>
+                                <span className="text-xs font-semibold text-slate-500">
+                                    {plan.interval === "month"
+                                        ? "30-day access"
+                                        : plan.interval === "quarter"
+                                            ? "90-day access"
+                                            : "180-day access"}
+                                </span>
+                            </div>
+                            <h3 className="mt-3 text-lg font-bold text-slate-900 dark:text-white">
+                                {plan.name}
+                            </h3>
+                            <p className="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">
+                                {formatSubscriptionAmount(plan.priceUsd, "USD")}
+                            </p>
+                            <ul className="mt-4 space-y-2 text-xs text-slate-600 dark:text-slate-300">
+                                {plan.features.map((f) => (
+                                    <li key={f} className="flex items-start gap-2">
+                                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-600" />
+                                        <span>{f}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                        <Link
+                            href={`/dashboards/${safeDashboardSlug}/vista/subscriptions`}
+                            className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-[#142B4A] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#1d3c66] dark:bg-teal-600 dark:hover:bg-teal-500"
+                        >
+                            Preview Plan in {pathwayLabel} Workspace
+                        </Link>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+export default function SubscriptionItem(props: SubscriptionItemProps) {
+    if (getFrontendDataService().isSimulated) {
+        return <SimulatedSubscriptionPreview {...props} />;
+    }
+    return <LiveSubscriptionItem {...props} />;
+}
+
+function LiveSubscriptionItem({
     parentTableName,
     parentName,
     dashboardName,

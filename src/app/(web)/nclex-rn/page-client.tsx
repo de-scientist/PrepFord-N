@@ -30,6 +30,7 @@ import { HeroBackgroundVideo } from "@/components/video/hero-background-video";
 import { RN_PLATFORM_VIDEO } from "@/lib/hero-videos";
 import SubscriptionItem from "@/app/(web)/pages/subscription/item/SubscriptionItem";
 import { BackendLearningCatalogue } from "@/components/catalogue/BackendLearningCatalogue";
+import { getFrontendDataService } from "@/lib/frontend-data/service";
 
 const CourseFinderQuiz = dynamic(
   () => import("@/components/home/course-finder").then((m) => m.CourseFinderQuiz),
@@ -435,12 +436,18 @@ export function NCLEXRNPageClient() {
   // Section 1: Dashboard navigation state
   const [isNavigatingDashboard, setIsNavigatingDashboard] = React.useState(false);
 
-  const handleGoToRnDashboard = React.useCallback(() => {
+  const handleGoToRnDashboard = React.useCallback(async () => {
     setIsNavigatingDashboard(true);
+    const svc = getFrontendDataService();
+    if (svc.isSimulated) {
+      await svc.signInAsDevRole("learner_rn");
+      router.push("/dashboards/nclex-rn");
+      return;
+    }
     if (isAuthenticated) {
       router.push("/dashboards/nclex-rn");
     } else {
-      router.push("/dashboards/nclex-rn/auth/login");
+      router.push("/auth/login?next=/dashboards/nclex-rn");
     }
   }, [isAuthenticated, router]);
 

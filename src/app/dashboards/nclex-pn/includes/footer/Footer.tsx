@@ -1,51 +1,31 @@
 "use client";
 
 import { useThemeContext } from "@/lib/contexts/panel/layout/theme/PanelThemeContext";
-import { useLeftSidebar } from "@/lib/contexts/panel/layout/includes/sidebar/LeftSidebarContext";
-import { useRightSidebar } from "@/lib/contexts/panel/layout/includes/sidebar/RightSidebarContext";
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { APP_NAME } from "@/lib/config/config";
 import Annex from "@/app/(web)/auth/modals/Annex";
 
 const FOOTER_LINKS = [
-  { href: "/privacy", label: "Privacy Policy" },
-  { href: "/terms", label: "Terms of Service" },
-  { href: "/contact", label: "Contact Us" },
-  { href: "/docs", label: "Documentation" },
+  { href: "/pages/privacy-policy", label: "Privacy Policy" },
+  { href: "/pages/terms-of-service", label: "Terms of Service" },
+  { href: "/pages/contact-us", label: "Contact Us" },
+  { href: "/pages/faqs", label: "Help & FAQs" },
 ];
 
 export default function Footer() {
   const [annexOpen, setAnnexOpen] = useState(false);
   const { theme } = useThemeContext();
-  const leftSidebar = useLeftSidebar();
-  const rightSidebar = useRightSidebar();
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => setIsClient(true), []);
 
   const effectiveFooterTheme = theme.footer === "system" ? theme.global : theme.footer;
   const isLightFooter = effectiveFooterTheme === "light";
-
-  const getSidebarWidth = (sidebar: { isClosed: boolean; isOpened: boolean }) => {
-    if (!isClient) return 0;
-    if (sidebar.isClosed) return 0;
-    if (sidebar.isOpened) return 256;
-    return 80;
-  };
-
-  const leftWidth = getSidebarWidth(leftSidebar);
-  const rightWidth = getSidebarWidth(rightSidebar);
 
   const hoverColor = isLightFooter ? "hover:text-blue-600" : "hover:text-blue-400";
 
   return (
     <footer
-      className="transition-all duration-300 ease-in-out border-t border-black/10 text-sm"
+      className="w-full transition-all duration-300 ease-in-out border-t border-black/10 text-sm"
       style={{
-        marginLeft: leftWidth,
-        marginRight: rightWidth,
-        width: `calc(100% - ${leftWidth + rightWidth}px)`,
         backgroundColor: "var(--footer-bg)",
         color: "var(--text-color)",
       }}

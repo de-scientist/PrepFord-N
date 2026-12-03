@@ -22,8 +22,6 @@ const TARGET_PROGRAM = "nclex-rn"; // Default program for login link in navbar
 const Navbar: React.FC = () => {
   const [seekOpen, setSeekOpen] = useState(false);
   const [isMac, setIsMac] = useState(false);
-  const [isLightLogoBroken, setIsLightLogoBroken] = useState(false);
-  const [isDarkLogoBroken, setIsDarkLogoBroken] = useState(false);
   const { user, loading: userLoading } = useCurrentSystemUser();
 
   const { theme } = useThemeContext();
@@ -73,22 +71,13 @@ const Navbar: React.FC = () => {
 
           {/* MOBILE AREA: Icon, Toggle, App Name, Login */}
           <div className="flex lg:hidden items-center w-full h-full gap-2 px-1">
-            <Link href="/" className="shrink-0">
+            <Link href="/dashboards/nclex-rn" className="shrink-0">
               <Image
-                src={isLightLogoBroken ? "/logo/logo-dark.png" : "/logo/logo.png"}
-                alt="Logo"
+                src="/prepford-logo.png"
+                alt={`${APP_NAME} logo`}
                 width={32}
                 height={32}
-                className="dark:hidden"
-                onError={() => setIsLightLogoBroken(true)}
-              />
-              <Image
-                src={isDarkLogoBroken ? "/logo/logo.png" : "/logo/logo-dark.png"}
-                alt="Logo Dark"
-                width={32}
-                height={32}
-                className="hidden dark:block"
-                onError={() => setIsDarkLogoBroken(true)}
+                className="h-8 w-8 rounded-lg object-contain"
               />
             </Link>
 
@@ -105,7 +94,7 @@ const Navbar: React.FC = () => {
               )}
             </button>
 
-            <Link href="/" className="text-2xl font-bold leading-tight whitespace-nowrap min-w-0">
+            <Link href="/dashboards/nclex-rn" className="text-base sm:text-lg font-bold leading-tight truncate min-w-0">
               {APP_NAME}
             </Link>
 
@@ -141,29 +130,15 @@ const Navbar: React.FC = () => {
 
           <div className="hidden lg:flex items-center justify-left w-full h-full px-4 py-0 dark:border-gray-800 lg:border-b-0 lg:px-6">
             {/* Logo */}
-            <Link href="/" className="flex items-center gap-3 shrink-0">
-              {/* Light logo */}
+            <Link href="/dashboards/nclex-rn" className="flex items-center gap-2.5 shrink-0">
               <Image
-                src={isLightLogoBroken ? "/logo/logo-dark.png" : "/logo/logo.png"}
-                alt="Logo"
+                src="/prepford-logo.png"
+                alt={`${APP_NAME} logo`}
                 width={32}
                 height={32}
-                className="dark:hidden"
-                onError={() => setIsLightLogoBroken(true)}
+                className="h-8 w-8 rounded-lg object-contain"
               />
-
-              {/* Dark logo */}
-              <Image
-                src={isDarkLogoBroken ? "/logo/logo.png" : "/logo/logo-dark.png"}
-                alt="Logo Dark"
-                width={32}
-                height={32}
-                className="hidden dark:block"
-                onError={() => setIsDarkLogoBroken(true)}
-              />
-
-              {/* App Name */}
-              <span className="text-2xl font-semibold whitespace-nowrap leading-none">{APP_NAME}</span>
+              <span className="text-xl font-bold whitespace-nowrap leading-none">{APP_NAME}</span>
             </Link>
 
             {/* LEFT SIDEBAR TOGGLE */}
@@ -193,7 +168,7 @@ const Navbar: React.FC = () => {
                 ${isLightNavbar ? "border-gray-300" : "border-gray-700"}`}
             >
               <Search className="h-4 w-4 shrink-0 opacity-60 transition group-hover:text-indigo-500 group-hover:opacity-100" />
-              <span className="flex-1 truncate text-left opacity-60">Type and Search . . . 🏌️‍♂️</span>
+              <span className="flex-1 truncate text-left opacity-60">Search NCLEX-RN resources...</span>
               <kbd className="hidden xl:inline-flex items-center gap-0.5 rounded border border-current/20 px-1.5 py-0.5 text-[10px] font-semibold opacity-60">
                 {isMac ? "⌘" : "Ctrl"} K
               </kbd>

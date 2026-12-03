@@ -21,7 +21,7 @@ import { validateSataSelectionCount } from "@/lib/utils/exams/examContract";
 import {
   computeReadinessTier,
   selectNextSimulatedCatQuestion,
-} from "@/lib/frontend-data/devFixtureProvider";
+} from "@/lib/frontend-data/service";
 import type {
   AssessmentMode,
   ClientNeedScoreSlice,

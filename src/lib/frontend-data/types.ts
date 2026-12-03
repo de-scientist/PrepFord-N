@@ -3,10 +3,7 @@ export type PathwaySlug = "nclex-rn" | "nclex-pn";
 
 export type DevUserRole =
   | "learner_rn"
-  | "learner_pn"
-  | "admin"
-  | "exam_manager"
-  | "content_manager";
+  | "learner_pn";
 
 export interface FrontendUserPreferences {
   dailyStudyGoalMinutes: number;
@@ -236,15 +233,6 @@ export interface FrontendSecuritySession {
   isCurrent: boolean;
 }
 
-export interface FrontendAuditEvent {
-  id: string;
-  timestamp: string;
-  actor: string;
-  action: string;
-  target: string;
-  severity: "info" | "warning" | "security";
-}
-
 export interface FrontendSupportTicket {
   id: string;
   subject: string;
@@ -252,15 +240,4 @@ export interface FrontendSupportTicket {
   message: string;
   status: "submitted_dev_simulation";
   createdAt: string;
-}
-
-export interface FrontendAdminUser {
-  id: string;
-  fullName: string;
-  email: string;
-  role: DevUserRole;
-  pathway: NclexPathwayId;
-  status: "active" | "invited" | "suspended";
-  planName: string;
-  lastActive: string;
 }

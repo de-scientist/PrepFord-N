@@ -10,6 +10,7 @@ import { session } from "@/lib/services/auth/sessionService";
 import { redirectToSocialProvider } from "@/lib/services/auth/socialService";
 import { AuthSplitLayout } from "@/components/auth/AuthSplitLayout";
 import { DevAuthQuickPanel } from "@/components/auth/DevAuthQuickPanel";
+import { getFrontendDataService } from "@/lib/frontend-data/service";
 import { EcgHeartbeatSkeleton } from "@/components/ui/ecg-skeleton";
 import {
   resolveSafeReturnPath,
@@ -116,6 +117,11 @@ export default function WebLoginPage() {
   };
 
   useEffect(() => {
+    if (getFrontendDataService().isSimulated) {
+      setIsAuthenticated(false);
+      setCheckingSession(false);
+      return;
+    }
     let cancelled = false;
     const checkAuth = async () => {
       try {

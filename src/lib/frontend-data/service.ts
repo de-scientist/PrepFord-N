@@ -1,6 +1,13 @@
-import { DevFixtureProvider } from "./devFixtureProvider";
+import {
+  DevFixtureProvider,
+  applySm2Rating,
+  computeReadinessTier,
+  selectNextSimulatedCatQuestion,
+} from "./devFixtureProvider";
 import type { FrontendDataProvider } from "./provider";
 import type { NclexPathwayId, PathwaySlug } from "./types";
+
+export { applySm2Rating, computeReadinessTier, selectNextSimulatedCatQuestion };
 
 let activeProvider: FrontendDataProvider = new DevFixtureProvider();
 

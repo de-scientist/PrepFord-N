@@ -87,7 +87,7 @@ export function AuthSplitLayout({
           >
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/95 p-1.5 shadow-md">
               <Image
-                src="/logo.png"
+                src="/prepford-logo.png"
                 alt={`${APP_NAME} logo`}
                 width={36}
                 height={36}
@@ -237,7 +237,7 @@ export function AuthSplitLayout({
           <Link href="/" className="inline-flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1">
               <Image
-                src="/logo.png"
+                src="/prepford-logo.png"
                 alt={`${APP_NAME} logo`}
                 width={28}
                 height={28}

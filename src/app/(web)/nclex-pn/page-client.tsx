@@ -35,6 +35,7 @@ import { HeroBackgroundVideo } from "@/components/video/hero-background-video";
 import { PN_PLATFORM_VIDEO } from "@/lib/hero-videos";
 import SubscriptionItem from "@/app/(web)/pages/subscription/item/SubscriptionItem";
 import { BackendLearningCatalogue } from "@/components/catalogue/BackendLearningCatalogue";
+import { getFrontendDataService } from "@/lib/frontend-data/service";
 
 const ProductVideoPlayer = dynamic(
   () => import("@/components/video/product-video-player").then((m) => m.ProductVideoPlayer),
@@ -318,12 +319,18 @@ export function NCLEXPNPageClient() {
 
   const [isNavigatingDashboard, setIsNavigatingDashboard] = React.useState(false);
 
-  const handleGoToPnDashboard = React.useCallback(() => {
+  const handleGoToPnDashboard = React.useCallback(async () => {
     setIsNavigatingDashboard(true);
+    const svc = getFrontendDataService();
+    if (svc.isSimulated) {
+      await svc.signInAsDevRole("learner_pn");
+      router.push("/dashboards/nclex-pn");
+      return;
+    }
     if (isAuthenticated) {
       router.push("/dashboards/nclex-pn");
     } else {
-      router.push("/dashboards/nclex-pn/auth/login");
+      router.push("/auth/login?next=/dashboards/nclex-pn");
     }
   }, [isAuthenticated, router]);
 

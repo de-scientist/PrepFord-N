@@ -19,9 +19,9 @@ const footerColumns: FooterColumn[] = [
     links: [
       { label: "NCLEX-RN Overview", href: "/nclex-rn" },
       { label: "NCLEX-PN Overview", href: "/nclex-pn" },
-      { label: "Course Catalogue", href: "/pages/entrance" },
-      { label: "Practice Questions", href: "/nclex-rn#rn-question-experience" },
-      { label: "Subscription Plans", href: "/subscriptions" },
+      { label: "RN Practice Questions", href: "/nclex-rn#rn-question-experience" },
+      { label: "PN Practice Questions", href: "/nclex-pn#pn-question-experience" },
+      { label: "Subscription Plans", href: "/pages/subscriptions" },
       { label: "Create Account", href: "/auth/register" },
     ],
   },
@@ -30,8 +30,8 @@ const footerColumns: FooterColumn[] = [
     links: [
       { label: "Study Guide & Notes", href: "/study-guide" },
       { label: "Blog & Learning Hub", href: "/pages/blogs" },
-      { label: "Platform Features", href: "/nclex-rn" },
-      { label: "Readiness Assessments", href: "/nclex-rn#rn-study-plans" },
+      { label: "NCLEX-RN Study Plans", href: "/nclex-rn#rn-study-plans" },
+      { label: "NCLEX-PN Study Plans", href: "/nclex-pn#pn-study-plans" },
       { label: "Candidate Testimonials", href: "/pages/reviews" },
       { label: "Exam Preparation FAQs", href: "/pages/faqs" },
     ],
@@ -50,7 +50,7 @@ const footerColumns: FooterColumn[] = [
     links: [
       { label: "Terms of Service", href: "/pages/terms-of-service" },
       { label: "Privacy Policy", href: "/pages/privacy-policy" },
-      { label: "About PrepFord", href: "/pages/about-us" },
+      { label: "About PrepFord NCLEX", href: "/pages/about-us" },
     ],
   },
 ];
@@ -89,8 +89,8 @@ export default function Footer() {
                   data-testid="brand-wordmark-stacked"
                   className="flex flex-col font-serif tracking-tight font-bold leading-none text-left -space-y-0.5 sm:-space-y-1 justify-center"
                 >
-                  <span className="text-base sm:text-lg leading-none text-[#0D9488]">Prep</span>
-                  <span className="text-base sm:text-lg leading-none text-white">Ford</span>
+                  <span className="text-base sm:text-lg leading-none text-[#0D9488]">PrepFord</span>
+                  <span className="text-[11px] sm:text-xs font-sans font-extrabold uppercase tracking-widest leading-none text-white mt-0.5">NCLEX</span>
                 </span>
               </Link>
 

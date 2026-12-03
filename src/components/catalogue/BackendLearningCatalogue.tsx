@@ -19,6 +19,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useDistinctStrataExams } from "@/lib/hooks/nexus/strata/assessment/learning/exams/distinct/useDistinctStrataExams";
 import { useDistinctStrataSubjects } from "@/lib/hooks/nexus/strata/learning/subjects/distinct/useDistinctStrataSubjects";
+import { getFrontendDataService } from "@/lib/frontend-data/service";
+import type { FrontendSubject } from "@/lib/frontend-data/types";
 
 interface BackendLearningCatalogueProps {
   pathway: "NCLEX_RN" | "NCLEX_PN";
@@ -29,7 +31,121 @@ interface BackendLearningCatalogueProps {
   className?: string;
 }
 
-export function BackendLearningCatalogue({
+function SimulatedLearningCatalogue({
+  pathway,
+  dashboardName,
+  heading,
+  subheading,
+  eyebrow,
+  className = "",
+}: BackendLearningCatalogueProps) {
+  const [subjects, setSubjects] = React.useState<FrontendSubject[]>([]);
+  const isRn = pathway === "NCLEX_RN";
+  const base = `/dashboards/${dashboardName}`;
+
+  React.useEffect(() => {
+    getFrontendDataService()
+      .listSubjects(pathway)
+      .then(setSubjects)
+      .catch(() => setSubjects([]));
+  }, [pathway]);
+
+  const assessmentCards = [
+    {
+      id: "cat",
+      title: `${isRn ? "NCLEX-RN" : "NCLEX-PN"} Simulated CAT Practice`,
+      summary: "Adaptive difficulty stepping with clinical exhibits, scratchpad, and full post-exam review (Development Mode simulation).",
+      href: `${base}/vista/assessment/cat`,
+    },
+    {
+      id: "rat",
+      title: `${isRn ? "NCLEX-RN" : "NCLEX-PN"} Readiness Assessment (RAT)`,
+      summary: "Assessment Mode with deferred rationales and 4-tier readiness classification (Very High, High, Borderline, Low).",
+      href: `${base}/vista/assessment/rat`,
+    },
+    {
+      id: "standalone",
+      title: `${isRn ? "NCLEX-RN" : "NCLEX-PN"} StandAlone Practice`,
+      summary: "Configurable Tutor Mode or Assessment Mode drills filtered by subject and Client Needs category.",
+      href: `${base}/vista/assessment/standalone`,
+    },
+  ];
+
+  return (
+    <section
+      data-testid={`${pathway.toLowerCase().replace("_", "-")}-backend-catalogue`}
+      className={`py-16 sm:py-20 lg:py-24 bg-background ${className}`}
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
+        <div className="max-w-2xl space-y-3">
+          <div className="inline-flex items-center gap-2 rounded-full bg-teal-400/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-300 border border-teal-300/30">
+            {isRn ? <GraduationCap className="h-3.5 w-3.5" /> : <Stethoscope className="h-3.5 w-3.5" />}
+            <span>{eyebrow || `${isRn ? "NCLEX-RN" : "NCLEX-PN"} Curriculum & Assessments (Dev Preview)`}</span>
+          </div>
+          <h2 className="font-serif text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            {heading || `${isRn ? "NCLEX-RN" : "NCLEX-PN"} Practice Assessments & Clinical Subjects`}
+          </h2>
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+            {subheading ||
+              "Explore pathway-specific assessment modes and structured nursing subjects in frontend development mode."}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {assessmentCards.map((item) => (
+            <Card key={item.id} className="flex flex-col justify-between rounded-2xl border-border">
+              <CardHeader>
+                <Badge variant="outline" className="w-fit text-xs">
+                  {isRn ? "NCLEX-RN" : "NCLEX-PN"}
+                </Badge>
+                <CardTitle className="mt-2 text-lg">{item.title}</CardTitle>
+                <CardDescription>{item.summary}</CardDescription>
+              </CardHeader>
+              <CardFooter>
+                <Button asChild className="w-full rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white">
+                  <Link href={item.href}>
+                    Open Workspace <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              </CardFooter>
+            </Card>
+          ))}
+        </div>
+
+        {subjects.length > 0 && (
+          <div className="space-y-4">
+            <h3 className="text-lg font-bold text-foreground">
+              {isRn ? "NCLEX-RN" : "NCLEX-PN"} Clinical Subjects ({subjects.length})
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {subjects.map((sub) => (
+                <div
+                  key={sub.id}
+                  className="rounded-2xl border border-border bg-card p-5 space-y-2"
+                >
+                  <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+                    {sub.clientNeedCode}
+                  </span>
+                  <h4 className="font-semibold text-foreground">{sub.title}</h4>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{sub.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function BackendLearningCatalogue(props: BackendLearningCatalogueProps) {
+  if (getFrontendDataService().isSimulated) {
+    return <SimulatedLearningCatalogue {...props} />;
+  }
+  return <LiveBackendLearningCatalogue {...props} />;
+}
+
+function LiveBackendLearningCatalogue({
   pathway,
   dashboardName,
   heading,

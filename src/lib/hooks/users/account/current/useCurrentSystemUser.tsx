@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { userService, UserAction } from "@/lib/services/users/user/userService";
 import { convertBackendKeysToCamel } from "@/lib/utils/convertors/pascalToCamelCase";
+import { getFrontendDataService } from "@/lib/frontend-data/service";
 
 export interface SystemUser {
   id: number;
@@ -149,6 +150,16 @@ export const useCurrentSystemUser = () => {
   const FETCH_ACTION: UserAction = "CurrentFetch";
 
   useEffect(() => {
+    // In frontend-only development mode (backend paused), avoid unauthenticated BFF polling
+    // that emits expected HTTP 401 console noise on every route. When a real backend provider
+    // is configured (isSimulated === false), full BFF session verification executes normally.
+    if (getFrontendDataService().isSimulated) {
+      setUser(null);
+      setAuthenticated(false);
+      setLoading(false);
+      return;
+    }
+
     const fetchUser = async () => {
       try {
         // console.log(`🚀 [useCurrentSystemUser] Fetching user: ${FETCH_ACTION}`);

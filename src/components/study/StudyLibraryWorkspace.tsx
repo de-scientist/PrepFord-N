@@ -21,6 +21,77 @@ import type {
 import { DevSimulationBanner, EmptyState, LoadingCardSkeleton } from "@/components/ui/state-views";
 import { ProgressBar } from "@/components/ui/progress";
 
+function renderInlineBold(text: string): React.ReactNode {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold text-slate-900 dark:text-white">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
+function StudyMarkdownContent({ markdown }: { markdown: string }) {
+  const lines = markdown.split(/\r?\n/);
+  const blocks: React.ReactNode[] = [];
+  let listItems: string[] = [];
+
+  const flushList = (key: string) => {
+    if (listItems.length === 0) return;
+    blocks.push(
+      <ul key={key} className="my-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+        {listItems.map((item, i) => (
+          <li key={i}>{renderInlineBold(item)}</li>
+        ))}
+      </ul>
+    );
+    listItems = [];
+  };
+
+  lines.forEach((rawLine, idx) => {
+    const line = rawLine.trim();
+    if (!line) {
+      flushList(`ul-${idx}`);
+      return;
+    }
+    if (line.startsWith("### ")) {
+      flushList(`ul-${idx}`);
+      blocks.push(
+        <h3 key={`h3-${idx}`} className="mt-5 mb-2 text-base font-bold text-slate-900 dark:text-white">
+          {renderInlineBold(line.slice(4))}
+        </h3>
+      );
+      return;
+    }
+    if (line.startsWith("## ")) {
+      flushList(`ul-${idx}`);
+      blocks.push(
+        <h2 key={`h2-${idx}`} className="mt-5 mb-2 text-lg font-bold text-slate-900 dark:text-white">
+          {renderInlineBold(line.slice(3))}
+        </h2>
+      );
+      return;
+    }
+    if (line.startsWith("- ") || line.startsWith("* ")) {
+      listItems.push(line.slice(2));
+      return;
+    }
+    flushList(`ul-${idx}`);
+    blocks.push(
+      <p key={`p-${idx}`} className="my-2 text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+        {renderInlineBold(line)}
+      </p>
+    );
+  });
+  flushList("ul-end");
+
+  return <div className="mt-5">{blocks}</div>;
+}
+
 export function StudyLibraryWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
   const pathway = pathwayFromSlug(pathwaySlug);
   const profile = CLINICAL_PATHWAY_PROFILES[pathway];
@@ -112,7 +183,7 @@ export function StudyLibraryWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlu
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+    <div className="mx-auto max-w-7xl space-y-6 overflow-x-clip px-4 py-6 sm:px-6">
       <DevSimulationBanner
         title={`${profile.displayName} Study Library (Dev Mode)`}
         description="Explore the Programme -> Course -> Subject -> Topic -> Learning Resource hierarchy with reading progress, bookmarks, and clone-to-notes."
@@ -164,7 +235,7 @@ export function StudyLibraryWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlu
             setSelectedCourseId(e.target.value);
             setSelectedSubjectId("ALL");
           }}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
         >
           <option value="ALL">All Courses</option>
           {courses.map((c) => (
@@ -178,7 +249,7 @@ export function StudyLibraryWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlu
           aria-label="Filter by subject"
           value={selectedSubjectId}
           onChange={(e) => setSelectedSubjectId(e.target.value)}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
         >
           <option value="ALL">All Subjects</option>
           {subjects
@@ -322,9 +393,7 @@ export function StudyLibraryWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlu
                 </ul>
               </div>
 
-              <div className="mt-5 whitespace-pre-line text-sm leading-relaxed text-slate-800 dark:text-slate-200">
-                {activeResource.contentMarkdown}
-              </div>
+              <StudyMarkdownContent markdown={activeResource.contentMarkdown} />
             </article>
           )}
         </div>

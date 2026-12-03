@@ -1,176 +1,144 @@
-// src/app/(web)/pages/(more)/about/page.tsx
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HelpCircle, ArrowRight, GraduationCap, Stethoscope } from "lucide-react";
+import { BRAND } from "@/lib/brand";
+import { SITE_URL } from "@/lib/config/siteLinks";
 
 export const metadata: Metadata = {
-    title: "About Us",
-    description: "Learn more about our platform, mission, and the team behind it.",
+  title: "FAQs — NCLEX-RN & NCLEX-PN Exam Preparation",
+  description:
+    "Frequently asked questions about PrepFord NCLEX, NCLEX-RN and NCLEX-PN pathways, CAT, RAT, StandAlone assessments, Tutor vs Assessment Mode, and study resources.",
+  alternates: {
+    canonical: "/pages/faqs",
+  },
 };
 
-export default function AboutPage() {
-    return (
-        <main className="min-h-screen bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100">
+const FAQS = [
+  {
+    q: "What nursing licensure exams does PrepFord NCLEX support?",
+    a: "PrepFord NCLEX focuses exclusively on two independent licensure examination pathways: NCLEX-RN (Registered Nurse) and NCLEX-PN (Practical / Vocational Nurse). Each pathway has its own dashboard, subjects, Client Needs domains, question pool, study library, and performance analytics.",
+  },
+  {
+    q: "How does NCLEX-RN preparation differ from NCLEX-PN preparation?",
+    a: "NCLEX-RN aligns with Registered Nurse clinical judgment and the 6-step NCSBN Clinical Judgment Measurement Model (Recognize Cues, Analyze Cues, Prioritize Hypotheses, Generate Solutions, Take Action, Evaluate Outcomes). NCLEX-PN aligns with Practical/Vocational Nurse scope of practice, focused data collection, safe medication administration, and the 4-step Procedural Care framework.",
+  },
+  {
+    q: "What are CAT, RAT, and StandAlone assessments?",
+    a: "CAT (Computer Adaptive Testing) delivers a forward-only, difficulty-stepping simulation designed to mirror adaptive pacing. RAT (Readiness Assessment Test) is a timed Assessment Mode diagnostic that classifies readiness across four tiers: Very High (>=75%), High (65-74%), Borderline (55-64%), and Low (<55%). StandAlone assessments let you create custom practice sets by Subject or Client Need in either Tutor Mode or Assessment Mode.",
+  },
+  {
+    q: "What is the difference between Tutor Mode and Assessment Mode?",
+    a: "Tutor Mode lets you check each question and view detailed clinical rationales and key takeaways as you study. Assessment Mode hides correctness and rationales throughout the exam and evaluates all responses only after you submit and enter the review screen.",
+  },
+  {
+    q: "How are Select-All-That-Apply (SATA) questions validated?",
+    a: "When a SATA item specifies a required selection count, the exam runner enforces that exact selection count before allowing you to check or advance, ensuring disciplined clinical prioritization.",
+  },
+  {
+    q: "What study tools are included in each pathway workspace?",
+    a: "Each pathway includes a structured Study Library organized by Course, Subject, and Topic, SM-2 spaced-repetition Flashcards, personal Study Notes, Bookmarks, Video Lectures, Client Needs mastery breakdowns, and Performance Analytics with side-by-side attempt comparisons.",
+  },
+  {
+    q: "Is PrepFord NCLEX affiliated with NCSBN?",
+    a: "No. PrepFord NCLEX is an independent preparation platform. NCLEX-RN and NCLEX-PN are registered trademarks of the National Council of State Boards of Nursing, Inc. (NCSBN), which is not affiliated with and does not endorse PrepFord NCLEX.",
+  },
+];
 
-            {/* ── Hero ── */}
-            <section className="relative overflow-hidden bg-gradient-to-br from-violet-600 via-blue-600 to-cyan-500 text-white py-24 px-6">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.12),transparent_60%)] pointer-events-none" />
-                <div className="relative max-w-4xl mx-auto text-center">
-                    <span className="inline-block mb-4 px-4 py-1.5 rounded-full bg-white/15 text-sm font-semibold tracking-wide uppercase">
-                        Our Story
-                    </span>
-                    <h1 className="text-4xl sm:text-5xl font-black leading-tight mb-5">
-                        Built for Students.<br className="hidden sm:block" /> Driven by Results.
-                    </h1>
-                    <p className="text-lg sm:text-xl text-white/80 max-w-2xl mx-auto leading-relaxed">
-                        We&apos;re on a mission to make exam preparation smarter, more accessible, and
-                        genuinely effective — for every student, everywhere.
-                    </p>
-                </div>
-            </section>
+export default function FaqsPage() {
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: FAQS.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.a,
+        },
+      })),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "FAQs", item: `${SITE_URL}/pages/faqs` },
+      ],
+    },
+  ];
 
-            {/* ── Mission ── */}
-            <section className="py-20 px-6">
-                <div className="max-w-4xl mx-auto grid sm:grid-cols-2 gap-12 items-center">
-                    <div>
-                        <h2 className="text-3xl font-black mb-4">Our Mission</h2>
-                        <p className="text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
-                            We believe every student deserves access to high-quality exam practice tools —
-                            not just those who can afford expensive prep courses or tutors.
-                        </p>
-                        <p className="text-slate-500 dark:text-slate-400 leading-relaxed">
-                            Our platform combines adaptive assessments, AI-powered guidance, and
-                            real-time performance analytics to give you the edge you need to succeed.
-                        </p>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                        {[
-                            { emoji: "🎯", label: "Focused Practice" },
-                            { emoji: "🤖", label: "AI Assistance" },
-                            { emoji: "📊", label: "Smart Analytics" },
-                            { emoji: "⚡", label: "Real-time Feedback" },
-                        ].map(({ emoji, label }) => (
-                            <div
-                                key={label}
-                                className="flex flex-col items-center justify-center gap-2 p-5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-center"
-                            >
-                                <span className="text-3xl">{emoji}</span>
-                                <span className="text-sm font-bold">{label}</span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
 
-            {/* ── Stats ── */}
-            <section className="bg-slate-50 dark:bg-slate-900 py-16 px-6">
-                <div className="max-w-4xl mx-auto">
-                    <h2 className="text-3xl font-black text-center mb-12">By the Numbers</h2>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
-                        {[
-                            { value: "50K+", label: "Students" },
-                            { value: "10K+", label: "Practice Questions" },
-                            { value: "98%", label: "Satisfaction Rate" },
-                            { value: "24/7", label: "AI Support" },
-                        ].map(({ value, label }) => (
-                            <div key={label} className="text-center">
-                                <div className="text-4xl font-black bg-gradient-to-r from-violet-600 to-cyan-500 bg-clip-text text-transparent mb-1">
-                                    {value}
-                                </div>
-                                <div className="text-sm text-slate-500 dark:text-slate-400 font-medium">{label}</div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
+      <section className="bg-gradient-to-br from-[#0F233F] via-[#142B4A] to-[#0D5C56] py-16 sm:py-20 px-4 sm:px-6 text-white">
+        <div className="mx-auto max-w-4xl text-center">
+          <div className="inline-flex items-center gap-2 rounded-full border border-teal-300/30 bg-teal-500/15 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-teal-100">
+            <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{BRAND.fullName} Help Center</span>
+          </div>
+          <h1 className="mt-4 text-3xl sm:text-5xl font-serif font-bold tracking-tight">
+            Frequently Asked Questions
+          </h1>
+          <p className="mt-4 text-sm sm:text-lg text-slate-200 max-w-2xl mx-auto leading-relaxed">
+            Direct answers about NCLEX-RN and NCLEX-PN preparation, CAT, RAT, and StandAlone assessments on {BRAND.fullName}.
+          </p>
+        </div>
+      </section>
 
-            {/* ── Values ── */}
-            <section className="py-20 px-6">
-                <div className="max-w-4xl mx-auto">
-                    <h2 className="text-3xl font-black text-center mb-12">What We Stand For</h2>
-                    <div className="grid sm:grid-cols-3 gap-6">
-                        {[
-                            {
-                                emoji: "🌍",
-                                title: "Accessibility",
-                                desc: "Quality education tools should be available to everyone, regardless of background or budget.",
-                            },
-                            {
-                                emoji: "🔬",
-                                title: "Evidence-Based",
-                                desc: "Every feature is grounded in learning science — spaced repetition, active recall, and more.",
-                            },
-                            {
-                                emoji: "🤝",
-                                title: "Student-First",
-                                desc: "We listen to our users and ship improvements fast. Your success is our only metric.",
-                            },
-                        ].map(({ emoji, title, desc }) => (
-                            <div
-                                key={title}
-                                className="p-6 rounded-2xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm hover:shadow-md transition-shadow"
-                            >
-                                <div className="text-4xl mb-4">{emoji}</div>
-                                <h3 className="text-lg font-black mb-2">{title}</h3>
-                                <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{desc}</p>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
+      <section className="mx-auto max-w-4xl px-4 sm:px-6 py-12 sm:py-16">
+        <div className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white shadow-sm dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+          {FAQS.map((item, idx) => (
+            <details key={item.q} open={idx === 0} className="group p-5 sm:p-6">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-base font-bold text-slate-900 dark:text-white">
+                <span>{item.q}</span>
+                <span
+                  aria-hidden="true"
+                  className="shrink-0 text-teal-700 dark:text-teal-400 text-lg font-bold transition-transform group-open:rotate-45"
+                >
+                  +
+                </span>
+              </summary>
+              <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                {item.a}
+              </p>
+            </details>
+          ))}
+        </div>
 
-            {/* ── Team ── */}
-            <section className="bg-slate-50 dark:bg-slate-900 py-20 px-6">
-                <div className="max-w-4xl mx-auto">
-                    <h2 className="text-3xl font-black text-center mb-4">Meet the Team</h2>
-                    <p className="text-center text-slate-500 dark:text-slate-400 mb-12 max-w-xl mx-auto">
-                        A small, passionate team of educators, engineers, and designers committed to
-                        transforming how students prepare for exams.
-                    </p>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
-                        {[
-                            { initials: "SK", name: "Skew Blanc", role: "Founder & CEO" },
-                            { initials: "AM", name: "Alex M.", role: "Lead Engineer" },
-                            { initials: "JR", name: "Jamie R.", role: "Head of Design" },
-                            { initials: "TC", name: "Taylor C.", role: "Content Lead" },
-                        ].map(({ initials, name, role }) => (
-                            <div key={name} className="flex flex-col items-center text-center gap-3">
-                                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-600 via-blue-600 to-cyan-500 text-white flex items-center justify-center text-xl font-black shadow-lg">
-                                    {initials}
-                                </div>
-                                <div>
-                                    <div className="font-bold text-sm">{name}</div>
-                                    <div className="text-xs text-slate-500 dark:text-slate-400">{role}</div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            {/* ── CTA ── */}
-            <section className="py-20 px-6">
-                <div className="max-w-2xl mx-auto text-center">
-                    <h2 className="text-3xl font-black mb-4">Ready to Start?</h2>
-                    <p className="text-slate-500 dark:text-slate-400 mb-8">
-                        Join thousands of students already using our platform to ace their exams.
-                    </p>
-                    <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                        <Link
-                            href="/auth/register"
-                            className="px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 via-blue-600 to-cyan-500 text-white font-bold text-sm shadow-lg hover:opacity-90 transition"
-                        >
-                            Get Started Free
-                        </Link>
-                        <Link
-                            href="/pages/contact"
-                            className="px-6 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold text-sm hover:bg-slate-50 dark:hover:bg-slate-900 transition"
-                        >
-                            Contact Us
-                        </Link>
-                    </div>
-                </div>
-            </section>
-
-        </main>
-    );
+        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Link
+            href="/nclex-rn"
+            className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:border-teal-500 transition dark:border-slate-800 dark:bg-slate-900"
+          >
+            <div className="flex items-center gap-3">
+              <GraduationCap className="h-6 w-6 text-[#0F766E]" />
+              <div>
+                <p className="font-bold text-slate-900 dark:text-white">Explore NCLEX-RN</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">RN clinical judgment &amp; CAT prep</p>
+              </div>
+            </div>
+            <ArrowRight className="h-4 w-4 text-teal-600" />
+          </Link>
+          <Link
+            href="/nclex-pn"
+            className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:border-teal-500 transition dark:border-slate-800 dark:bg-slate-900"
+          >
+            <div className="flex items-center gap-3">
+              <Stethoscope className="h-6 w-6 text-[#142B4A] dark:text-sky-400" />
+              <div>
+                <p className="font-bold text-slate-900 dark:text-white">Explore NCLEX-PN</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">LPN/LVN safety &amp; care prep</p>
+              </div>
+            </div>
+            <ArrowRight className="h-4 w-4 text-teal-600" />
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
 }

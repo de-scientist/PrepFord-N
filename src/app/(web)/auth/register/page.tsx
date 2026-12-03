@@ -12,6 +12,8 @@ import { registerUser } from "@/lib/services/auth/registerService";
 import { session } from "@/lib/services/auth/sessionService";
 import { redirectToSocialProvider } from "@/lib/services/auth/socialService";
 import { AuthSplitLayout } from "@/components/auth/AuthSplitLayout";
+import { DevAuthQuickPanel } from "@/components/auth/DevAuthQuickPanel";
+import { getFrontendDataService } from "@/lib/frontend-data/service";
 import { EcgHeartbeatSkeleton } from "@/components/ui/ecg-skeleton";
 import {
   validateEmail,
@@ -95,6 +97,11 @@ export default function RegisterPage() {
   };
 
   useEffect(() => {
+    if (getFrontendDataService().isSimulated) {
+      setIsAuthenticated(false);
+      setCheckingSession(false);
+      return;
+    }
     let cancelled = false;
     const checkAuth = async () => {
       try {
@@ -566,6 +573,8 @@ export default function RegisterPage() {
               Need help?
             </Link>
           </div>
+
+          <DevAuthQuickPanel />
         </div>
       )}
     </AuthSplitLayout>

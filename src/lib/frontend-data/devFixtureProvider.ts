@@ -1,6 +1,4 @@
 import {
-  DEV_ADMIN_USERS,
-  DEV_AUDIT_EVENTS,
   DEV_COURSES,
   DEV_FLASHCARD_DECKS,
   DEV_INITIAL_ATTEMPTS,
@@ -18,9 +16,7 @@ import type { FrontendDataProvider } from "./provider";
 import type {
   AssessmentMode,
   DevUserRole,
-  FrontendAdminUser,
   FrontendAssessmentAttempt,
-  FrontendAuditEvent,
   FrontendBookmark,
   FrontendCourse,
   FrontendFlashcard,
@@ -57,8 +53,6 @@ interface DevDemoState {
   plans: FrontendSubscriptionPlan[];
   sessions: FrontendSecuritySession[];
   tickets: FrontendSupportTicket[];
-  adminUsers: FrontendAdminUser[];
-  auditEvents: FrontendAuditEvent[];
 }
 
 function buildDefaultState(): DevDemoState {
@@ -76,8 +70,6 @@ function buildDefaultState(): DevDemoState {
     plans: structuredClone(DEV_SUBSCRIPTION_PLANS),
     sessions: structuredClone(DEV_SECURITY_SESSIONS),
     tickets: [],
-    adminUsers: structuredClone(DEV_ADMIN_USERS),
-    auditEvents: structuredClone(DEV_AUDIT_EVENTS),
   };
 }
 
@@ -275,25 +267,6 @@ export class DevFixtureProvider implements FrontendDataProvider {
       if (filters?.difficulty && q.difficulty !== filters.difficulty) return false;
       return true;
     });
-  }
-
-  async createQuestion(question: Omit<FrontendQuestion, "id">): Promise<FrontendQuestion> {
-    const state = this.loadState();
-    const created: FrontendQuestion = {
-      ...question,
-      id: `q-custom-${Date.now()}`,
-    };
-    state.questions.unshift(created);
-    state.auditEvents.unshift({
-      id: `aud-${Date.now()}`,
-      timestamp: new Date().toISOString().slice(0, 16).replace("T", " "),
-      actor: state.activeUser?.fullName ?? "Dev Admin",
-      action: `Created ${question.pathway} question (${question.clientNeedCode})`,
-      target: created.id,
-      severity: "info",
-    });
-    this.persistState(state);
-    return created;
   }
 
   async listAttempts(
@@ -568,14 +541,6 @@ export class DevFixtureProvider implements FrontendDataProvider {
     state.tickets.unshift(ticket);
     this.persistState(state);
     return ticket;
-  }
-
-  async listAdminUsers(): Promise<FrontendAdminUser[]> {
-    return this.loadState().adminUsers;
-  }
-
-  async listAuditEvents(): Promise<FrontendAuditEvent[]> {
-    return this.loadState().auditEvents;
   }
 
   async resetDevState(): Promise<void> {
