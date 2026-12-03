@@ -21,8 +21,8 @@ const fileExists = (rel: string) => fs.existsSync(path.join(root, rel));
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), "utf8");
 
 test("Parity Check 1: Brand configuration and visual identity", () => {
-  assert.equal(BRAND.name, "PrepFord");
-  assert.equal(BRAND.fullName, "PrepFord");
+  assert.equal(BRAND.name, "PrepFord NCLEX");
+  assert.equal(BRAND.fullName, "PrepFord NCLEX");
   assert.equal(BRAND.logo.assetPath, "/prepford-logo.png");
   assert.equal(fileExists("public/prepford-logo.png"), true);
   assert.equal(fileExists("public/prepford-logo.jpg"), true);

@@ -100,10 +100,10 @@ test("Phase K Parity (SM2-01): SM-2 flashcard scheduler updates interval and rep
   assert.equal(again.intervalDays, 1);
 });
 
-test("Phase K Parity (CRUD-01): End-to-end dev provider mutations work across Notes, Flashcards, Admin, and Support", async () => {
+test("Phase K Parity (CRUD-01): End-to-end dev provider mutations work across Notes, Flashcards, and Support", async () => {
   const provider = new DevFixtureProvider();
 
-  // Role switching
+  // Pathway learner sign-in
   const pnUser = await provider.signInAsDevRole("learner_pn");
   assert.equal(pnUser.pathway, "NCLEX_PN");
   assert.equal(pnUser.isDevSimulated, true);
@@ -132,24 +132,6 @@ test("Phase K Parity (CRUD-01): End-to-end dev provider mutations work across No
   const reviewed = await provider.reviewFlashcard(deck.id, card.id, 3);
   assert.equal(reviewed.repetitions, 1);
 
-  // Admin Question Creation
-  const newQ = await provider.createQuestion({
-    pathway: "NCLEX_RN",
-    format: "single-choice",
-    clientNeedCode: "MOC",
-    subjectId: "subj-rn-moc",
-    difficulty: "moderate",
-    stem: "Test Admin Question Stem",
-    options: [
-      { id: "a", label: "A", text: "Correct option" },
-      { id: "b", label: "B", text: "Distractor" },
-    ],
-    correctOptionIds: ["a"],
-    rationale: "Test rationale",
-    clinicalTakeaway: "Test takeaway",
-  });
-  assert.ok(newQ.id.startsWith("q-custom-"));
-
   // Support ticket & promo codes
   const ticket = await provider.submitSupportTicket({
     subject: "Test Ticket",
@@ -160,7 +142,7 @@ test("Phase K Parity (CRUD-01): End-to-end dev provider mutations work across No
   assert.ok(DEV_PROMO_CODES.FUTURENURSE.percentOff > 0);
 });
 
-test("Phase K Parity (ROUTES-01): All RN, PN, and Admin Phase K routes exist with zero external backend URLs", () => {
+test("Phase K Parity (ROUTES-01): All RN and PN learner routes exist with zero external backend URLs and zero admin route", () => {
   const requiredRoutes = [
     "src/app/dashboards/nclex-rn/vista/assessment/cat/page.tsx",
     "src/app/dashboards/nclex-pn/vista/assessment/cat/page.tsx",
@@ -188,8 +170,10 @@ test("Phase K Parity (ROUTES-01): All RN, PN, and Admin Phase K routes exist wit
     "src/app/dashboards/nclex-pn/vista/profile/page.tsx",
     "src/app/dashboards/nclex-rn/vista/support/page.tsx",
     "src/app/dashboards/nclex-pn/vista/support/page.tsx",
-    "src/app/dashboards/admin/page.tsx",
   ];
+
+  assert.equal(fs.existsSync(path.join(ROOT, "src/app/dashboards/admin/page.tsx")), false);
+  assert.equal(fs.existsSync(path.join(ROOT, "src/components/admin/AdminConsoleWorkspace.tsx")), false);
 
   for (const rel of requiredRoutes) {
     const abs = path.join(ROOT, rel);

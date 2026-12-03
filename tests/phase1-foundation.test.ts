@@ -22,8 +22,8 @@ const root = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), "utf8");
 
 test("Decision A: PrepFord application identity constants are established", () => {
-  assert.equal(APP_NAME, "PrepFord");
-  assert.equal(APP_TITLE, "PrepFord");
+  assert.equal(APP_NAME, "PrepFord NCLEX");
+  assert.equal(APP_TITLE, "PrepFord NCLEX");
   assert.equal(APP_ACRONYM, "PF");
   assert.match(APP_DESCRIPTION, /NCLEX-RN and NCLEX-PN/);
 });

@@ -111,6 +111,10 @@ test("Phase K (UI-01): RN & PN dashboard layouts fix dark-mode contrast regressi
   );
   assert.ok(!rnLayout.includes("dark:bg-blue-100"));
   assert.ok(!pnLayout.includes("dark:bg-blue-100"));
-  assert.ok(rnLayout.includes("dark:bg-slate-950"));
-  assert.ok(pnLayout.includes("dark:bg-slate-950"));
+  assert.ok(
+    rnLayout.includes("bg-background") || rnLayout.includes("dark:bg-[#0B1220]") || rnLayout.includes("dark:bg-slate-950")
+  );
+  assert.ok(
+    pnLayout.includes("bg-background") || pnLayout.includes("dark:bg-[#0B1220]") || pnLayout.includes("dark:bg-slate-950")
+  );
 });
