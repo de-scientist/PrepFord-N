@@ -7,11 +7,11 @@
 // SITE_HEADER_NAME preserves the environment-configured SKEW_LINE_APP_NAME for
 // server-side BFF x-site-name header continuity without altering backend tenant headers.
 export const SITE_HEADER_NAME = process.env.SKEW_LINE_APP_NAME || "PrepFord";
-export const APP_NAME = "PrepFord";
-export const APP_TITLE = "PrepFord";
+export const APP_NAME = "PrepFord NCLEX";
+export const APP_TITLE = "PrepFord NCLEX";
 export const APP_ACRONYM = "PF";
 export const APP_DESCRIPTION =
-  "A focused learning platform for NCLEX-RN and NCLEX-PN candidates, built with clinical accuracy and transparent assessment at its core.";
+  "PrepFord NCLEX is a focused learning platform for NCLEX-RN and NCLEX-PN candidates, built with clinical accuracy and transparent assessment at its core.";
 export const APP_VERSION = process.env.SKEW_LINE_APP_VERSION || "1.0.0";
 export const APP_ENV = process.env.SKEW_LINE_APP_ENV || "live";
 export const APP_DEBUG = process.env.SKEW_LINE_APP_DEBUG === "true";
@@ -85,8 +85,8 @@ export const DEVELOPER = {
 // SEO CONFIG
 // -----------------------------------------------------------------------------
 export const SEO = {
-  author: DEVELOPER.NAME || "PrepFord Team",
-  keywords: "PrepFord, NCLEX-RN, NCLEX-PN, Nursing Licensure Exam Preparation, Clinical Judgment, Practice Questions",
-  ogImage: `${CONTACT.CANONICALLINK || "https://prepford.com"}/images/og-banner.jpg`,
+  author: DEVELOPER.NAME || "PrepFord NCLEX Team",
+  keywords: "PrepFord NCLEX, NCLEX-RN, NCLEX-PN, Nursing Licensure Exam Preparation, Clinical Judgment, CAT, RAT, Practice Questions",
+  ogImage: `${CONTACT.CANONICALLINK || "https://prepford.com"}/images/illustrations/prepford-landing-hero.png`,
   siteUrl: CONTACT.CANONICALLINK || "https://prepford.com",
 };

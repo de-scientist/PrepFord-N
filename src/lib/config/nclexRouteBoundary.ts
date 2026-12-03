@@ -40,6 +40,7 @@ export const EXCLUDED_NON_NCLEX_TRACKS: readonly string[] = [
   "certification",
   "certifications",
   "praxis",
+  "admin",
 ] as const;
 
 const EXCLUDED_ROUTE_PREFIXES: readonly string[] = EXCLUDED_NON_NCLEX_TRACKS.flatMap(

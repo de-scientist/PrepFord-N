@@ -7,13 +7,11 @@ export interface SiteLink {
 }
 
 export const SITE_LINKS: SiteLink[] = [
-  { name: "NCLEX-RN", description: "Realistic NCLEX-RN and Next Generation NCLEX-style questions with detailed rationales.", href: "/pages/exams/nclex-rn" },
-  { name: "NCLEX-PN", description: "NCLEX-PN practice questions and licensure exam preparation for LPN/LVN candidates.", href: "/pages/exams/nclex-pn" },
-  { name: "NCLEX-RN Dashboard", description: "Access your NCLEX-RN practice exams, performance analytics, and study hierarchy.", href: "/dashboards/nclex-rn" },
-  { name: "NCLEX-PN Dashboard", description: "Access your NCLEX-PN practice exams, performance analytics, and study hierarchy.", href: "/dashboards/nclex-pn" },
-  { name: "Study Programs", description: "Explore PrepFord NCLEX-RN and NCLEX-PN licensure preparation tracks.", href: "/pages/entrance" },
-  { name: "About Us", description: "Learn about the team and mission behind the PrepFord NCLEX preparation platform.", href: "/pages/about-us" },
-  { name: "FAQ", description: "Answers to common questions about NCLEX exams, subscriptions, and study resources.", href: "/pages/faqs" },
-  { name: "Sign In", description: "Log in to your account to continue practicing and track your progress.", href: "/auth/login" },
-  { name: "Register", description: "Create a free account and start practicing NCLEX-RN and NCLEX-PN exams today.", href: "/auth/register" },
+  { name: "NCLEX-RN", description: "NCLEX-RN clinical judgment practice, CAT, RAT, StandAlone assessments, and detailed rationales.", href: "/nclex-rn" },
+  { name: "NCLEX-PN", description: "NCLEX-PN practice questions, LPN/LVN scope-of-practice scenarios, and licensure preparation.", href: "/nclex-pn" },
+  { name: "Study Guide & Notes", description: "Structured nursing study notes and 7-domain NCLEX clinical reference library.", href: "/study-guide" },
+  { name: "Subscription Plans", description: "Explore PrepFord NCLEX study plans for NCLEX-RN and NCLEX-PN candidates.", href: "/pages/subscriptions" },
+  { name: "About PrepFord NCLEX", description: "Learn about the mission and clinical standards behind PrepFord NCLEX.", href: "/pages/about-us" },
+  { name: "FAQs", description: "Answers to common questions about NCLEX-RN, NCLEX-PN, CAT, RAT, and StandAlone exams.", href: "/pages/faqs" },
+  { name: "Contact Us", description: "Get in touch with PrepFord NCLEX candidate support.", href: "/pages/contact-us" },
 ];

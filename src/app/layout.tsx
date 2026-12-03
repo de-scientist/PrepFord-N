@@ -1,16 +1,37 @@
 // This is the root layout
 import './globals.css';
 import { Outfit } from 'next/font/google';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { LeftSidebarProvider } from '@/lib/contexts/panel/layout/includes/sidebar/LeftSidebarContext';
 import { RightSidebarProvider } from '@/lib/contexts/panel/layout/includes/sidebar/RightSidebarContext';
 import { ThemeProvider } from '@/lib/contexts/panel/layout/theme/PanelThemeContext';
 
 const outfit = Outfit({ subsets: ['latin'] });
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#142B4A' },
+    { media: '(prefers-color-scheme: dark)', color: '#0B1220' },
+  ],
+};
+
 export const metadata: Metadata = {
-  title: 'PrepFord — NCLEX-RN & NCLEX-PN Exam Preparation',
-  description: 'A focused learning platform for NCLEX-RN and NCLEX-PN candidates, built with clinical accuracy and transparent assessment at its core.',
+  title: {
+    default: 'PrepFord NCLEX | NCLEX-RN & NCLEX-PN Exam Preparation',
+    template: 'PrepFord NCLEX | %s',
+  },
+  description:
+    'PrepFord NCLEX is a focused examination preparation platform for NCLEX-RN and NCLEX-PN candidates, built with clinical accuracy and transparent assessment at its core.',
+  applicationName: 'PrepFord NCLEX',
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/prepford-logo.png', type: 'image/png' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
 };
 
 export default function RootLayout({
