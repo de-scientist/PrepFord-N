@@ -1,4 +1,5 @@
 'use client';
+import { sanitizeExamHtml } from "@/lib/security/sanitizeExamHtml";
 
 import { useEffect, useState } from "react";
 import type {
@@ -131,7 +132,7 @@ export const TrueFalseQuestion = ({
           </div>
           <div
             className="flex-1 leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: q.questionText ?? "" }}
+            dangerouslySetInnerHTML={{ __html: sanitizeExamHtml(q.questionText ?? "") }}
           />
         </div>
       )}
@@ -143,7 +144,7 @@ export const TrueFalseQuestion = ({
         q.metaQuestionText.trim().toLowerCase() !== "null" && (
           <div
             className="text-sm px-2 text-gray-500 italic"
-            dangerouslySetInnerHTML={{ __html: q.metaQuestionText }}
+            dangerouslySetInnerHTML={{ __html: sanitizeExamHtml(q.metaQuestionText) }}
           />
         )}
 

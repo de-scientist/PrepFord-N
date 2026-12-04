@@ -17,7 +17,10 @@ import {
   XCircle,
 } from "lucide-react";
 import { CLINICAL_PATHWAY_PROFILES } from "@/lib/learner/clinicalPathway";
-import { validateSataSelectionCount } from "@/lib/utils/exams/examContract";
+import {
+  findFirstInvalidSataResponse,
+  validateSataSelectionCount,
+} from "@/lib/utils/exams/examContract";
 import {
   computeReadinessTier,
   selectNextSimulatedCatQuestion,
@@ -156,7 +159,7 @@ export function FrontendExamRunner({
 
   const handleNext = () => {
     if (!currentQuestion) return;
-    if (selectedOptions.length > 0 && !validateCurrentSata()) return;
+    if (!validateCurrentSata()) return;
 
     if (mode === "cat") {
       const correct = isAnswerCorrect(currentQuestion, selectedOptions);
@@ -199,7 +202,12 @@ export function FrontendExamRunner({
   };
 
   const handleSubmit = async () => {
-    if (currentQuestion && selectedOptions.length > 0 && !validateCurrentSata()) return;
+    const invalidSataResponse = findFirstInvalidSataResponse(sequence, answers);
+    if (invalidSataResponse) {
+      setCurrentIndex(invalidSataResponse.questionIndex);
+      setSataError(invalidSataResponse.error);
+      return;
+    }
 
     let correctCount = 0;
     const cnMap = new Map<string, { correct: number; total: number }>();

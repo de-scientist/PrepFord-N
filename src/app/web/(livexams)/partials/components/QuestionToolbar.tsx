@@ -1,5 +1,6 @@
 // src\app\web\(nursing)\atiteas\vista\exam\(layout)\partials\components\QuestionToolbar.tsx
 'use client';
+import { sanitizeExamHtml } from "@/lib/security/sanitizeExamHtml";
 
 import { useState } from "react";
 import ImageViewer from "./ImageViewer";
@@ -825,7 +826,7 @@ export function QuestionToolbar({ q, mode, examId, examGuidId, sectionId, sectio
                     <ul className="list-disc list-inside space-y-1">
                         {correctAnswers.map((item, i) => (
                             <li key={i}>
-                                <span dangerouslySetInnerHTML={{ __html: item.answer }} />
+                                <span dangerouslySetInnerHTML={{ __html: sanitizeExamHtml(item.answer) }} />
                                 {item.description && qType !== "multipleimage" && (
                                     <span className="ml-1 text-xs text-emerald-700">
                                         {/* - - ({item.description}) */}
@@ -871,7 +872,7 @@ export function QuestionToolbar({ q, mode, examId, examGuidId, sectionId, sectio
                                 <div
                                     key={i}
                                     className="text-emerald-800 leading-relaxed"
-                                    dangerouslySetInnerHTML={{ __html: ca.description! }}
+                                    dangerouslySetInnerHTML={{ __html: sanitizeExamHtml(ca.description!) }}
                                 />
                             ))}
                         </div>

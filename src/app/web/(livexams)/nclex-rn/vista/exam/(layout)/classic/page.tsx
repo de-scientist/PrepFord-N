@@ -1565,10 +1565,12 @@ export default function GenericLiveExamPage() {
     return <StatusBox>Loading Live Exam . . . ⚓</StatusBox>;
 
   if (error) {
-    if (error.includes("Access Denied")) {
+    if (/access denied|unauthorized|http\s*401|\b401\b/i.test(error)) {
       return (
         <>
-          <StatusBox>{error}</StatusBox>
+          <StatusBox>
+            <p role="alert">{error}</p>
+          </StatusBox>
 
           <ImpelModal
             isOpen={modalStage === "impel"}
@@ -1600,11 +1602,41 @@ export default function GenericLiveExamPage() {
     return <StatusBox>{error}</StatusBox>;
   }
 
-  if (!examSession)
-    return <StatusBox>No Exam Data Found ⚓</StatusBox>;
+  if ((!examSession || flatTotal === 0) && userLoading) {
+    return (
+      <StatusBox>
+        <p role="status" aria-live="polite">Checking exam access...</p>
+      </StatusBox>
+    );
+  }
 
-  if (flatTotal === 0)
-    return <StatusBox>Neither Sections Nor Questions Are Available ⚓</StatusBox>;
+  if (!examSession || flatTotal === 0) {
+    return (
+      <StatusBox>
+        <div role="status" aria-live="polite" className="space-y-3">
+          <h1 className="text-xl">
+            {examSession ? "No Questions Available" : "Exam Unavailable"}
+          </h1>
+          <p className="text-sm font-normal">
+            {examSession
+              ? "This exam currently has no available questions."
+              : "We couldn't load this exam or verify access."}
+            {!isLoggedIn && " Sign in to check your learner access."}
+          </p>
+          <div className="flex flex-wrap gap-3 text-sm font-semibold">
+            {!isLoggedIn && (
+              <a className="underline underline-offset-2" href="/auth/login">
+                Sign in
+              </a>
+            )}
+            <a className="underline underline-offset-2" href="/dashboards/nclex-rn">
+              Return to the NCLEX-RN dashboard
+            </a>
+          </div>
+        </div>
+      </StatusBox>
+    );
+  }
 
   // ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
   // CURRENT QUESTION  (safeIndex guards stale currentIndex on data reload)

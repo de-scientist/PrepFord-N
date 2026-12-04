@@ -35,6 +35,7 @@ export default function Navbar() {
   const [seekOpen, setSeekOpen] = useState(false);
 
   const navbarRef = useRef<HTMLElement>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -51,7 +52,6 @@ export default function Navbar() {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setActiveDropdown(null);
-        setMobileMenuOpen(false);
       }
     };
 
@@ -62,6 +62,19 @@ export default function Navbar() {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handleMenuKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMobileMenuOpen(false);
+      mobileMenuButtonRef.current?.focus();
+    };
+
+    document.addEventListener('keydown', handleMenuKeyDown);
+    return () => document.removeEventListener('keydown', handleMenuKeyDown);
+  }, [mobileMenuOpen]);
 
   const toggleDropdown = (name: string) => {
     setActiveDropdown(activeDropdown === name ? null : name);
@@ -100,7 +113,7 @@ export default function Navbar() {
               data-testid="brand-wordmark-stacked"
               className="flex flex-col font-serif tracking-tight font-bold leading-none text-left -space-y-0.5 justify-center"
             >
-              <span className="text-base sm:text-lg leading-none text-[#0D9488]">PrepFord</span>
+              <span className="text-base sm:text-lg leading-none text-teal">PrepFord</span>
               <span className="text-[11px] sm:text-xs font-sans font-extrabold uppercase tracking-widest leading-none text-slate-900 dark:text-white mt-0.5">NCLEX</span>
             </span>
           </Link>
@@ -111,8 +124,8 @@ export default function Navbar() {
             <div className="relative">
               <button
                 type="button"
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg hover:text-[#0D9488] hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer ${
-                  activeDropdown === 'nursing' || pathname.startsWith('/nclex-') ? 'text-[#0D9488] font-semibold' : ''
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg hover:text-teal hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer ${
+                  activeDropdown === 'nursing' || pathname.startsWith('/nclex-') ? 'text-teal font-semibold' : ''
                 }`}
                 onClick={() => toggleDropdown('nursing')}
                 onMouseEnter={() => setActiveDropdown('nursing')}
@@ -133,7 +146,7 @@ export default function Navbar() {
                       className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                       onClick={() => setActiveDropdown(null)}
                     >
-                      <div className="p-2 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-[#0D9488] shrink-0">
+                      <div className="p-2 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal shrink-0">
                         <GraduationCap className="h-5 w-5" />
                       </div>
                       <div>
@@ -173,8 +186,8 @@ export default function Navbar() {
             {/* Study Guide Link */}
             <Link
               href="/study-guide"
-              className={`px-3 py-2 rounded-lg hover:text-[#0D9488] hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors ${
-                pathname.startsWith('/study-guide') || pathname.startsWith('/pages/notes') ? 'text-[#0D9488] font-semibold' : ''
+              className={`px-3 py-2 rounded-lg hover:text-teal hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors ${
+                pathname.startsWith('/study-guide') || pathname.startsWith('/pages/notes') ? 'text-teal font-semibold' : ''
               }`}
               onClick={() => setActiveDropdown(null)}
             >
@@ -184,8 +197,8 @@ export default function Navbar() {
             {/* Products & Pricing */}
             <Link
               href="/pages/subscriptions"
-              className={`px-3 py-2 rounded-lg hover:text-[#0D9488] hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors ${
-                pathname.startsWith('/pages/subscription') ? 'text-[#0D9488] font-semibold' : ''
+              className={`px-3 py-2 rounded-lg hover:text-teal hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors ${
+                pathname.startsWith('/pages/subscription') ? 'text-teal font-semibold' : ''
               }`}
               onClick={() => setActiveDropdown(null)}
             >
@@ -196,8 +209,8 @@ export default function Navbar() {
             <div className="relative">
               <button
                 type="button"
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg hover:text-[#0D9488] hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer ${
-                  activeDropdown === 'more' ? 'text-[#0D9488] font-semibold' : ''
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg hover:text-teal hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer ${
+                  activeDropdown === 'more' ? 'text-teal font-semibold' : ''
                 }`}
                 onClick={() => toggleDropdown('more')}
                 onMouseEnter={() => setActiveDropdown('more')}
@@ -215,42 +228,42 @@ export default function Navbar() {
                   <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2 shadow-xl space-y-1">
                     <Link
                       href="/pages/reviews"
-                      className="flex items-center gap-2.5 p-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-[#0D9488] hover:bg-slate-50 dark:hover:bg-slate-800"
+                      className="flex items-center gap-2.5 p-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-teal hover:bg-slate-50 dark:hover:bg-slate-800"
                       onClick={() => setActiveDropdown(null)}
                     >
-                      <MessageCircle className="h-4 w-4 text-[#0D9488]" />
+                      <MessageCircle className="h-4 w-4 text-teal" />
                       <span>Candidate Testimonials</span>
                     </Link>
                     <Link
                       href="/pages/blogs"
-                      className="flex items-center gap-2.5 p-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-[#0D9488] hover:bg-slate-50 dark:hover:bg-slate-800"
+                      className="flex items-center gap-2.5 p-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-teal hover:bg-slate-50 dark:hover:bg-slate-800"
                       onClick={() => setActiveDropdown(null)}
                     >
-                      <BookOpen className="h-4 w-4 text-[#0D9488]" />
+                      <BookOpen className="h-4 w-4 text-teal" />
                       <span>Learning Hub &amp; Blog</span>
                     </Link>
                     <Link
                       href="/pages/faqs"
-                      className="flex items-center gap-2.5 p-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-[#0D9488] hover:bg-slate-50 dark:hover:bg-slate-800"
+                      className="flex items-center gap-2.5 p-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-teal hover:bg-slate-50 dark:hover:bg-slate-800"
                       onClick={() => setActiveDropdown(null)}
                     >
-                      <HelpCircle className="h-4 w-4 text-[#0D9488]" />
+                      <HelpCircle className="h-4 w-4 text-teal" />
                       <span>Help &amp; FAQs</span>
                     </Link>
                     <Link
                       href="/pages/about-us"
-                      className="flex items-center gap-2.5 p-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-[#0D9488] hover:bg-slate-50 dark:hover:bg-slate-800"
+                      className="flex items-center gap-2.5 p-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-teal hover:bg-slate-50 dark:hover:bg-slate-800"
                       onClick={() => setActiveDropdown(null)}
                     >
-                      <Info className="h-4 w-4 text-[#0D9488]" />
+                      <Info className="h-4 w-4 text-teal" />
                       <span>About PrepFord NCLEX</span>
                     </Link>
                     <Link
                       href="/pages/contact-us"
-                      className="flex items-center gap-2.5 p-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-[#0D9488] hover:bg-slate-50 dark:hover:bg-slate-800"
+                      className="flex items-center gap-2.5 p-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-teal hover:bg-slate-50 dark:hover:bg-slate-800"
                       onClick={() => setActiveDropdown(null)}
                     >
-                      <Mail className="h-4 w-4 text-[#0D9488]" />
+                      <Mail className="h-4 w-4 text-teal" />
                       <span>Contact Us</span>
                     </Link>
                   </div>
@@ -295,7 +308,7 @@ export default function Navbar() {
               <div className="hidden sm:flex items-center gap-2">
                 <Link
                   href="/auth/login"
-                  className="px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-[#0D9488] rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                  className="px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-teal rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 >
                   Sign In
                 </Link>
@@ -310,10 +323,13 @@ export default function Navbar() {
 
             {/* Mobile Hamburger Button */}
             <button
+              ref={mobileMenuButtonRef}
               type="button"
               className="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Toggle navigation menu"
+              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation-menu"
             >
               {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
@@ -322,7 +338,11 @@ export default function Navbar() {
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-5 space-y-4">
+          <nav
+            id="mobile-navigation-menu"
+            aria-label="Mobile navigation"
+            className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-5 space-y-4"
+          >
             <div className="space-y-1">
               <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-3 mb-1">
                 NCLEX Pathways
@@ -332,7 +352,7 @@ export default function Navbar() {
                 className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <GraduationCap className="h-4 w-4 text-[#0D9488]" />
+                <GraduationCap className="h-4 w-4 text-teal" />
                 <span>NCLEX-RN Exam Preparation</span>
               </Link>
               <Link
@@ -351,7 +371,7 @@ export default function Navbar() {
                 className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <Library className="h-4 w-4 text-[#0D9488]" />
+                <Library className="h-4 w-4 text-teal" />
                 <span>Study Guide &amp; Clinical Notes</span>
               </Link>
               <Link
@@ -359,7 +379,7 @@ export default function Navbar() {
                 className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <CreditCard className="h-4 w-4 text-[#0D9488]" />
+                <CreditCard className="h-4 w-4 text-teal" />
                 <span>Products &amp; Pricing</span>
               </Link>
               <Link
@@ -367,7 +387,7 @@ export default function Navbar() {
                 className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <MessageCircle className="h-4 w-4 text-[#0D9488]" />
+                <MessageCircle className="h-4 w-4 text-teal" />
                 <span>Testimonials</span>
               </Link>
               <Link
@@ -375,7 +395,7 @@ export default function Navbar() {
                 className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <HelpCircle className="h-4 w-4 text-[#0D9488]" />
+                <HelpCircle className="h-4 w-4 text-teal" />
                 <span>Help &amp; FAQs</span>
               </Link>
               <Link
@@ -383,7 +403,7 @@ export default function Navbar() {
                 className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <Info className="h-4 w-4 text-[#0D9488]" />
+                <Info className="h-4 w-4 text-teal" />
                 <span>About PrepFord NCLEX</span>
               </Link>
               <Link
@@ -391,7 +411,7 @@ export default function Navbar() {
                 className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <Mail className="h-4 w-4 text-[#0D9488]" />
+                <Mail className="h-4 w-4 text-teal" />
                 <span>Contact Us</span>
               </Link>
             </div>
@@ -431,7 +451,7 @@ export default function Navbar() {
                 </>
               )}
             </div>
-          </div>
+          </nav>
         )}
       </header>
 

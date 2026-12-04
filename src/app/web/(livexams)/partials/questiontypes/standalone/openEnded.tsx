@@ -1,5 +1,6 @@
 // src\app\web\(nursing)\atiteas\vista\exam\(layout)\partials\questiontypes\openEnded.tsx
 'use client';
+import { sanitizeExamHtml } from "@/lib/security/sanitizeExamHtml";
 
 import { useEffect, useState } from "react";
 import type { StrataSessionQuestionFull } from "@/lib/hooks/nexus/strata/assessment/learning/exams/live/useLiveStrataExamsHook";
@@ -117,7 +118,7 @@ export const OpenEndedQuestion = ({
           </div>
           <div
             className="flex-1 leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: q.questionText ?? "" }}
+            dangerouslySetInnerHTML={{ __html: sanitizeExamHtml(q.questionText ?? "") }}
           />
         </div>
       )}
@@ -129,7 +130,7 @@ export const OpenEndedQuestion = ({
         q.metaQuestionText.trim().toLowerCase() !== "null" && (
           <div
             className="text-sm px-2 text-gray-500 italic"
-            dangerouslySetInnerHTML={{ __html: q.metaQuestionText }}
+            dangerouslySetInnerHTML={{ __html: sanitizeExamHtml(q.metaQuestionText) }}
           />
         )}
 
@@ -149,7 +150,7 @@ export const OpenEndedQuestion = ({
       {showFeedback && modelAnswer && (
         <div className="border border-emerald-300 bg-emerald-50 text-emerald-800 rounded-md px-3 py-2 text-sm">
           <span className="font-bold text-xs uppercase tracking-wide block mb-1">Model Answer</span>
-          <div dangerouslySetInnerHTML={{ __html: modelAnswer }} />
+          <div dangerouslySetInnerHTML={{ __html: sanitizeExamHtml(modelAnswer) }} />
         </div>
       )}
 

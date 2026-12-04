@@ -1,5 +1,6 @@
 // src\app\web\(livexams)\ati-teas\vista\exam\(layout)\partials\questiontypes\stencil\caseBased.tsx
 'use client';
+import { sanitizeExamHtml } from "@/lib/security/sanitizeExamHtml";
 
 import { useState, type ComponentType } from "react";
 import type { StrataSessionQuestionFull } from "@/lib/hooks/nexus/strata/assessment/learning/exams/live/useLiveStrataExamsHook";
@@ -68,7 +69,7 @@ export const CaseBasedStencil = ({
         </div>
         <div
           className="flex-1 leading-relaxed"
-          dangerouslySetInnerHTML={{ __html: q.questionText ?? "" }}
+          dangerouslySetInnerHTML={{ __html: sanitizeExamHtml(q.questionText ?? "") }}
         />
       </div>
 
@@ -93,7 +94,7 @@ export const CaseBasedStencil = ({
           {activeContent && (
             <div
               className="p-3 bg-white text-sm text-gray-700 leading-relaxed max-h-52 overflow-y-auto prose prose-sm"
-              dangerouslySetInnerHTML={{ __html: activeContent.description ?? "" }}
+              dangerouslySetInnerHTML={{ __html: sanitizeExamHtml(activeContent.description ?? "") }}
             />
           )}
         </div>
@@ -104,7 +105,7 @@ export const CaseBasedStencil = ({
       {q.metaQuestionText && q.metaQuestionText.trim().toLowerCase() !== "null" && (
         <div
           className="text-md p-2 text-green-900 bg-green-50 rounded-md"
-          dangerouslySetInnerHTML={{ __html: q.metaQuestionText }}
+          dangerouslySetInnerHTML={{ __html: sanitizeExamHtml(q.metaQuestionText) }}
         />
       )}
 

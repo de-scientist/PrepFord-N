@@ -118,3 +118,32 @@ export function validateSataSelectionCount(
   }
   return { valid: true };
 }
+
+export type SataProgressQuestion = {
+  id: string;
+  format: string;
+  requiredSelectionCount?: number | null;
+};
+
+export function findFirstInvalidSataResponse(
+  questions: readonly SataProgressQuestion[],
+  answers: Readonly<Record<string, readonly string[] | undefined>>
+): { questionIndex: number; error: string } | null {
+  for (let questionIndex = 0; questionIndex < questions.length; questionIndex += 1) {
+    const question = questions[questionIndex];
+    if (question.format !== "sata") continue;
+
+    const result = validateSataSelectionCount(
+      answers[question.id]?.length ?? 0,
+      question.requiredSelectionCount ?? null
+    );
+    if (!result.valid) {
+      return {
+        questionIndex,
+        error: result.error ?? "Please check your SATA selection count.",
+      };
+    }
+  }
+
+  return null;
+}
