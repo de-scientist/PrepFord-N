@@ -1,190 +1,172 @@
-"use client";
-
 import Link from "next/link";
+import { ArrowRight, BookOpen, GraduationCap, Stethoscope, ShieldCheck } from "lucide-react";
+import { BRAND } from "@/lib/brand";
+import { STUDY_GUIDE_CATEGORIES } from "@/lib/study-guide-data";
 import {
-    ClipboardList,
-    Stethoscope,
-    HeartPulse,
-    GraduationCap,
-    Award,
-    BookOpen,
-    Syringe,
-    School,
-    ArrowRight,
-    Layers,
-    LucideIcon,
-} from "lucide-react";
-import { useRelativeStrataPrograms } from "@/lib/hooks/nexus/strata/learning/programs/relative/useRelativeStrataPrograms";
+  buildBreadcrumbListSchema,
+  buildWebPageSchema,
+  serializeJsonLd,
+} from "@/lib/seo/structuredData";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Segment → presentation mapping (icons/colors aren't stored in the DB,
-// so we key visual presentation off the known segment enum values)
-// ─────────────────────────────────────────────────────────────────────────────
-interface SegmentPresentation {
-    icon: LucideIcon;
-    accent: string; // gradient classes for the icon badge
-    ring: string;   // hover ring color
-}
+const HUB_ARTICLES = [
+  {
+    title: "Understanding the 6-Step Next Generation NCLEX Clinical Judgment Model",
+    category: "NCLEX-RN Strategy",
+    summary:
+      "How to recognize cues, analyze clinical findings, prioritize hypotheses, generate solutions, take safe action, and evaluate client outcomes.",
+    href: "/nclex-rn",
+  },
+  {
+    title: "NCLEX-PN Scope of Practice & Focused Data Collection",
+    category: "NCLEX-PN Strategy",
+    summary:
+      "Key distinctions between RN assessment/delegation and LPN/LVN data collection, reinforcing teaching, and stable client care.",
+    href: "/nclex-pn",
+  },
+  {
+    title: "Cardiovascular Disorders & Heart Failure Priorities",
+    category: "Medical-Surgical Nursing",
+    summary:
+      "Differentiating left-sided pulmonary congestion from right-sided systemic venous congestion, BNP cues, and high-yield diuretic/digoxin safety.",
+    href: "/study-guide/medical-surgical/cardiovascular-disorders",
+  },
+  {
+    title: "Critical Medication Antidotes & Reversal Agents",
+    category: "Pharmacology & Medication Safety",
+    summary:
+      "Rapid-reference antidotes for opioid toxicity, warfarin, heparin, acetaminophen, magnesium sulfate, and benzodiazepines.",
+    href: "/study-guide/pharmacology/critical-antidotes",
+  },
+  {
+    title: "RN, LPN/LVN, and UAP Delegation Principles",
+    category: "Leadership & Delegation",
+    summary:
+      "Applying the Five Rights of Delegation and distinguishing clinical judgment tasks from routine, predictable care.",
+    href: "/study-guide/leadership-delegation/rn-lpn-uap-delegation",
+  },
+  {
+    title: "Isolation Precautions: Airborne, Droplet, and Contact",
+    category: "Fundamentals of Nursing",
+    summary:
+      "PPE donning/doffing sequence, negative-pressure room criteria, and pathogen-specific transmission precautions.",
+    href: "/study-guide/fundamentals/isolation-precautions",
+  },
+];
 
-const SEGMENT_PRESENTATION: Record<string, SegmentPresentation> = {
-    ATI_TEAS: { icon: ClipboardList, accent: "from-indigo-500 to-indigo-700", ring: "hover:ring-indigo-400" },
-    HESI_A2: { icon: Stethoscope, accent: "from-sky-500 to-sky-700", ring: "hover:ring-sky-400" },
-    RN_NURSING: { icon: HeartPulse, accent: "from-rose-500 to-rose-700", ring: "hover:ring-rose-400" },
-    LPN_NURSING: { icon: Syringe, accent: "from-emerald-500 to-emerald-700", ring: "hover:ring-emerald-400" },
-    PRE_NURSING: { icon: School, accent: "from-amber-500 to-amber-700", ring: "hover:ring-amber-400" },
-    CERTIFICATION: { icon: Award, accent: "from-purple-500 to-purple-700", ring: "hover:ring-purple-400" },
-    GED: { icon: GraduationCap, accent: "from-teal-500 to-teal-700", ring: "hover:ring-teal-400" },
-    CNA: { icon: BookOpen, accent: "from-orange-500 to-orange-700", ring: "hover:ring-orange-400" },
-};
+export default function LearningHubPage() {
+  const jsonLd = [
+    buildWebPageSchema({
+      name: `${BRAND.fullName} Learning Hub & Study Articles`,
+      description:
+        "NCLEX-RN and NCLEX-PN preparation guides, clinical judgment articles, and 7-domain nursing study notes.",
+      path: "/pages/blogs",
+    }),
+    buildBreadcrumbListSchema([
+      { name: "Home", path: "/" },
+      { name: "Learning Hub", path: "/pages/blogs" },
+    ]),
+  ];
 
-const DEFAULT_PRESENTATION: SegmentPresentation = {
-    icon: Layers,
-    accent: "from-slate-500 to-slate-700",
-    ring: "hover:ring-slate-400",
-};
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
 
-const SEGMENT_DASHBOARD_MAP: Record<string, string> = {
-  NCLEX_RN: 'nclex-rn',
-  NCLEX_PN: 'nclex-pn',
-};
-
-const SEGMENT_ORDER = [
-    "NCLEX_RN",
-    "NCLEX_PN",
-] as const;
-
-export default function EntrancePage() {
-    const { programs, isLoading } = useRelativeStrataPrograms();
-
-    // Order programs to match the intended display order, filtered to active NCLEX scope
-    const orderedPrograms = programs
-        .filter((p) => Boolean(SEGMENT_DASHBOARD_MAP[p.segment ?? ""]))
-        .sort((a, b) => {
-            const aIndex = SEGMENT_ORDER.indexOf((a.segment ?? "") as (typeof SEGMENT_ORDER)[number]);
-            const bIndex = SEGMENT_ORDER.indexOf((b.segment ?? "") as (typeof SEGMENT_ORDER)[number]);
-            const aRank = aIndex === -1 ? SEGMENT_ORDER.length : aIndex;
-            const bRank = bIndex === -1 ? SEGMENT_ORDER.length : bIndex;
-            return aRank - bRank;
-        });
-
-    return (
-        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 px-4 py-12 sm:px-8">
-            <div className="mx-auto max-w-7xl">
-                <div className="mb-10 text-center">
-                    <h1 className="text-3xl font-extrabold text-slate-900 sm:text-4xl">
-                        Where would you like to Start Reading ?
-                    </h1>
-                    <p className="mt-3 text-slate-500">
-                        Pick a track below to jump into practice exams, study resources, and progress tracking built for that path.
-                    </p>
-                </div>
-
-                {isLoading && (
-                    <p className="text-center text-slate-400">Loading Programs…</p>
-                )}
-
-                {!isLoading && orderedPrograms.length === 0 && (
-                    <p className="text-center text-slate-400">No Programs Found ⚓</p>
-                )}
-
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    {orderedPrograms.map((program) => {
-                        const segment = program.segment ?? "";
-                        const presentation = SEGMENT_PRESENTATION[segment] ?? DEFAULT_PRESENTATION;
-                        const Icon = presentation.icon;
-
-                        const dashboardSlug = SEGMENT_DASHBOARD_MAP[segment];
-                        if (!dashboardSlug) return null;
-
-                        const accessHref = `/dashboards/${dashboardSlug}`;
-                        const subscriptionsHref = `/pages/exams/${dashboardSlug}`;
-
-                        return (
-                            <div
-                                key={program.guidId}
-                                className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm ring-2 ring-transparent transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl ${presentation.ring}`}
-                            >
-                                {/* Featured badge */}
-                                {program.isFeatured && (
-                                    <div className="absolute right-4 top-4 z-10 flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-950 shadow">
-                                        ⭐ Featured
-                                    </div>
-                                )}
-
-                                <div>
-                                    {/* Icon + Name on the same row */}
-                                    <div className="mb-3 flex items-center gap-3 pr-16">
-                                        <div
-                                            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${presentation.accent} text-white shadow-md transition-transform duration-300 group-hover:scale-110`}
-                                        >
-                                            <Icon size={24} />
-                                        </div>
-                                        <h2 className="text-lg font-bold leading-snug text-slate-900">
-                                            {program.name}
-                                        </h2>
-                                    </div>
-
-                                    {/* Description */}
-                                    {program.description && (
-                                        <p className="mt-1 text-sm leading-relaxed text-slate-500">
-                                            {program.description}
-                                        </p>
-                                    )}
-
-                                    {/* Meta row — courses count + level, if present */}
-                                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                                        {typeof program.coursesCount === "number" && (
-                                            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
-                                                {program.coursesCount} Course{program.coursesCount !== 1 ? "s" : ""}
-                                            </span>
-                                        )}
-                                        {program.level && (
-                                            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
-                                                {program.level}
-                                            </span>
-                                        )}
-                                        {program.difficulty && (
-                                            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
-                                                {program.difficulty}
-                                            </span>
-                                        )}
-                                    </div>
-                                </div>
-
-                                {/* Action row — two buttons side by side */}
-                                <div className="mt-6 grid grid-cols-2 gap-2">
-                                    <Link
-                                        href={subscriptionsHref}
-                                        className="flex items-center justify-center rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold bg-green-200 text-slate-700 transition-colors hover:bg-yellow-300"
-                                    >
-                                        Start Reading
-                                    </Link>
-
-                                    <Link
-                                        href={accessHref}
-                                        className={`flex items-center justify-center gap-1 rounded-lg bg-gradient-to-br ${presentation.accent} px-3 py-2 text-xs font-semibold text-white shadow transition-transform duration-300 hover:opacity-90`}
-                                    >
-                                        Open Exams
-                                        <ArrowRight
-                                            size={14}
-                                            className="transition-transform duration-300 group-hover:translate-x-1"
-                                        />
-                                    </Link>
-                                </div>
-
-                                {/* Decorative corner glow on hover */}
-                                <div
-                                    className={`pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gradient-to-br ${presentation.accent} opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-20`}
-                                />
-                            </div>
-                        );
-                    })}
-                </div>
-            </div>
+      <section className="bg-gradient-to-br from-[#0F233F] via-[#142B4A] to-[#0D5C56] py-16 sm:py-20 px-4 sm:px-6 text-white">
+        <div className="mx-auto max-w-4xl text-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-teal-300/30 bg-teal-500/15 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-teal-100">
+            <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{BRAND.fullName} Learning Hub</span>
+          </span>
+          <h1 className="mt-4 text-3xl sm:text-5xl font-serif font-bold tracking-tight">
+            NCLEX-RN &amp; NCLEX-PN Study Guides &amp; Briefings
+          </h1>
+          <p className="mt-4 text-sm sm:text-lg text-slate-200 max-w-2xl mx-auto leading-relaxed">
+            Focused clinical judgment guides, pharmacology safety summaries, and exam-strategy
+            articles built for Registered Nurse and Practical/Vocational Nurse candidates.
+          </p>
         </div>
-    );
-}
+      </section>
 
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// The End By : B.L.S.M.C ;  Skewblanc - The Winds Chase Us ⚓
-// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+      <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-16 space-y-12">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {HUB_ARTICLES.map((article) => (
+            <article
+              key={article.title}
+              className="rounded-2xl border border-border bg-card p-6 shadow-xs flex flex-col justify-between gap-4"
+            >
+              <div className="space-y-2.5">
+                <span className="inline-block text-xs font-semibold uppercase tracking-wider text-secondary">
+                  {article.category}
+                </span>
+                <h2 className="text-lg font-serif font-bold text-foreground leading-snug">
+                  <Link href={article.href} className="hover:text-secondary transition-colors">
+                    {article.title}
+                  </Link>
+                </h2>
+                <p className="text-sm text-muted-foreground leading-relaxed">{article.summary}</p>
+              </div>
+              <Link
+                href={article.href}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-secondary hover:underline"
+              >
+                <span>Read guide</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </article>
+          ))}
+        </div>
+
+        <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-serif font-bold text-foreground">
+                Explore All 7 Clinical Study Domains
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Structured study notes aligned to NCLEX Client Needs categories.
+              </p>
+            </div>
+            <Link
+              href="/study-guide"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-secondary px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 transition-opacity"
+            >
+              <span>Open Study Guide</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {STUDY_GUIDE_CATEGORIES.map((cat) => (
+              <Link
+                key={cat.id}
+                href={`/study-guide/${cat.slug}`}
+                className="rounded-xl border border-border/70 bg-background p-4 hover:border-secondary transition-colors"
+              >
+                <div className="text-sm font-semibold text-foreground">{cat.title}</div>
+                <div className="mt-1 text-xs text-muted-foreground">
+                  {cat.subjects.length} {cat.subjects.length === 1 ? "topic" : "topics"}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-muted/40 p-6">
+          <div className="flex flex-wrap items-center gap-4 text-sm">
+            <Link href="/nclex-rn" className="inline-flex items-center gap-1.5 font-semibold text-secondary hover:underline">
+              <GraduationCap className="h-4 w-4" aria-hidden="true" /> NCLEX-RN Pathway
+            </Link>
+            <Link href="/nclex-pn" className="inline-flex items-center gap-1.5 font-semibold text-secondary hover:underline">
+              <Stethoscope className="h-4 w-4" aria-hidden="true" /> NCLEX-PN Pathway
+            </Link>
+            <Link href="/editorial-policy" className="inline-flex items-center gap-1.5 font-semibold text-secondary hover:underline">
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" /> Editorial Policy
+            </Link>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
