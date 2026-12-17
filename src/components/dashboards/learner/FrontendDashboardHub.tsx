@@ -38,8 +38,10 @@ import {
   KpiCard,
   PerformanceTrendAreaChart,
 } from "@/components/analytics/AnalyticsCharts";
+import { useOptionalPrepFordAi } from "@/components/ai/PrepFordAiContext";
 
 export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
+  const ai = useOptionalPrepFordAi();
   const pathwaySlug = slugFromPathway(pathway);
   const profile = CLINICAL_PATHWAY_PROFILES[pathway];
   const base = `/dashboards/${pathwaySlug}`;
@@ -69,6 +71,26 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  useEffect(() => {
+    if (!ai || loading) return;
+    const avgScore =
+      attempts.length > 0
+        ? Math.round(attempts.reduce((s, a) => s + a.scorePercent, 0) / attempts.length)
+        : null;
+    ai.setPageContext({
+      route: base,
+      pageType: "dashboard",
+      pathway,
+      performance: {
+        averageScore: avgScore,
+        totalAttempts: attempts.length,
+      },
+      flashcards: {
+        activeDeckTitle: decks[0]?.title,
+      },
+    });
+  }, [ai, loading, base, pathway, attempts, decks]);
 
   const handleReset = async () => {
     await getFrontendDataService().resetDevState();

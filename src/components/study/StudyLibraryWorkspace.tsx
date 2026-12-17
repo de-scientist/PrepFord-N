@@ -20,6 +20,7 @@ import type {
 } from "@/lib/frontend-data/types";
 import { DevSimulationBanner, EmptyState, LoadingCardSkeleton } from "@/components/ui/state-views";
 import { ProgressBar } from "@/components/ui/progress";
+import { useOptionalPrepFordAi } from "@/components/ai/PrepFordAiContext";
 
 function renderInlineBold(text: string): React.ReactNode {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
@@ -126,6 +127,23 @@ export function StudyLibraryWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlu
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  const ai = useOptionalPrepFordAi();
+  useEffect(() => {
+    if (!ai || loading) return;
+    const activeRes = resources.find((r) => r.id === activeResourceId) ?? resources[0];
+    ai.setPageContext({
+      route: `/dashboards/${pathwaySlug}/vista/study/hub`,
+      pageType: "study-library",
+      pathway,
+      topic: activeRes?.topic,
+      studyLibrary: {
+        domain: activeRes?.clientNeedCode,
+        resourceTitle: activeRes?.title,
+        resourceSummary: activeRes?.summary,
+      },
+    });
+  }, [ai, loading, pathwaySlug, pathway, resources, activeResourceId]);
 
   const filteredResources = useMemo(() => {
     const q = search.trim().toLowerCase();

@@ -25,12 +25,14 @@ import {
   PerformanceTrendAreaChart,
   ScoreDistributionChart,
 } from "@/components/analytics/AnalyticsCharts";
+import { useOptionalPrepFordAi } from "@/components/ai/PrepFordAiContext";
 
 export function PerformanceIntelligenceWorkspace({
   pathwaySlug,
 }: {
   pathwaySlug: PathwaySlug;
 }) {
+  const ai = useOptionalPrepFordAi();
   const pathway = pathwayFromSlug(pathwaySlug);
   const profile = CLINICAL_PATHWAY_PROFILES[pathway];
 
@@ -55,6 +57,23 @@ export function PerformanceIntelligenceWorkspace({
       active = false;
     };
   }, [pathway]);
+
+  useEffect(() => {
+    if (!ai || loading) return;
+    const avgScore =
+      attempts.length > 0
+        ? Math.round(attempts.reduce((s, a) => s + a.scorePercent, 0) / attempts.length)
+        : null;
+    ai.setPageContext({
+      route: `/dashboards/${pathwaySlug}/vista/performance`,
+      pageType: "performance",
+      pathway,
+      performance: {
+        averageScore: avgScore,
+        totalAttempts: attempts.length,
+      },
+    });
+  }, [ai, loading, pathwaySlug, pathway, attempts]);
 
   const filteredAttempts = useMemo(() => {
     return attempts.filter((a) => modeFilter === "all" || a.mode === modeFilter);

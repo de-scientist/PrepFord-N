@@ -15,8 +15,10 @@ import type {
 import { DevSimulationBanner, ErrorState, LoadingCardSkeleton } from "@/components/ui/state-views";
 import Link from "next/link";
 import { FrontendExamRunner } from "./FrontendExamRunner";
+import { useOptionalPrepFordAi } from "@/components/ai/PrepFordAiContext";
 
 export function StandAloneWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
+  const ai = useOptionalPrepFordAi();
   const pathway = pathwayFromSlug(pathwaySlug);
   const profile = CLINICAL_PATHWAY_PROFILES[pathway];
   const searchParams = useSearchParams();
@@ -34,6 +36,21 @@ export function StandAloneWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug 
   const [deliveryMode, setDeliveryMode] = useState<ExamDeliveryMode>("tutor");
   const [itemCount, setItemCount] = useState<number>(6);
   const [activeSession, setActiveSession] = useState(false);
+
+  useEffect(() => {
+    if (!ai) return;
+    ai.setPageContext({
+      route: `/dashboards/${pathwaySlug}/vista/assessment/standalone`,
+      pageType: "assessment",
+      pathway,
+      assessment: {
+        mode: "standalone",
+        deliveryMode,
+        submitted: !activeSession,
+        clientNeedCode: clientNeedFilter !== "ALL" ? clientNeedFilter : undefined,
+      },
+    });
+  }, [ai, pathwaySlug, pathway, deliveryMode, activeSession, clientNeedFilter]);
 
   const loadData = useCallback(async () => {
     setLoading(true);

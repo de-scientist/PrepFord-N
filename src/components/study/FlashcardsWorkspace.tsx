@@ -10,8 +10,10 @@ import type {
   Sm2Rating,
 } from "@/lib/frontend-data/types";
 import { DevSimulationBanner, EmptyState, LoadingCardSkeleton } from "@/components/ui/state-views";
+import { useOptionalPrepFordAi } from "@/components/ai/PrepFordAiContext";
 
 export function FlashcardsWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
+  const ai = useOptionalPrepFordAi();
   const pathway = pathwayFromSlug(pathwaySlug);
   const profile = CLINICAL_PATHWAY_PROFILES[pathway];
 
@@ -43,6 +45,19 @@ export function FlashcardsWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug 
 
   const activeDeck = decks.find((d) => d.id === selectedDeckId) ?? decks[0] ?? null;
   const activeCard = activeDeck?.cards[cardIndex] ?? null;
+
+  useEffect(() => {
+    if (!ai || loading) return;
+    ai.setPageContext({
+      route: `/dashboards/${pathwaySlug}/vista/study/flashcards`,
+      pageType: "flashcards",
+      pathway,
+      flashcards: {
+        activeDeckTitle: activeDeck?.title,
+        dueCount: activeDeck?.cards.length,
+      },
+    });
+  }, [ai, loading, pathwaySlug, pathway, activeDeck]);
 
   const handleRate = async (rating: Sm2Rating) => {
     if (!activeDeck || !activeCard) return;
