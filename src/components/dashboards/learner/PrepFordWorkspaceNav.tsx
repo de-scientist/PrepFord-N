@@ -27,6 +27,7 @@ import {
   X,
 } from "lucide-react";
 import { BRAND } from "@/lib/brand";
+import ThemeToggleButton from "@/components/common/ThemeToggleButton";
 import { getFrontendDataService } from "@/lib/frontend-data/service";
 import type {
   FrontendNotification,
@@ -158,8 +159,9 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
           )}
         </div>
 
-        {/* Right Controls: Learner Name, Notifications, Sign Out */}
+        {/* Right Controls: Theme, Learner Name, Notifications, Sign Out */}
         <div className="flex items-center gap-2">
+          <ThemeToggleButton />
           {user && (
             <Link
               href={`${base}/vista/profile`}

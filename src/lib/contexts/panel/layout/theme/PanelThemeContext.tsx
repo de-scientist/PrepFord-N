@@ -35,6 +35,7 @@ export const USER_CUSTOM_COLORS_KEY = "userCustomColors";
 
 interface ThemeContextType {
   theme: Record<ThemeTarget, ThemeValue>;
+  resolvedTheme: "light" | "dark";
   customColors: CustomColors | null;
   setTheme: (target: ThemeTarget, value: ThemeValue) => void;
   setCustomColors: (colors: Partial<CustomColors>) => void;
@@ -95,26 +96,33 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
-  const getSystemTheme = (): ThemeValue => {
-    if (typeof window !== "undefined" && window.matchMedia) {
-      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    }
-    return "light";
-  };
+  const [systemTheme, setSystemTheme] = useState<"light" | "dark">("light");
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const syncSystem = () => setSystemTheme(mq.matches ? "dark" : "light");
+    syncSystem();
+    mq.addEventListener("change", syncSystem);
+    return () => mq.removeEventListener("change", syncSystem);
+  }, []);
+
+  const resolvedTheme: "light" | "dark" =
+    theme.global === "dark"
+      ? "dark"
+      : theme.global === "system"
+        ? systemTheme
+        : "light";
 
   // Save and apply theme
   useEffect(() => {
     const root = document.documentElement;
-    const effectiveTheme: ThemeValue =
-      theme.global === "dark"
-        ? "dark"
-        : theme.global === "system"
-          ? getSystemTheme()
-          : "light";
+    const effectiveTheme: "light" | "dark" = resolvedTheme;
 
-    // Apply global theme classes
+    // Apply global theme classes and color-scheme
     root.classList.remove("light", "dark");
     root.classList.add(effectiveTheme);
+    root.style.colorScheme = effectiveTheme;
     document.body.classList.remove("light", "dark");
     document.body.classList.add(effectiveTheme);
     document.body.dataset.theme = effectiveTheme;
@@ -163,20 +171,19 @@ const componentTheme =
     
     // Apply global text color
     root.style.setProperty(
-  "--text-color",
-  theme.global === "custom"
-    ? effectiveColors.text
-    : theme.global === "default"
-      ? DEFAULT_THEME_COLORS.text
-      : theme.global === "dark"
-        ? "#ffffff"
-        : "#000000"
-);
-
+      "--text-color",
+      theme.global === "custom"
+        ? effectiveColors.text
+        : theme.global === "default"
+          ? DEFAULT_THEME_COLORS.text
+          : effectiveTheme === "dark"
+            ? "#F8FAFC"
+            : "#142B4A"
+    );
 
     // Save to localStorage
     localStorage.setItem("theme", JSON.stringify(theme));
-}, [theme, customColors, effectiveColors]);
+  }, [theme, resolvedTheme, customColors, effectiveColors]);
 
   const setTheme = (target: ThemeTarget, value: ThemeValue) => {
     setThemeState((prev) => ({ ...prev, [target]: value }));
@@ -208,6 +215,7 @@ const resetCustomColors = () => {
     <ThemeContext.Provider
       value={{
         theme,
+        resolvedTheme,
         customColors,
         setTheme,
         setCustomColors,
