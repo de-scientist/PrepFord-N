@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
+import { verifyLearnerSession } from "@/lib/auth/learnerAuthorization";
 
 export interface DynamicStrataResponse<T = unknown> {
   message?: string;
@@ -73,34 +74,40 @@ async function forwardToBackend(
 
 // ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-// POST -> Store (e.g. request recovery code)
+// POST -> Store support message
 export async function POST(req: NextRequest) {
+  const session = await verifyLearnerSession(req);
+  if (!session.authenticated) return session.response!;
   return forwardToBackend(req, "POST", `${BASE_ROUTE}/store`);
 }
 
-// PUT -> Update (e.g. verify recovery code)
+// PUT -> Update support message client status
 export async function PUT(req: NextRequest) {
+  const session = await verifyLearnerSession(req);
+  if (!session.authenticated) return session.response!;
   return forwardToBackend(req, "PUT", `${BASE_ROUTE}/update`);
 }
 
-// DELETE -> Delete (e.g. apply new credentials)
-export async function DELETE(req: NextRequest) {
-  return forwardToBackend(req, "DELETE", `${BASE_ROUTE}/delete`);
+// DELETE -> Not supported by CastoLineSystemUserHeed for support messages
+export async function DELETE() {
+  return NextResponse.json(
+    { error: "Method Not Allowed: Support message deletion is not supported." },
+    { status: 405 }
+  );
 }
 
-// GET -> list [ Supports Filters / Pagination ]
+// GET -> list [ Supports current | distinct | relative ]
 export async function GET(req: NextRequest) {
   const fetchtype = new URL(req.url).searchParams.get("fetchtype");
 
-  if (fetchtype === "absolute") return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/absolute`);
-  if (fetchtype === "distinct") return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/distinct`);
-  if (fetchtype === "relative") return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/relative`);
-  if (fetchtype === "current") return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/current`);
-  if (fetchtype === "discrete") return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/discrete`);
-  if (fetchtype === "nominal") return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/nominal`);
-  if (fetchtype === "live") return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/live`);
+  if (fetchtype !== "distinct" && fetchtype !== "relative" && fetchtype !== "current") {
+    return NextResponse.json({ error: "Invalid Fetchtype" }, { status: 400 });
+  }
 
-  return NextResponse.json({ error: "Invalid Fetchtype" }, { status: 400 });
+  const session = await verifyLearnerSession(req);
+  if (!session.authenticated) return session.response!;
+
+  return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/${fetchtype}`);
 }
 
 // ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
