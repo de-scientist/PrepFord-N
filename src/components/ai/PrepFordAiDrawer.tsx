@@ -146,10 +146,22 @@ export function PrepFordAiDrawer() {
     setLastFailedPrompt(null);
     if (!overrideText) setInput("");
 
-    const priorHistory = activeConversation.messages.slice(-10).map((m) => ({
-      role: m.role,
-      content: m.content,
-    }));
+    const lastMsg = activeConversation.messages[activeConversation.messages.length - 1];
+    const isDuplicateRetry =
+      Boolean(overrideText) &&
+      lastMsg?.role === "user" &&
+      lastMsg.content.trim() === text;
+
+    const priorHistory = (
+      isDuplicateRetry
+        ? activeConversation.messages.slice(0, -1)
+        : activeConversation.messages
+    )
+      .slice(-10)
+      .map((m) => ({
+        role: m.role,
+        content: m.content,
+      }));
 
     const userMsg: AiChatMessage = {
       id: `msg_${Date.now()}_u`,
@@ -158,8 +170,12 @@ export function PrepFordAiDrawer() {
       createdAt: new Date().toISOString(),
     };
 
-    const withUser = appendMessageToConversation(activeConversation, userMsg);
-    updateConversation(withUser);
+    const withUser = isDuplicateRetry
+      ? activeConversation
+      : appendMessageToConversation(activeConversation, userMsg);
+    if (!isDuplicateRetry) {
+      updateConversation(withUser);
+    }
     setSending(true);
 
     try {

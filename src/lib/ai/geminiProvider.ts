@@ -123,6 +123,32 @@ export class GeminiAiProvider implements PrepFordAiProvider {
         }
 
         if (!res.ok) {
+          const errBody = (await res.json().catch(() => null)) as {
+            error?: { status?: string; message?: string };
+          } | null;
+          const googleStatus = errBody?.error?.status ?? "";
+          const googleMessage = errBody?.error?.message ?? "";
+          console.error("[GeminiAiProvider] Upstream error:", {
+            status: res.status,
+            googleStatus,
+            model,
+          });
+
+          const isConfigOrAuthIssue =
+            res.status === 401 ||
+            res.status === 403 ||
+            res.status === 404 ||
+            googleStatus === "PERMISSION_DENIED" ||
+            googleStatus === "NOT_FOUND" ||
+            /api key/i.test(googleMessage);
+
+          if (isConfigOrAuthIssue) {
+            throw new AiProviderError(
+              "PrepFord AI is currently unavailable due to a server configuration issue. Please try again later.",
+              { code: "CONFIG_MISSING", status: 503, retryable: false }
+            );
+          }
+
           throw new AiProviderError(
             "Unable to process AI request. Please rephrase and try again.",
             { code: "UPSTREAM_ERROR", status: res.status >= 400 && res.status < 500 ? 400 : 502 }
