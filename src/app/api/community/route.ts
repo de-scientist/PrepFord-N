@@ -40,6 +40,8 @@ export async function GET(req: NextRequest) {
       pathway: pathwayCheck.pathway,
       backendPersistenceSupported: false,
       missingBackendContract: MISSING_COMMUNITY_BACKEND_CONTRACT,
+      availableForumRoutes: "/api/castoline/users/forum/*",
+      contractStatus: "CONTRACT_UNVERIFIED",
       sharedFreeInteractionLimit: 10,
       posts: [],
     },
@@ -85,6 +87,8 @@ export async function POST(req: NextRequest) {
       pathway: pathwayCheck.pathway,
       backendPersistenceSupported: false,
       missingBackendContract: MISSING_COMMUNITY_BACKEND_CONTRACT,
+      availableForumRoutes: "/api/castoline/users/forum/*",
+      contractStatus: "CONTRACT_UNVERIFIED",
       error:
         "Not Implemented: Live .NET backend community persistence endpoint is not yet available.",
     },
