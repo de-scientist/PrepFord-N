@@ -16,6 +16,7 @@ import {
 import { getFrontendDataService } from "@/lib/frontend-data/service";
 import type { NclexPathwayId } from "@/lib/frontend-data/types";
 import { fetchRelativeSupportMessages } from "@/lib/services/auth/supportService";
+import { renderSystemSessionHeaders } from "@/lib/services/partial/helper/systemSessionHeaders";
 import {
   appendIssueSuggestion,
   loadSupportConversations,
@@ -59,27 +60,61 @@ export function SupportMessagingView({
   const loadAll = useCallback(async () => {
     setLoading(true);
     const svc = getFrontendDataService();
-    const u = await svc.getActiveUser();
-    const uid = u?.id || u?.email || `local_${pathway}`;
+    const u = await svc.getActiveUser().catch(() => null);
+    let uid = u?.id || u?.email || `local_${pathway}`;
+    let email = u?.email;
+
+    // In live mode, resolve authenticated learner identity from /api/auth/session
+    if (!u) {
+      const headers = renderSystemSessionHeaders() as Record<string, string>;
+      if (headers["x-casto-line"] && headers["x-casto-badge"]) {
+        const sessionRes = await fetch("/api/auth/session", {
+          method: "GET",
+          headers,
+          cache: "no-store",
+        }).catch(() => null);
+        if (sessionRes && sessionRes.ok) {
+          const sessionData = (await sessionRes.json().catch(() => null)) as {
+            data?: { guidId?: string; id?: string | number; email?: string };
+          } | null;
+          if (sessionData?.data) {
+            uid = String(sessionData.data.guidId || sessionData.data.id || uid);
+            email = sessionData.data.email || email;
+          }
+        }
+      }
+    }
+
     setAccountId(uid);
-    setAccountEmail(u?.email);
+    setAccountEmail(email);
 
     const localConvs = loadSupportConversations(uid, pathway);
     let merged = [...localConvs];
 
-    // Non-destructive attempt to merge live backend messages if authenticated
+    // Retrieve live backend support conversations when authenticated
     try {
       const res = await fetchRelativeSupportMessages({ dynamicItems: 20 });
-      const items = Array.isArray(res?.data) ? res.data : [];
+      const rawData = res?.data as unknown;
+      const items = Array.isArray(rawData)
+        ? rawData
+        : rawData &&
+          typeof rawData === "object" &&
+          Array.isArray((rawData as { items?: unknown[] }).items)
+        ? (rawData as { items: unknown[] }).items
+        : [];
       if (items.length > 0) {
-        const mapped = items.map((it) => mapBackendSupportItem(it, uid, pathway));
+        const mapped = items.map((it) =>
+          mapBackendSupportItem(it as Parameters<typeof mapBackendSupportItem>[0], uid, pathway)
+        );
         const localOnly = localConvs.filter(
           (lc) => !mapped.some((mc) => mc.id === lc.id)
         );
         merged = [...mapped, ...localOnly];
       }
     } catch {
-      // Backend unavailable; rely on local session state honestly
+      if (!svc.isSimulated) {
+        setError("Unable to reach the support server right now. Please refresh or sign in again.");
+      }
     }
 
     setConversations(merged);
@@ -174,6 +209,9 @@ export function SupportMessagingView({
       } else {
         setCurrentDraft("");
         setAttachments([]);
+        if (res.backendPersisted) {
+          void loadAll();
+        }
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to send message.");

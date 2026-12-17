@@ -197,6 +197,7 @@ export async function sendSupportMessage(input: {
 
   let backendPersisted = false;
   let errorMsg: string | undefined;
+  let backendConversationId: string | undefined;
 
   // Attempt explicit backend submission when email is available
   if (input.email) {
@@ -210,19 +211,34 @@ export async function sendSupportMessage(input: {
       });
       if (res && !res.error && res.success !== false) {
         backendPersisted = true;
+        const returnedGuid =
+          res.data &&
+          typeof res.data === "object" &&
+          "guidId" in res.data &&
+          typeof (res.data as { guidId?: unknown }).guidId === "string"
+            ? (res.data as { guidId: string }).guidId
+            : undefined;
+        if (returnedGuid) {
+          backendConversationId = returnedGuid;
+        }
+      } else if (res?.error || res?.message) {
+        errorMsg = res.error || res.message;
       }
     } catch (err) {
       errorMsg = err instanceof Error ? err.message : undefined;
     }
+  } else if (process.env.NODE_ENV === "production") {
+    errorMsg = "Please sign in with an authorized learner account to send support messages.";
   }
 
+  const resolvedConvId = backendConversationId || target.id;
   const isProd = process.env.NODE_ENV === "production";
   const msgStatus: SupportChatMessage["status"] =
     isProd && !backendPersisted ? "failed" : "sent";
 
   const msg: SupportChatMessage = {
     id: `smsg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-    conversationId: target.id,
+    conversationId: resolvedConvId,
     sender: "learner",
     text: clean,
     attachments: input.attachments,
@@ -233,6 +249,7 @@ export async function sendSupportMessage(input: {
 
   const updatedConv: SupportConversation = {
     ...target,
+    id: resolvedConvId,
     messages: [...target.messages, msg],
     updatedAt: now,
     source: backendPersisted ? "backend" : "local-session",
