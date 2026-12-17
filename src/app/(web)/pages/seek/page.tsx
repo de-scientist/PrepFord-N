@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Search, History, X, Loader2, AlertTriangle, Star, ChevronLeft, ChevronRight, Copy, Check, ExternalLink, Share2, Sparkles, FileText, HelpCircle } from "lucide-react";
+import { Search, History, X, Loader2, AlertTriangle, ChevronLeft, ChevronRight, Sparkles, FileText, HelpCircle } from "lucide-react";
 
 import { useCurrentSystemUser } from "@/lib/hooks/users/account/current/useCurrentSystemUser";
 import {
@@ -15,259 +15,21 @@ import {
     type SeekHistoryEntry,
     type SeekSuggestion,
 } from "@/lib/services/seek/seekService";
+import {
+    PREPFORD_SEEK_THEME,
+    SEEK_DEBOUNCE_MS as DEBOUNCE_MS,
+    SEEK_LATEST_SENTINEL as LATEST_SENTINEL,
+    SEEK_LATEST_WORDS as LATEST_WORDS,
+    SEEK_MIN_RECORD_LENGTH as MIN_RECORD_LENGTH,
+    SEEK_PER_PAGE as PER_PAGE_DISTINCT,
+    SEEK_SUGGEST_DEBOUNCE_MS as SUGGEST_DEBOUNCE_MS,
+    SEEK_VALID_SCOPES as VALID_SCOPES,
+    scopeLabel,
+    timeAgo,
+} from "@/components/search/seekBrandConfig";
+import { SeekResultCard } from "@/components/search/SeekResultCard";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// CONFIG
-// ─────────────────────────────────────────────────────────────────────────────
-const DEBOUNCE_MS = 250;
-const SUGGEST_DEBOUNCE_MS = 120;
-const PER_PAGE_DISTINCT = 20;
-const MIN_RECORD_LENGTH = 3;
-const LATEST_SENTINEL = "__latest__";           // tells the backend: newest first, no text match
-
-const LATEST_WORDS = new Set([
-    "new", "newest", "latest", "recent", "recents", "current", "newly", "fresh",
-    "new exam", "new exams", "new question", "new questions",
-    "latest exam", "latest exams", "latest question", "latest questions",
-    "recent exam", "recent exams", "recent question", "recent questions",
-    "newest exam", "newest exams", "newest question", "newest questions",
-    "whats new", "what's new", "most recent", "just added", "recently added",
-]);
-
-// Fill in where each result should open. Scopes left out render as plain cards.
-// e.g. course: (guid) => `/web/nclex-rn/vista/course?identifier=${guid}`
-const DEFAULT_DASHBOARD = "nclex-rn"; // used for every non-program result
-const EXAM_MODES = ["Tutor", "Practice", "Exam", "Test", "Adaptive"] as const;
-
-const resolveSeekDashboard = (item: SeekItem): "nclex-rn" | "nclex-pn" => {
-    const candidate = `${item.programName ?? ""} ${item.segment ?? ""} ${item.name ?? ""}`.toLowerCase();
-    if (candidate.includes("nclex-pn") || candidate.includes("nclex_pn") || candidate.includes("nclex pn")) {
-        return "nclex-pn";
-    }
-    return DEFAULT_DASHBOARD;
-};
-
-const buildHref = (scope: SeekScope, item: SeekItem, mode: string): string | undefined => {
-    const id = encodeURIComponent(item.guidId);
-    const dash = resolveSeekDashboard(item);
-    switch (scope) {
-        case "program":
-            return `/dashboards/${dash}`;
-        case "course":
-            return `/dashboards/${dash}/vista/learning/subjects/distinct/overview?identifier=${id}`;
-        case "subject":
-            return `/dashboards/${dash}/vista/assessment/exams/distinct/overview?level=subject&identifier=${id}`;
-        case "exam":
-            return `/web/${dash}/vista/exam/generic?mode=${encodeURIComponent(mode)}&identifier=${id}`;
-        case "question":
-            return item.examGuidId
-                ? `/web/${dash}/vista/exam/generic?mode=${encodeURIComponent(mode)}&identifier=${encodeURIComponent(item.examGuidId)}&target=${id}`
-                : undefined;
-        default:
-            return undefined;
-    }
-};
-
-const VALID_SCOPES = SEEK_GROUPS.map((g) => g.scope);
-const scopeLabel = (s?: string | null) => SEEK_GROUPS.find((g) => g.scope === s)?.label ?? s ?? "";
-
-const timeAgo = (iso: string) => {
-    const s = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
-    if (s < 60) return "just now";
-    const m = Math.floor(s / 60);
-    if (m < 60) return `${m}m ago`;
-    const h = Math.floor(m / 60);
-    if (h < 24) return `${h}h ago`;
-    return `${Math.floor(h / 24)}d ago`;
-};
-
-// ─────────────────────────────────────────────────────────────────────────────
-// CARD COLORS — soft, stable per-card palette (picked from the item's guidId)
-// ─────────────────────────────────────────────────────────────────────────────
-const CARD_TONES = [
-    { bg: "bg-rose-50", border: "border-rose-200", hover: "hover:border-rose-400", activeBg: "bg-rose-100", ring: "ring-rose-300", trail: "text-rose-700", chev: "text-rose-300" },
-    { bg: "bg-sky-50", border: "border-sky-200", hover: "hover:border-sky-400", activeBg: "bg-sky-100", ring: "ring-sky-300", trail: "text-sky-700", chev: "text-sky-300" },
-    { bg: "bg-emerald-50", border: "border-emerald-200", hover: "hover:border-emerald-400", activeBg: "bg-emerald-100", ring: "ring-emerald-300", trail: "text-emerald-700", chev: "text-emerald-300" },
-    { bg: "bg-amber-50", border: "border-amber-200", hover: "hover:border-amber-400", activeBg: "bg-amber-100", ring: "ring-amber-300", trail: "text-amber-700", chev: "text-amber-300" },
-    { bg: "bg-violet-50", border: "border-violet-200", hover: "hover:border-violet-400", activeBg: "bg-violet-100", ring: "ring-violet-300", trail: "text-violet-700", chev: "text-violet-300" },
-    { bg: "bg-teal-50", border: "border-teal-200", hover: "hover:border-teal-400", activeBg: "bg-teal-100", ring: "ring-teal-300", trail: "text-teal-700", chev: "text-teal-300" },
-    { bg: "bg-fuchsia-50", border: "border-fuchsia-200", hover: "hover:border-fuchsia-400", activeBg: "bg-fuchsia-100", ring: "ring-fuchsia-300", trail: "text-fuchsia-700", chev: "text-fuchsia-300" },
-    { bg: "bg-orange-50", border: "border-orange-200", hover: "hover:border-orange-400", activeBg: "bg-orange-100", ring: "ring-orange-300", trail: "text-orange-700", chev: "text-orange-300" },
-    { bg: "bg-cyan-50", border: "border-cyan-200", hover: "hover:border-cyan-400", activeBg: "bg-cyan-100", ring: "ring-cyan-300", trail: "text-cyan-700", chev: "text-cyan-300" },
-    { bg: "bg-lime-50", border: "border-lime-200", hover: "hover:border-lime-400", activeBg: "bg-lime-100", ring: "ring-lime-300", trail: "text-lime-700", chev: "text-lime-300" },
-] as const;
-
-const toneFor = (key: string) => {
-    let h = 0;
-    for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
-    return CARD_TONES[h % CARD_TONES.length];
-};
-
-// ─────────────────────────────────────────────────────────────────────────────
-// RESULT CARD
-// ─────────────────────────────────────────────────────────────────────────────
-function ResultCard({ item, scope, active, onActivate }: { item: SeekItem; scope: SeekScope; active?: boolean; onActivate?: () => void }) {
-    const router = useRouter();
-    const [mode, setMode] = useState<string>("Practice");
-    const [copied, setCopied] = useState(false);
-    const isExam = scope === "exam";
-    const isQuestion = scope === "question";
-    const hasMode = isExam || isQuestion;
-    const href = buildHref(scope, item, mode);
-
-    const isNew = isExam && !!item.createdAt && Date.now() - new Date(item.createdAt).getTime() < 14 * 86400000;
-    const trailParts = [item.programName, item.courseName, item.subjectName, isQuestion ? item.examTitle : null]
-        .filter((v): v is string => !!v && v.trim() !== "");
-
-    const tone = toneFor(item.guidId);
-    const rawChips: (string | number | null | undefined)[] = isExam
-        ? [item.season, item.year, item.totalQuestions != null ? `${item.totalQuestions} Questions` : null]
-        : isQuestion
-            ? [item.difficulty]
-            : [item.status, item.difficulty, item.segment, item.fragment, item.season, item.year];
-    const chips = rawChips.filter((v) => v !== null && v !== undefined && v !== "").map(String);
-    const countChip = isExam && item.totalQuestions != null ? `${item.totalQuestions} Questions` : null;
-    const metaChips = isExam ? chips.filter((c) => c !== countChip) : chips;
-
-    const fullUrl = () => (href ? `${window.location.origin}${href}` : item.name);
-    const go = () => { onActivate?.(); if (href) router.push(href); };
-
-    const copyText = async () => {
-        try {
-            await navigator.clipboard.writeText(fullUrl());
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1200);
-        } catch { /* clipboard blocked */ }
-    };
-    const copy = async (e: { stopPropagation: () => void }) => { e.stopPropagation(); onActivate?.(); await copyText(); };
-    const share = async (e: { stopPropagation: () => void }) => {
-        e.stopPropagation();
-        onActivate?.();
-        if (href && typeof navigator !== "undefined" && navigator.share) {
-            try {
-                await navigator.share({ title: item.name.slice(0, 80), url: fullUrl() });
-                return;
-            } catch (err) {
-                if ((err as Error).name === "AbortError") return;
-            }
-        }
-        await copyText();
-    };
-
-    return (
-        <div
-            role={href ? "link" : undefined}
-            tabIndex={href ? 0 : undefined}
-            onClick={go}
-            onKeyDown={(e) => { if (e.key === "Enter") go(); }}
-            onMouseEnter={() => { if (href) router.prefetch(href); }}
-            className={`group block rounded-xl border p-3 transition hover:shadow-md ${active
-                ? `${tone.activeBg} ${tone.border} ring-1 ${tone.ring}`
-                : `${tone.bg} ${tone.border} ${tone.hover}`} ${href ? "cursor-pointer" : ""}`}
-        >
-            <div className="flex items-start justify-between gap-2">
-                <div className={`flex min-w-0 items-start gap-1 text-sm font-semibold text-slate-800 ${isExam ? "md:text-base" : ""}`}>
-                    {item.isFeatured && <Star className="mt-0.5 h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500" />}
-                    <span className={isQuestion ? "truncate font-medium" : "break-words"}>{item.name}</span>
-                </div>
-                <div className="flex shrink-0 items-center gap-1.5">
-                    {isNew && <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-white">New</span>}
-
-                    {countChip && (
-                        <span className="rounded-full border border-slate-300 bg-slate-50 px-2 py-0.5 text-[10px] font-bold text-slate-700">
-                            {countChip}
-                        </span>
-                    )}
-                </div>
-            </div>
-
-            {hasMode && trailParts.length > 0 && (
-                <div
-                    className="mt-1 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                    onClick={(e) => e.stopPropagation()}
-                >
-                    <p
-                        className={`flex w-max items-center gap-1 whitespace-nowrap text-[10px] font-semibold uppercase tracking-wide md:text-[11px] ${tone.trail}`}
-                    >
-                        {trailParts.map((part, i) => (
-                            <span key={i} className="flex shrink-0 items-center gap-1">
-                                {i > 0 && <ChevronRight className={`h-3 w-3 shrink-0 ${tone.chev}`} />}
-                                <span>{part}</span>
-                            </span>
-                        ))}
-                    </p>
-                </div>
-            )}
-
-            {!hasMode && item.description && <p className="mt-1 line-clamp-2 text-xs text-slate-500">{item.description}</p>}
-
-            {!hasMode && chips.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1">
-                    {chips.map((c, i) => (
-                        <span key={i} className="rounded-full border border-slate-300 bg-slate-50 px-2 py-0.5 text-[10px] font-bold text-slate-700">
-                            {c}
-                        </span>
-                    ))}
-                </div>
-            )}
-
-            <div
-                className="mt-2 flex items-center justify-between gap-2"
-                onClick={(e) => e.stopPropagation()}
-                onKeyDown={(e) => e.stopPropagation()}
-            >
-                <div className="flex min-w-0 flex-wrap items-center gap-1">
-                    {hasMode && metaChips.map((c, i) => (
-                        <span key={i} className="rounded-full border border-slate-300 bg-slate-50 px-2 py-0.5 text-[10px] font-bold text-slate-700">
-                            {c}
-                        </span>
-                    ))}
-                    {hasMode && href && (
-                        <select
-                            value={mode}
-                            onChange={(e) => setMode(e.target.value)}
-                            onClick={(e) => e.stopPropagation()}
-                            aria-label="Exam mode"
-                            className="hidden rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500 md:block"
-                        >
-                            {EXAM_MODES.map((m) => (
-                                <option key={m} value={m}>{m}</option>
-                            ))}
-                        </select>
-                    )}
-                </div>
-
-                <div className="flex shrink-0 items-center gap-1">
-                    {href && (
-                        <button
-                            type="button"
-                            onClick={(e) => { e.stopPropagation(); go(); }}
-                            className="inline-flex items-center gap-1 rounded-md border border-indigo-600 bg-indigo-600 px-2 py-0.5 text-xs font-semibold text-white hover:bg-indigo-700"
-                        >
-                            <ExternalLink className="h-3 w-3" /> Open
-                        </button>
-                    )}
-
-                    <button
-                        type="button"
-                        onClick={share}
-                        className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-0.5 text-xs font-semibold text-slate-700 hover:bg-indigo-50"
-                    >
-                        <Share2 className="h-3 w-3" /> Share
-                    </button>
-                    <button
-                        type="button"
-                        onClick={copy}
-                        className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-0.5 text-xs font-semibold text-slate-700 hover:bg-indigo-50"
-                    >
-                        {copied ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
-                        {copied ? "Copied" : "Copy"}
-                    </button>
-                </div>
-            </div>
-        </div>
-    );
-}
+const theme = PREPFORD_SEEK_THEME;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PAGE CONTENT
@@ -542,7 +304,7 @@ function SearchContent() {
                         >
                             <div className="flex items-start justify-between gap-2">
                                 <div className="flex items-center gap-2">
-                                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">
+                                    <span className={`flex h-8 w-8 items-center justify-center rounded-full ${theme.accentBadgeClass}`}>
                                         <Sparkles className="h-4 w-4" />
                                     </span>
                                     <div>
@@ -560,18 +322,18 @@ function SearchContent() {
                                     type="button"
                                     autoFocus
                                     onClick={() => chooseLatest("exam")}
-                                    className="group flex flex-col items-start gap-1 rounded-xl border border-slate-200 p-3 text-left transition hover:border-indigo-500 hover:bg-indigo-50 hover:shadow-md"
+                                    className={`group flex flex-col items-start gap-1 rounded-xl border border-slate-200 p-3 text-left transition hover:shadow-md ${theme.secondaryHoverClass}`}
                                 >
-                                    <FileText className="h-5 w-5 text-indigo-600" />
+                                    <FileText className={`h-5 w-5 ${theme.accentTextClass}`} />
                                     <span className="text-sm font-semibold text-slate-800">New Exams</span>
                                     <span className="text-[11px] text-slate-500">Newest First</span>
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => chooseLatest("question")}
-                                    className="group flex flex-col items-start gap-1 rounded-xl border border-slate-200 p-3 text-left transition hover:border-indigo-500 hover:bg-indigo-50 hover:shadow-md"
+                                    className={`group flex flex-col items-start gap-1 rounded-xl border border-slate-200 p-3 text-left transition hover:shadow-md ${theme.secondaryHoverClass}`}
                                 >
-                                    <HelpCircle className="h-5 w-5 text-indigo-600" />
+                                    <HelpCircle className={`h-5 w-5 ${theme.accentTextClass}`} />
                                     <span className="text-sm font-semibold text-slate-800">New Questions</span>
                                     <span className="text-[11px] text-slate-500">Newest First</span>
                                 </button>
@@ -580,7 +342,7 @@ function SearchContent() {
                             <button
                                 type="button"
                                 onClick={() => setNewDismissed(true)}
-                                className="mt-3 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3 text-center text-sm font-bold text-slate-700 transition hover:border-indigo-500 hover:bg-indigo-50 hover:text-indigo-700 active:scale-[0.98]"
+                                className={`mt-3 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3 text-center text-sm font-bold text-slate-700 transition active:scale-[0.98] ${theme.secondaryHoverClass}`}
                             >
                                 No, Just Search For “{query.trim()}”
                             </button>
@@ -591,7 +353,7 @@ function SearchContent() {
                 {/* Search box */}
                 <div className="rounded-2xl border border-slate-200 bg-white p-4">
                     <div className="flex items-center gap-2">
-                        <div className="flex flex-1 items-center rounded-xl border border-slate-300 px-3 py-2 focus-within:border-indigo-500">
+                        <div className={`flex flex-1 items-center rounded-xl border border-slate-300 px-3 py-2 ${theme.focusBorderClass}`}>
                             <Search className="mr-2 h-4 w-4 shrink-0 text-slate-400" />
                             <input
                                 autoFocus
@@ -625,7 +387,7 @@ function SearchContent() {
                                     key={`${s.text}-${i}`}
                                     type="button"
                                     onClick={() => pickSuggestion(s)}
-                                    className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-indigo-50"
+                                    className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm ${theme.secondaryHoverClass}`}
                                 >
                                     <span className="truncate text-slate-800">
                                         {s.kind === "popular" ? "🔥" : "🔎"} {s.text}
@@ -646,7 +408,7 @@ function SearchContent() {
                             type="button"
                             onClick={() => changeMode("absolute")}
                             className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${mode === "absolute"
-                                ? "border-indigo-600 bg-indigo-600 text-white"
+                                ? theme.activeChipClass
                                 : "border-slate-300 text-slate-700 hover:bg-slate-100"
                                 }`}
                         >
@@ -657,7 +419,7 @@ function SearchContent() {
                             onClick={() => changeMode(mode === "distinct" ? "absolute" : "distinct")}
                             title="Specific item"
                             aria-label="Specific item search"
-                            className={`rounded p-1 transition ${mode === "distinct" ? "text-indigo-500" : "text-slate-300 hover:text-slate-500"}`}
+                            className={`rounded p-1 transition ${mode === "distinct" ? theme.accentTextClass : "text-slate-300 hover:text-slate-500"}`}
                         >
                             <Crosshair className="h-3 w-3" />
                         </button>
@@ -675,7 +437,7 @@ function SearchContent() {
                                     type="button"
                                     onClick={() => changeMode(m)}
                                     className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${mode === m
-                                        ? "border-indigo-600 bg-indigo-600 text-white"
+                                        ? theme.activeChipClass
                                         : "border-slate-300 text-slate-700 hover:bg-slate-100"
                                         }`}
                                 >
@@ -694,7 +456,7 @@ function SearchContent() {
                                     type="button"
                                     onClick={() => changeScope(g.scope)}
                                     className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${scope === g.scope
-                                        ? "border-indigo-600 bg-indigo-100 text-indigo-900"
+                                        ? theme.accentBadgeClass
                                         : "border-slate-300 text-slate-700 hover:bg-slate-100"
                                         }`}
                                 >
@@ -783,12 +545,13 @@ function SearchContent() {
                                 </div>
                                 <div className={`grid gap-2 ${g.scope === "question" ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2"}`}>
                                     {g.rows.map((it) => (
-                                        <ResultCard
+                                        <SeekResultCard
                                             key={it.guidId}
                                             item={it}
                                             scope={g.scope}
                                             active={activeId === it.guidId}
                                             onActivate={() => setActiveId(it.guidId)}
+                                            theme={theme}
                                         />
                                     ))}
                                 </div>
@@ -808,7 +571,7 @@ function SearchContent() {
                                             key={s}
                                             type="button"
                                             onClick={() => changeQuery(s)}
-                                            className="mx-1 rounded-full border border-slate-300 px-2 py-0.5 hover:bg-indigo-50"
+                                            className={`mx-1 rounded-full border border-slate-300 px-2 py-0.5 ${theme.secondaryHoverClass}`}
                                         >
                                             {s}
                                         </button>
