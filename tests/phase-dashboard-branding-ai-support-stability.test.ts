@@ -168,3 +168,57 @@ test("Support & Stability: PN RSC 404 link fixed, LiveProviderUnavailableError c
   assert.ok(supportView.includes("/api/auth/session"));
   assert.equal(typeof devLog, "function");
 });
+
+test("Phase 1: authenticated session without explicit programId resolves route pathway, while mismatch never infers URL", () => {
+  const authedRn = resolveDashboardPathway({
+    loading: false,
+    user: null,
+    authenticated: true,
+    isSimulated: false,
+    routePathwaySlug: "nclex-rn",
+  });
+  assert.equal(authedRn.status, "resolved");
+  assert.equal(authedRn.pathway, "NCLEX_RN");
+  assert.equal(authedRn.source, "session");
+
+  const mismatchPnOnRn = resolveDashboardPathway({
+    loading: false,
+    user: { pathway: "NCLEX_PN" },
+    authenticated: true,
+    isSimulated: false,
+    routePathwaySlug: "nclex-rn",
+  });
+  assert.equal(mismatchPnOnRn.status, "resolved");
+  assert.equal(mismatchPnOnRn.pathway, "NCLEX_PN");
+});
+
+test("Phase 1: GeminiAiProvider maps upstream 403/API key errors to 503 CONFIG_MISSING instead of 400", async () => {
+  const { GeminiAiProvider, AiProviderError } = await import("../src/lib/ai/geminiProvider");
+  const prevKey = process.env.GEMINI_API_KEY;
+  const origFetch = globalThis.fetch;
+  process.env.GEMINI_API_KEY = "test-invalid-key";
+  globalThis.fetch = async () =>
+    new Response(
+      JSON.stringify({
+        error: { status: "INVALID_ARGUMENT", message: "API key not valid. Please pass a valid API key." },
+      }),
+      { status: 400, headers: { "Content-Type": "application/json" } }
+    );
+
+  try {
+    const provider = new GeminiAiProvider();
+    await assert.rejects(
+      () =>
+        provider.generateContent({
+          systemInstruction: "Test",
+          contents: [{ role: "user", parts: [{ text: "Hi" }] }],
+        }),
+      (err: unknown) =>
+        err instanceof AiProviderError && err.status === 503 && err.code === "CONFIG_MISSING"
+    );
+  } finally {
+    globalThis.fetch = origFetch;
+    if (prevKey === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = prevKey;
+  }
+});

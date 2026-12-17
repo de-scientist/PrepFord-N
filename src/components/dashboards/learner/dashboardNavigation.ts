@@ -63,10 +63,11 @@ export function resolveDashboardPathway(input: {
   loading: boolean;
   user: { pathway?: NclexPathwayId | null } | null;
   programId?: number | string | null;
+  authenticated?: boolean;
   isSimulated: boolean;
   routePathwaySlug?: PathwaySlug;
 }): PathwayResolutionState {
-  if (input.loading && !input.user) {
+  if (input.loading && !input.user && !input.authenticated) {
     return { status: "loading", pathway: null, source: "none" };
   }
 
@@ -78,7 +79,18 @@ export function resolveDashboardPathway(input: {
     return {
       status: "resolved",
       pathway: fromUser,
-      source: input.user ? "session" : "dev-preview",
+      source: input.user || input.authenticated ? "session" : "dev-preview",
+    };
+  }
+
+  // When /api/auth/session confirms an authenticated learner (HTTP 200, logged_in: true)
+  // and the backend user record does not carry a conflicting pathway field,
+  // resolve to the validated dashboard route pathway.
+  if (input.authenticated && input.routePathwaySlug) {
+    return {
+      status: "resolved",
+      pathway: input.routePathwaySlug === "nclex-pn" ? "NCLEX_PN" : "NCLEX_RN",
+      source: "session",
     };
   }
 

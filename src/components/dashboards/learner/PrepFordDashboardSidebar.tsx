@@ -76,6 +76,8 @@ export function PrepFordDashboardSidebar({
     planStatus?: "active" | "trial" | "none";
   } | null>(null);
   const [sessionProgramId, setSessionProgramId] = useState<number | string | null>(null);
+  const [authenticatedSession, setAuthenticatedSession] = useState(false);
+  const [sessionPlanStatus, setSessionPlanStatus] = useState<"active" | "trial" | "none">("none");
   const [isSimulated, setIsSimulated] = useState(false);
 
   const loadLearnerContext = useCallback(async () => {
@@ -90,6 +92,7 @@ export function PrepFordDashboardSidebar({
           pathway: activeUser.pathway,
           planStatus: activeUser.planStatus,
         });
+        setAuthenticatedSession(true);
         setLoading(false);
         return;
       }
@@ -103,25 +106,44 @@ export function PrepFordDashboardSidebar({
           cache: "no-store",
         }).catch(() => null);
         if (res && res.ok) {
-          const data = (await res.json().catch(() => null)) as {
-            data?: {
-              id?: string | number;
-              guidId?: string;
-              programId?: number | string;
-              pathway?: string;
-              planStatus?: string;
-            };
-          } | null;
-          const d = data?.data;
-          if (d) {
-            const resolved =
-              resolveNclexPathway(d.pathway ?? d.programId, "program") ?? null;
-            setSessionProgramId(d.programId ?? null);
+          const raw = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+          type SessionUserRecord = {
+            id?: string | number;
+            guidId?: string;
+            email?: string;
+            programId?: number | string;
+            programGuidId?: string;
+            pathway?: string;
+            segment?: string;
+            programSegment?: string;
+            planStatus?: string;
+          };
+          const candidate = (
+            raw?.user ??
+            raw?.data ??
+            (raw && (raw.id || raw.guidId || raw.email) ? raw : null)
+          ) as SessionUserRecord | null;
+
+          const isLoggedIn = Boolean(raw?.logged_in === true || candidate);
+          setAuthenticatedSession(isLoggedIn);
+
+          if (candidate) {
+            if (candidate.planStatus === "active") {
+              setSessionPlanStatus("active");
+            }
+            const explicitProgram =
+              candidate.pathway ??
+              candidate.segment ??
+              candidate.programSegment ??
+              candidate.programGuidId ??
+              candidate.programId;
+            const resolved = resolveNclexPathway(explicitProgram, "program") ?? null;
+            setSessionProgramId(candidate.programId ?? candidate.programGuidId ?? null);
             if (resolved) {
               setUser({
-                id: String(d.guidId || d.id || "session-learner"),
+                id: String(candidate.guidId || candidate.id || "session-learner"),
                 pathway: resolved,
-                planStatus: d.planStatus === "active" ? "active" : "none",
+                planStatus: candidate.planStatus === "active" ? "active" : "none",
               });
             }
           }
@@ -162,18 +184,20 @@ export function PrepFordDashboardSidebar({
         loading,
         user,
         programId: sessionProgramId,
+        authenticated: authenticatedSession,
         isSimulated,
         routePathwaySlug: pathwaySlug,
       }),
-    [loading, user, sessionProgramId, isSimulated, pathwaySlug]
+    [loading, user, sessionProgramId, authenticatedSession, isSimulated, pathwaySlug]
   );
 
   const navGroups = useMemo(() => {
     if (!resolution.pathway) return [];
+    const effectivePlan = user?.planStatus ?? sessionPlanStatus;
     return getDashboardNavGroups(resolution.pathway, {
-      subscriptionTier: user?.planStatus === "active" ? "active" : "free",
+      subscriptionTier: effectivePlan === "active" ? "active" : "free",
     });
-  }, [resolution.pathway, user?.planStatus]);
+  }, [resolution.pathway, user?.planStatus, sessionPlanStatus]);
 
   const pathwayMeta = resolution.pathway ? getPathwayMetadata(resolution.pathway) : null;
   const baseHref = pathwayMeta ? `/dashboards/${pathwayMeta.slug}` : `/dashboards/${pathwaySlug}`;
