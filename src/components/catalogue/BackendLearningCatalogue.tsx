@@ -378,7 +378,7 @@ function LiveBackendLearningCatalogue({
                         size="sm"
                         className="w-full bg-[#0F766E] hover:bg-[#115E59] text-white font-semibold rounded-xl text-xs"
                       >
-                        <Link href={`/dashboards/${dashboardName}/vista/assessment/exams/distinct`}>
+                        <Link href={`/dashboards/${dashboardName}/vista/assessment/exams/distinct/overview`}>
                           <span>Open in Student Workspace</span>
                           <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
                         </Link>
