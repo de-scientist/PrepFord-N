@@ -47,6 +47,7 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
   const base = `/dashboards/${pathwaySlug}`;
 
   const [loading, setLoading] = useState(true);
+  const [providerError, setProviderError] = useState<string | null>(null);
   const [user, setUser] = useState<FrontendUserProfile | null>(null);
   const [attempts, setAttempts] = useState<FrontendAssessmentAttempt[]>([]);
   const [decks, setDecks] = useState<FrontendFlashcardDeck[]>([]);
@@ -54,18 +55,28 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
 
   const loadData = useCallback(async () => {
     setLoading(true);
-    const svc = getFrontendDataService();
-    const [u, a, d, r] = await Promise.all([
-      svc.getActiveUser(),
-      svc.listAttempts(pathway),
-      svc.listFlashcardDecks(pathway),
-      svc.listStudyResources(pathway),
-    ]);
-    setUser(u);
-    setAttempts(a);
-    setDecks(d);
-    setResources(r);
-    setLoading(false);
+    setProviderError(null);
+    try {
+      const svc = getFrontendDataService();
+      const [u, a, d, r] = await Promise.all([
+        svc.getActiveUser().catch(() => null),
+        svc.listAttempts(pathway),
+        svc.listFlashcardDecks(pathway),
+        svc.listStudyResources(pathway),
+      ]);
+      setUser(u);
+      setAttempts(a);
+      setDecks(d);
+      setResources(r);
+    } catch (err) {
+      setProviderError(
+        err instanceof Error
+          ? err.message
+          : "Live assessment provider is currently unavailable."
+      );
+    } finally {
+      setLoading(false);
+    }
   }, [pathway]);
 
   useEffect(() => {
@@ -185,6 +196,14 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 overflow-x-clip px-4 py-6 sm:px-6">
+      {providerError && (
+        <div
+          role="alert"
+          className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200"
+        >
+          {providerError}
+        </div>
+      )}
       <DevSimulationBanner onReset={handleReset} />
 
       {/* Personalized Pathway Hero */}

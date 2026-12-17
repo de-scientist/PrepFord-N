@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from "react";
+import { devLog } from "@/lib/utils/devLog";
 import { strataService } from "@/lib/services/nexus/strata/strataService";
 
 export interface StrataItem {
@@ -34,9 +35,9 @@ export interface StrataItem {
 
 export const useDistinctStrataDocuments = (sectionId?: number) => {
 
-  // 👇 LOG IMMEDIATELY WHEN HOOK IS CALLED
-  console.log(
-    '🧠 [useDistinctStrataDocuments] Hook invoked with sectionId:',
+  // Ã°Å¸â€˜â€¡ LOG IMMEDIATELY WHEN HOOK IS CALLED
+  devLog(
+    'Ã°Å¸Â§Â  [useDistinctStrataDocuments] Hook invoked with sectionId:',
     sectionId
   );
 
@@ -55,12 +56,12 @@ export const useDistinctStrataDocuments = (sectionId?: number) => {
       }
 
       try {
-        console.log(`🚀 [useDistinctStrataDocuments] Fetching Documents for Section ${sectionId}...`);
+        devLog(`Ã°Å¸Å¡â‚¬ [useDistinctStrataDocuments] Fetching Documents for Section ${sectionId}...`);
 
-        console.log("🧪 [useDistinctStrataDocuments] About to call strataService with:");
-        console.log("  resource:", "Document");
-        console.log("  action (FETCH_TYPE):", FETCH_TYPE);
-        console.log("  payload:", { section_id: sectionId });
+        devLog("Ã°Å¸Â§Âª [useDistinctStrataDocuments] About to call strataService with:");
+        devLog("  resource:", "Document");
+        devLog("  action (FETCH_TYPE):", FETCH_TYPE);
+        devLog("  payload:", { section_id: sectionId });
 
         const result = await strataService<StrataItem[]>(
           "Document",       //  Resource is "Document"
@@ -68,8 +69,8 @@ export const useDistinctStrataDocuments = (sectionId?: number) => {
           { section_id: sectionId } //  Payload
         );
 
-        console.log("📥 [useDistinctStrataDocuments] Raw result:", result);
-        console.log("📦 [useDistinctStrataDocuments] result.data:", result?.data);
+        devLog("Ã°Å¸â€œÂ¥ [useDistinctStrataDocuments] Raw result:", result);
+        devLog("Ã°Å¸â€œÂ¦ [useDistinctStrataDocuments] result.data:", result?.data);
 
         if (result?.error) {
           throw new Error(result.error);
@@ -80,7 +81,7 @@ export const useDistinctStrataDocuments = (sectionId?: number) => {
         setFilteredDocuments(data.slice(0, 20));
 
       } catch (err) {
-        console.error("❌ [useDistinctStrataDocuments] Failed to fetch documents:", err);
+        console.error("Ã¢ÂÅ’ [useDistinctStrataDocuments] Failed to fetch documents:", err);
         setDocuments([]);
         setFilteredDocuments([]);
       }

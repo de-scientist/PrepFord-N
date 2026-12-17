@@ -37,6 +37,7 @@ export function PerformanceIntelligenceWorkspace({
   const profile = CLINICAL_PATHWAY_PROFILES[pathway];
 
   const [loading, setLoading] = useState(true);
+  const [providerError, setProviderError] = useState<string | null>(null);
   const [attempts, setAttempts] = useState<FrontendAssessmentAttempt[]>([]);
   const [questions, setQuestions] = useState<FrontendQuestion[]>([]);
   const [modeFilter, setModeFilter] = useState<"all" | AssessmentMode>("all");
@@ -47,12 +48,22 @@ export function PerformanceIntelligenceWorkspace({
   useEffect(() => {
     let active = true;
     const svc = getFrontendDataService();
-    Promise.all([svc.listAttempts(pathway), svc.listQuestions(pathway)]).then(([a, q]) => {
-      if (!active) return;
-      setAttempts(a);
-      setQuestions(q);
-      setLoading(false);
-    });
+    Promise.all([svc.listAttempts(pathway), svc.listQuestions(pathway)])
+      .then(([a, q]) => {
+        if (!active) return;
+        setAttempts(a);
+        setQuestions(q);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setProviderError(
+          err instanceof Error
+            ? err.message
+            : "Live assessment provider is currently unavailable."
+        );
+        setLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -190,6 +201,14 @@ export function PerformanceIntelligenceWorkspace({
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+      {providerError && (
+        <div
+          role="alert"
+          className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200"
+        >
+          {providerError}
+        </div>
+      )}
       <DevSimulationBanner
         title={`${profile.displayName} Performance Intelligence (Dev Mode)`}
         description="Analytics reflect recorded simulated attempts in your local development workspace."

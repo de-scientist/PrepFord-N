@@ -28,6 +28,7 @@ export function ClientNeedsWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug
   const base = `/dashboards/${pathwaySlug}`;
 
   const [loading, setLoading] = useState(true);
+  const [providerError, setProviderError] = useState<string | null>(null);
   const [attempts, setAttempts] = useState<FrontendAssessmentAttempt[]>([]);
   const [resources, setResources] = useState<FrontendStudyResource[]>([]);
   const [statusFilter, setStatusFilter] = useState<"all" | "weak" | "strong" | "unassessed">("all");
@@ -36,14 +37,22 @@ export function ClientNeedsWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug
   useEffect(() => {
     let active = true;
     const svc = getFrontendDataService();
-    Promise.all([svc.listAttempts(pathway), svc.listStudyResources(pathway)]).then(
-      ([a, r]) => {
+    Promise.all([svc.listAttempts(pathway), svc.listStudyResources(pathway)])
+      .then(([a, r]) => {
         if (!active) return;
         setAttempts(a);
         setResources(r);
         setLoading(false);
-      }
-    );
+      })
+      .catch((err) => {
+        if (!active) return;
+        setProviderError(
+          err instanceof Error
+            ? err.message
+            : "Live assessment provider is currently unavailable."
+        );
+        setLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -99,6 +108,14 @@ export function ClientNeedsWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+      {providerError && (
+        <div
+          role="alert"
+          className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200"
+        >
+          {providerError}
+        </div>
+      )}
       <DevSimulationBanner
         title={`${profile.displayName} Client Needs Ecosystem (Dev Mode)`}
         description="Official NCSBN Client Needs taxonomy preserved separately for RN and PN. Unassessed categories are explicitly separated from 0% performance."

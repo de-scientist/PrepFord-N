@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from "react";
+import { devLog } from "@/lib/utils/devLog";
 import { strataService } from "@/lib/services/nexus/strata/strataService";
 
 export interface StrataItem {
@@ -18,20 +19,20 @@ export const useAbsoluteStrataDocuments = () => {
   useEffect(() => {
     const fetchDocuments = async () => {
       try {
-        console.log("🚀 [useAbsoluteStrataDocuments] Fetching Documents . . . ");
+        devLog("Ã°Å¸Å¡â‚¬ [useAbsoluteStrataDocuments] Fetching Documents . . . ");
 
         const result = await strataService<StrataItem[]>("Course", FETCH_TYPE);
 
-        console.log("📥 [useAbsoluteStrataDocuments] Raw result:", result);
-        console.log("📦 [useAbsoluteStrataDocuments] result.data:", result?.data);
-        console.log(
-          "🔢 [useAbsoluteStrataDocuments] Count:",
+        devLog("Ã°Å¸â€œÂ¥ [useAbsoluteStrataDocuments] Raw result:", result);
+        devLog("Ã°Å¸â€œÂ¦ [useAbsoluteStrataDocuments] result.data:", result?.data);
+        devLog(
+          "Ã°Å¸â€Â¢ [useAbsoluteStrataDocuments] Count:",
           Array.isArray(result?.data) ? result.data.length : "Not an array"
         );
 
         if (Array.isArray(result?.data)) {
-          console.log(
-            "🧪 [useAbsoluteStrataDocuments] First 3 items:",
+          devLog(
+            "Ã°Å¸Â§Âª [useAbsoluteStrataDocuments] First 3 items:",
             result.data.slice(0, 3)
           );
         }
@@ -46,7 +47,7 @@ export const useAbsoluteStrataDocuments = () => {
         setFilteredDocuments(data.slice(0, 20));
 
       } catch (err) {
-        console.error("❌ [useAbsoluteStrataDocuments] Failed to fetch documents:", err);
+        console.error("Ã¢ÂÅ’ [useAbsoluteStrataDocuments] Failed to fetch documents:", err);
         setDocuments([]);
         setFilteredDocuments([]);
       }
@@ -63,8 +64,8 @@ export const useAbsoluteStrataDocuments = () => {
       )
       .slice(0, 20);
 
-    console.log(
-      `🔍 [useAbsoluteStrataDocuments] Filtered ${filtered.length} documents for search: "${documentSearch}"`
+    devLog(
+      `Ã°Å¸â€Â [useAbsoluteStrataDocuments] Filtered ${filtered.length} documents for search: "${documentSearch}"`
     );
 
     setFilteredDocuments(filtered);
