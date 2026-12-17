@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { FcGoogle } from "react-icons/fc";
-import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, ShieldCheck, Stethoscope } from "lucide-react";
 import { login, LoginCredentials } from "@/lib/services/auth/loginService";
 import { session } from "@/lib/services/auth/sessionService";
 import { redirectToSocialProvider } from "@/lib/services/auth/socialService";
@@ -13,33 +13,55 @@ import { DevAuthQuickPanel } from "@/components/auth/DevAuthQuickPanel";
 import { getFrontendDataService } from "@/lib/frontend-data/service";
 import { EcgHeartbeatSkeleton } from "@/components/ui/ecg-skeleton";
 import {
+  resolvePostLoginDestination,
   resolveSafeReturnPath,
   validateEmail,
   validatePassword,
+  type LoginPathwayChoice,
 } from "@/lib/auth/authValidation";
-
-const DEFAULT_LANDING_PATH = "/pages/entrance";
+import { resolveNclexPathway } from "@/lib/config/nclexProgramIdentity";
 
 function LoginSearchParamsHandler({
   onRegistered,
   onSocialError,
   onReturnPath,
+  onPathwayHint,
 }: {
   onRegistered: (email: string, message: string) => void;
   onSocialError: (message: string) => void;
-  onReturnPath: (path: string) => void;
+  onReturnPath: (path: string | null) => void;
+  onPathwayHint: (pathway: LoginPathwayChoice) => void;
 }) {
   const searchParams = useSearchParams();
   const justRegistered = searchParams.get("registered") === "true";
   const registeredEmail = searchParams.get("email") ?? "";
+  const pathwayParam = searchParams.get("pathway");
   const rawReturn =
     searchParams.get("next") ??
     searchParams.get("returnUrl") ??
     searchParams.get("redirect");
 
   useEffect(() => {
-    onReturnPath(resolveSafeReturnPath(rawReturn, DEFAULT_LANDING_PATH));
+    if (!rawReturn || rawReturn.trim() === "/pages/entrance") {
+      onReturnPath(null);
+    } else {
+      const safe = resolveSafeReturnPath(rawReturn, "");
+      onReturnPath(safe || null);
+    }
   }, [rawReturn, onReturnPath]);
+
+  useEffect(() => {
+    const fromParam = resolveNclexPathway(pathwayParam, "program");
+    if (fromParam) {
+      onPathwayHint(fromParam);
+      return;
+    }
+    if (rawReturn?.includes("nclex-pn")) {
+      onPathwayHint("NCLEX_PN");
+    } else if (rawReturn?.includes("nclex-rn")) {
+      onPathwayHint("NCLEX_RN");
+    }
+  }, [pathwayParam, rawReturn, onPathwayHint]);
 
   useEffect(() => {
     if (justRegistered && registeredEmail) {
@@ -70,7 +92,8 @@ export default function WebLoginPage() {
   });
 
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
-  const [returnPath, setReturnPath] = useState(DEFAULT_LANDING_PATH);
+  const [selectedPathway, setSelectedPathway] = useState<LoginPathwayChoice>("NCLEX_RN");
+  const [explicitReturnPath, setExplicitReturnPath] = useState<string | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -79,6 +102,8 @@ export default function WebLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   const role = "Learner";
+  const activeDashboardPath =
+    selectedPathway === "NCLEX_PN" ? "/dashboards/nclex-pn" : "/dashboards/nclex-rn";
 
   const handleSocialClick = (
     provider: Parameters<typeof redirectToSocialProvider>[0]["provider"]
@@ -86,7 +111,7 @@ export default function WebLoginPage() {
     redirectToSocialProvider({
       provider,
       context: "login",
-      redirectPath: returnPath,
+      redirectPath: explicitReturnPath ?? activeDashboardPath,
     }).catch(() => {
       setError("Could not start social sign-in. Please try again.");
     });
@@ -101,8 +126,12 @@ export default function WebLoginPage() {
     setError(message);
   }, []);
 
-  const handleReturnPath = useCallback((path: string) => {
-    setReturnPath(path);
+  const handleReturnPath = useCallback((path: string | null) => {
+    setExplicitReturnPath(path);
+  }, []);
+
+  const handlePathwayHint = useCallback((pathway: LoginPathwayChoice) => {
+    setSelectedPathway(pathway);
   }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -165,7 +194,7 @@ export default function WebLoginPage() {
         loginMethod: "password",
         LoginProvider: "email",
         loginProviderPayload: "Void",
-        dashboardName: "web",
+        dashboardName: selectedPathway === "NCLEX_PN" ? "nclex-pn" : "nclex-rn",
         role,
         challenge: "learner.login.skew8lancasto",
         remember: form.remember,
@@ -184,11 +213,28 @@ export default function WebLoginPage() {
         return;
       }
 
-      setSuccess("Signed in successfully. Redirecting to your learning workspace…");
+      const sessionData = await session.check().catch(() => null);
+      const postLogin = resolvePostLoginDestination({
+        selectedPathway,
+        explicitReturnPath,
+        sessionData,
+      });
+
+      if (!postLogin.allowed) {
+        setError(
+          postLogin.error ??
+            "Your account is not authorized for the selected pathway."
+        );
+        setSuccess("");
+        return;
+      }
+
+      const pathwayLabel = selectedPathway === "NCLEX_PN" ? "NCLEX-PN" : "NCLEX-RN";
+      setSuccess(`Signed in to ${pathwayLabel}. Opening your dashboard…`);
       setError("");
       setTimeout(() => {
-        window.location.assign(returnPath);
-      }, 600);
+        window.location.assign(postLogin.destination);
+      }, 450);
     } catch (err: unknown) {
       setError(
         err instanceof Error
@@ -211,6 +257,7 @@ export default function WebLoginPage() {
           onRegistered={handleRegisteredRedirect}
           onSocialError={handleSocialError}
           onReturnPath={handleReturnPath}
+          onPathwayHint={handlePathwayHint}
         />
       </Suspense>
 
@@ -248,14 +295,81 @@ export default function WebLoginPage() {
           </div>
 
           <Link
-            href={returnPath}
+            href={explicitReturnPath ?? activeDashboardPath}
             className="block text-center text-xs font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white underline underline-offset-4"
           >
-            Continue to Programme Entrance
+            Continue to {selectedPathway === "NCLEX_PN" ? "NCLEX-PN" : "NCLEX-RN"} Workspace
           </Link>
         </div>
       ) : (
         <div className="space-y-5">
+          {/* Pathway Selection */}
+          <fieldset className="space-y-2">
+            <legend className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+              Select Your Nursing Pathway
+            </legend>
+            <div
+              role="radiogroup"
+              aria-label="Nursing pathway selection"
+              className="grid grid-cols-2 gap-2.5"
+            >
+              <button
+                type="button"
+                role="radio"
+                aria-checked={selectedPathway === "NCLEX_RN"}
+                onClick={() => {
+                  setSelectedPathway("NCLEX_RN");
+                  setError("");
+                }}
+                className={`flex flex-col items-start rounded-xl border p-3 text-left transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6265] ${
+                  selectedPathway === "NCLEX_RN"
+                    ? "border-[#0A6265] bg-[#F1F6F4] ring-1 ring-[#0A6265] dark:border-teal-500 dark:bg-teal-950/40"
+                    : "border-slate-200 bg-white hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900"
+                }`}
+              >
+                <div className="flex w-full items-center justify-between gap-1.5">
+                  <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#193B42] dark:text-white">
+                    <Stethoscope className="h-4 w-4 text-[#0A6265] dark:text-teal-400" aria-hidden="true" />
+                    NCLEX-RN
+                  </span>
+                  {selectedPathway === "NCLEX_RN" && (
+                    <span className="h-2 w-2 rounded-full bg-[#0A6265]" aria-hidden="true" />
+                  )}
+                </div>
+                <span className="mt-1 text-[11px] leading-tight text-slate-600 dark:text-slate-300">
+                  Registered Nurse &bull; 6-Step CJMM
+                </span>
+              </button>
+
+              <button
+                type="button"
+                role="radio"
+                aria-checked={selectedPathway === "NCLEX_PN"}
+                onClick={() => {
+                  setSelectedPathway("NCLEX_PN");
+                  setError("");
+                }}
+                className={`flex flex-col items-start rounded-xl border p-3 text-left transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C58B43] ${
+                  selectedPathway === "NCLEX_PN"
+                    ? "border-[#C58B43] bg-[#F5EDE2] ring-1 ring-[#C58B43] dark:border-amber-500 dark:bg-amber-950/30"
+                    : "border-slate-200 bg-white hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900"
+                }`}
+              >
+                <div className="flex w-full items-center justify-between gap-1.5">
+                  <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#193B42] dark:text-white">
+                    <ShieldCheck className="h-4 w-4 text-[#C58B43] dark:text-amber-400" aria-hidden="true" />
+                    NCLEX-PN
+                  </span>
+                  {selectedPathway === "NCLEX_PN" && (
+                    <span className="h-2 w-2 rounded-full bg-[#C58B43]" aria-hidden="true" />
+                  )}
+                </div>
+                <span className="mt-1 text-[11px] leading-tight text-slate-600 dark:text-slate-300">
+                  Practical Nurse &bull; 4-Step Care
+                </span>
+              </button>
+            </div>
+          </fieldset>
           {/* Social Sign-In */}
           <button
             type="button"

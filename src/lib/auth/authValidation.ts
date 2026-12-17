@@ -1,8 +1,19 @@
 // src/lib/auth/authValidation.ts
 // Shared client-side validation helpers aligned with the PrepFord-N / Castoline auth contract.
 
+import { resolveNclexPathway } from "@/lib/config/nclexProgramIdentity";
+
 export interface ValidationResult {
   valid: boolean;
+  error?: string;
+}
+
+export type LoginPathwayChoice = "NCLEX_RN" | "NCLEX_PN";
+
+export interface PostLoginValidationResult {
+  allowed: boolean;
+  destination: string;
+  authorizedPathway: LoginPathwayChoice | null;
   error?: string;
 }
 
@@ -92,4 +103,115 @@ export function resolveSafeReturnPath(
     return fallback;
   }
   return trimmed;
+}
+
+/**
+ * Validates the learner's selected login pathway against the authoritative
+ * /api/auth/session response and resolves the direct dashboard destination.
+ * Never treats frontend selection as proof of entitlement when the backend
+ * identity declares a conflicting or restricted pathway.
+ */
+export function resolvePostLoginDestination(input: {
+  selectedPathway: LoginPathwayChoice;
+  explicitReturnPath?: string | null;
+  sessionData: unknown;
+}): PostLoginValidationResult {
+  const defaultDashboard =
+    input.selectedPathway === "NCLEX_PN" ? "/dashboards/nclex-pn" : "/dashboards/nclex-rn";
+
+  const raw =
+    input.sessionData && typeof input.sessionData === "object"
+      ? (input.sessionData as Record<string, unknown>)
+      : null;
+
+  const userRecord = (
+    raw?.user ??
+    raw?.data ??
+    (raw && (raw.id || raw.guidId || raw.email) ? raw : null)
+  ) as Record<string, unknown> | null;
+
+  const isVerified = Boolean(raw?.logged_in === true || userRecord);
+  if (!isVerified) {
+    return {
+      allowed: false,
+      destination: "/auth/login",
+      authorizedPathway: null,
+      error: "Sign-in session could not be verified. Please try again.",
+    };
+  }
+
+  // Check multi-pathway entitlement arrays if provided by backend
+  const rawEntitlements =
+    userRecord?.entitledPathways ?? userRecord?.pathways ?? userRecord?.programs;
+  if (Array.isArray(rawEntitlements) && rawEntitlements.length > 0) {
+    const entitled = rawEntitlements
+      .map((item) => {
+        if (typeof item === "string" || typeof item === "number") {
+          return resolveNclexPathway(item, "program");
+        }
+        if (item && typeof item === "object") {
+          const rec = item as Record<string, unknown>;
+          return resolveNclexPathway(
+            (rec.pathway ?? rec.segment ?? rec.programGuidId ?? rec.programId ?? rec.id) as
+              | string
+              | number
+              | undefined,
+            "program"
+          );
+        }
+        return null;
+      })
+      .filter((p): p is LoginPathwayChoice => p === "NCLEX_RN" || p === "NCLEX_PN");
+
+    if (entitled.length > 0 && !entitled.includes(input.selectedPathway)) {
+      const authorized = entitled[0];
+      const authorizedLabel = authorized === "NCLEX_PN" ? "NCLEX-PN" : "NCLEX-RN";
+      return {
+        allowed: false,
+        destination:
+          authorized === "NCLEX_PN" ? "/dashboards/nclex-pn" : "/dashboards/nclex-rn",
+        authorizedPathway: authorized,
+        error: `Your account is authorized for ${authorizedLabel} only. Please select ${authorizedLabel} to continue.`,
+      };
+    }
+  }
+
+  // Check single declared pathway/program on the backend user record
+  const declaredPathway = userRecord
+    ? resolveNclexPathway(
+        (userRecord.pathway ??
+          userRecord.segment ??
+          userRecord.programSegment ??
+          userRecord.programGuidId ??
+          userRecord.programId) as string | number | undefined,
+        "program"
+      )
+    : null;
+
+  if (declaredPathway && declaredPathway !== input.selectedPathway) {
+    const authorizedLabel = declaredPathway === "NCLEX_PN" ? "NCLEX-PN" : "NCLEX-RN";
+    return {
+      allowed: false,
+      destination:
+        declaredPathway === "NCLEX_PN" ? "/dashboards/nclex-pn" : "/dashboards/nclex-rn",
+      authorizedPathway: declaredPathway,
+      error: `Your account is registered for ${authorizedLabel}. Please select ${authorizedLabel} or sign in with an entitled account.`,
+    };
+  }
+
+  const trimmedExplicit = input.explicitReturnPath?.trim() ?? "";
+  const isRedundantEntrance =
+    trimmedExplicit === "" ||
+    trimmedExplicit === "/pages/entrance" ||
+    trimmedExplicit.startsWith("/pages/entrance?");
+
+  const destination = isRedundantEntrance
+    ? defaultDashboard
+    : resolveSafeReturnPath(trimmedExplicit, defaultDashboard);
+
+  return {
+    allowed: true,
+    destination,
+    authorizedPathway: input.selectedPathway,
+  };
 }
