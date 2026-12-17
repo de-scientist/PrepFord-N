@@ -2,9 +2,10 @@
 
 import React, { useState } from "react";
 import { CheckCircle2, HelpCircle, Send } from "lucide-react";
-import { getFrontendDataService } from "@/lib/frontend-data/service";
+import { getFrontendDataService, pathwayFromSlug } from "@/lib/frontend-data/service";
 import type { FrontendSupportTicket, PathwaySlug } from "@/lib/frontend-data/types";
 import { DevSimulationBanner } from "@/components/ui/state-views";
+import { SupportMessagingView } from "@/components/support/SupportMessagingView";
 
 const FAQS = [
   {
@@ -58,9 +59,11 @@ export function SupportFeedbackWorkspace({ pathwaySlug }: { pathwaySlug: Pathway
           {pathwaySlug === "nclex-rn" ? "NCLEX-RN" : "NCLEX-PN"} Support Center
         </span>
         <h1 className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
-          Learner Support & Clinical Content Feedback
+          Learner Support & Full Messaging Inbox
         </h1>
       </header>
+
+      <SupportMessagingView pathway={pathwayFromSlug(pathwaySlug)} variant="inbox" />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <form
