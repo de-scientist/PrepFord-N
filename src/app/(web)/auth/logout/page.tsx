@@ -7,6 +7,8 @@ import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
 import { FiHome, FiLogIn, FiHeart } from 'react-icons/fi'
 import { APP_NAME } from '@/lib/config/config'
+import { getFrontendDataService } from '@/lib/frontend-data/service'
+import { logout } from '@/lib/services/auth/logoutService'
 
 // ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // extract searchParams logic into a child (mirrors LoginSearchParamsHandler pattern)
@@ -31,6 +33,15 @@ function LogoutSearchParamsHandler({
 
 export default function WebLogoutPage() {
   const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    const svc = getFrontendDataService()
+    if (svc.isSimulated) {
+      svc.signOut().catch(() => {})
+    } else {
+      logout('distinct', 'web').catch(() => {})
+    }
+  }, [])
 
   return (
     <div className="min-h-[80vh] flex flex-col items-center justify-center bg-gradient-to-br from-blue-300 to-white px-4 py-8">

@@ -18,6 +18,7 @@ import ThemeToggleButton from "@/components/common/ThemeToggleButton";
 import { useOptionalPrepFordAi } from "@/components/ai/PrepFordAiContext";
 import { useOptionalDashboardSidebar } from "./DashboardSidebarContext";
 import { getFrontendDataService } from "@/lib/frontend-data/service";
+import { dynamicLogoutService } from "@/lib/services/auth/logoutService";
 import type {
   FrontendNotification,
   FrontendUserProfile,
@@ -61,7 +62,12 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   const handleSignOut = async () => {
-    await getFrontendDataService().signOut();
+    const svc = getFrontendDataService();
+    if (svc.isSimulated) {
+      await svc.signOut();
+    } else {
+      await dynamicLogoutService(isRn ? "nclex-rn" : "nclex-pn", "distinct");
+    }
     setUser(null);
     router.push("/auth/login");
   };
