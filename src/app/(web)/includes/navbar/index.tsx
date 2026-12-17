@@ -3,452 +3,729 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { BRAND } from '@/lib/brand';
-import SeekModal from "@/components/common/modals/seek/SeekModal";
+import SeekModal from '@/components/common/modals/seek/SeekModal';
 import ThemeToggleButton from '@/components/common/ThemeToggleButton';
+import { useCurrentSystemUser } from '@/lib/hooks/users/account/current/useCurrentSystemUser';
+import { getFrontendDataService } from '@/lib/frontend-data/service';
 import {
-  ChevronDown,
   Menu,
   X,
-  GraduationCap,
-  Stethoscope,
+  ChevronDown,
+  UserRound,
   BookOpen,
-  Library,
   CreditCard,
-  MessageCircle,
-  HelpCircle,
-  Info,
-  Mail,
-  Search,
   LogOut,
+  Newspaper,
+  GraduationCap,
+  Mail,
+  Layers,
+  HelpCircle,
+  Stethoscope,
+  Library,
+  HeartPulse,
+  Brain,
+  ShieldCheck,
+  FileCheck,
+  ClipboardCheck,
+  ChartNoAxesCombined,
+  Info,
+  LogIn,
+  UserRoundPlus,
+  MessageCircle,
+  Search,
   LayoutDashboard,
+  type LucideIcon,
 } from 'lucide-react';
-import { useCurrentSystemUser } from "@/lib/hooks/users/account/current/useCurrentSystemUser";
+
+type NavLink = {
+  label: string;
+  href: string;
+  description?: string;
+  badge?: string;
+  icon?: LucideIcon;
+};
+
+type DesktopNavItem = {
+  id: string;
+  label: string;
+  href?: string;
+  icon?: LucideIcon;
+  activePrefixes: string[];
+  items?: NavLink[];
+};
+
+const desktopNav: DesktopNavItem[] = [
+  {
+    id: 'nursing',
+    label: 'Nursing',
+    icon: GraduationCap,
+    activePrefixes: ['/nclex-rn', '/nclex-pn', '/pages/exams/nclex-rn', '/pages/exams/nclex-pn'],
+    items: [
+      {
+        label: 'NCLEX-RN',
+        href: '/nclex-rn',
+        badge: 'RN Pathway',
+        description: 'Registered Nurse exam preparation, NGN case studies, and adaptive practice.',
+        icon: GraduationCap,
+      },
+      {
+        label: 'NCLEX-PN',
+        href: '/nclex-pn',
+        badge: 'PN Pathway',
+        description: 'Practical & Vocational Nurse exam preparation, rationales, and study tools.',
+        icon: Stethoscope,
+      },
+    ],
+  },
+  {
+    id: 'study-guide',
+    label: 'Study Guide',
+    href: '/study-guide',
+    icon: Library,
+    activePrefixes: ['/study-guide', '/pages/notes'],
+    items: [
+      { label: 'All Study Guides', href: '/study-guide', icon: Library },
+      { label: 'Medical-Surgical Nursing', href: '/study-guide/medical-surgical', icon: HeartPulse },
+      { label: 'Pharmacology & Medication Safety', href: '/study-guide/pharmacology', icon: FileCheck },
+      { label: 'Maternal & Newborn Nursing', href: '/study-guide/maternal-newborn', icon: HeartPulse },
+      { label: 'Pediatric Nursing', href: '/study-guide/pediatrics', icon: UserRound },
+      { label: 'Mental Health Nursing', href: '/study-guide/mental-health', icon: Brain },
+      { label: 'Fundamentals of Nursing', href: '/study-guide/fundamentals', icon: BookOpen },
+      { label: 'Leadership & Delegation', href: '/study-guide/leadership-delegation', icon: ShieldCheck },
+    ],
+  },
+  {
+    id: 'products',
+    label: 'Products & Pricing',
+    href: '/subscriptions',
+    icon: CreditCard,
+    activePrefixes: ['/subscriptions', '/pages/subscriptions', '/courses', '/features'],
+    items: [
+      { label: 'Compare Subscription Plans', href: '/subscriptions', icon: CreditCard },
+      { label: 'All Courses & Question Banks', href: '/courses', icon: BookOpen },
+      { label: 'Free Sample Questions', href: '/courses?type=practice', icon: ClipboardCheck },
+      { label: 'Platform Features', href: '/features', icon: ChartNoAxesCombined },
+    ],
+  },
+  {
+    id: 'more',
+    label: 'More',
+    icon: Layers,
+    activePrefixes: [
+      '/testimonials',
+      '/pages/reviews',
+      '/blog',
+      '/pages/blogs',
+      '/about',
+      '/pages/about-us',
+      '/contact',
+      '/pages/contact-us',
+      '/faq',
+      '/pages/faqs',
+    ],
+    items: [
+      {
+        label: 'Testimonials',
+        href: '/testimonials',
+        description: 'Student experiences, feedback, and success stories.',
+        icon: MessageCircle,
+      },
+      {
+        label: 'Blog',
+        href: '/blog',
+        description: 'NCLEX preparation articles, study strategies, and educational resources.',
+        icon: Newspaper,
+      },
+      {
+        label: 'Study Guides',
+        href: '/study-guide',
+        description: 'Explore 7 core nursing domains, clinical cheat sheets, and high-yield notes.',
+        icon: BookOpen,
+      },
+      {
+        label: 'Help & FAQ',
+        href: '/faq',
+        description: 'Clear answers to exam prep, subscription, and platform questions.',
+        icon: HelpCircle,
+      },
+      {
+        label: 'About PrepFord',
+        href: '/about',
+        description: 'Our nurse educator team, clinical pedagogy, and platform mission.',
+        icon: Info,
+      },
+      {
+        label: 'Contact',
+        href: '/contact',
+        description: 'Get in touch with our team for questions, guidance, or support.',
+        icon: Mail,
+      },
+    ],
+  },
+];
+
+const mobileNursingLinks: NavLink[] = [
+  {
+    label: 'NCLEX-RN',
+    href: '/nclex-rn',
+    description: 'Registered Nurse Exam Preparation',
+    icon: GraduationCap,
+  },
+  {
+    label: 'NCLEX-PN',
+    href: '/nclex-pn',
+    description: 'Practical / Vocational Nurse Preparation',
+    icon: Stethoscope,
+  },
+];
+
+const mobileNavLinks: NavLink[] = [
+  { label: 'Study Guide & Notes', href: '/study-guide', icon: Library },
+  { label: 'Products & Pricing', href: '/subscriptions', icon: CreditCard },
+  { label: 'All Courses', href: '/courses', icon: BookOpen },
+  { label: 'Testimonials', href: '/testimonials', icon: MessageCircle },
+  { label: 'Blog', href: '/blog', icon: Newspaper },
+  { label: 'Platform Features', href: '/features', icon: ChartNoAxesCombined },
+  { label: 'About PrepFord', href: '/about', icon: Info },
+  { label: 'FAQ', href: '/faq', icon: HelpCircle },
+  { label: 'Contact Us', href: '/contact', icon: Mail },
+];
 
 export default function Navbar() {
   const { user } = useCurrentSystemUser();
-  const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname() ?? '';
+  const router = useRouter();
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const [openMenu, setOpenMenu] = useState<string>('');
+  const [profileOpen, setProfileOpen] = useState(false);
   const [seekOpen, setSeekOpen] = useState(false);
 
-  const navbarRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const profileRef = useRef<HTMLDivElement>(null);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (navbarRef.current && !navbarRef.current.contains(event.target as Node)) {
-        setActiveDropdown(null);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setActiveDropdown(null);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!mobileMenuOpen) return;
-
-    const handleMenuKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setMobileMenuOpen(false);
-      mobileMenuButtonRef.current?.focus();
-    };
-
-    document.addEventListener('keydown', handleMenuKeyDown);
-    return () => document.removeEventListener('keydown', handleMenuKeyDown);
-  }, [mobileMenuOpen]);
-
-  const toggleDropdown = (name: string) => {
-    setActiveDropdown(activeDropdown === name ? null : name);
-  };
+  const hoverCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isAuthed = Boolean(user);
 
+  const closeDesktopMenu = () => setOpenMenu('');
+  const closeMobileMenu = () => setMobileMenuOpen(false);
+
+  const clearHoverTimer = () => {
+    if (hoverCloseTimerRef.current) {
+      clearTimeout(hoverCloseTimerRef.current);
+      hoverCloseTimerRef.current = null;
+    }
+  };
+
+  const openMenuOnHover = (id: string) => {
+    clearHoverTimer();
+    setOpenMenu(id);
+  };
+
+  const scheduleCloseOnLeave = () => {
+    clearHoverTimer();
+    hoverCloseTimerRef.current = setTimeout(() => {
+      setOpenMenu('');
+    }, 140);
+  };
+
+  useEffect(() => {
+    return () => clearHoverTimer();
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        if (openMenu) {
+          setOpenMenu('');
+        }
+        if (profileOpen) {
+          setProfileOpen(false);
+        }
+        if (mobileMenuOpen) {
+          setMobileMenuOpen(false);
+          mobileMenuButtonRef.current?.focus();
+        }
+      }
+    };
+
+    const handlePointerDown = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (navRef.current && !navRef.current.contains(target)) {
+        setOpenMenu('');
+      }
+      if (profileRef.current && !profileRef.current.contains(target)) {
+        setProfileOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handlePointerDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handlePointerDown);
+    };
+  }, [openMenu, profileOpen, mobileMenuOpen]);
+
+  const isItemActive = (prefixes: string[]) => {
+    if (!pathname) return false;
+    return prefixes.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    );
+  };
+
+  const displayName =
+    user?.userName || user?.email?.split('@')[0] || 'Candidate';
+  const initial = displayName.charAt(0).toUpperCase();
+
+  const handleSignOut = async () => {
+    setProfileOpen(false);
+    setMobileMenuOpen(false);
+    try {
+      await getFrontendDataService().signOut();
+    } catch {
+      // Fallback to logout route if service signOut is unavailable
+    }
+    router.push('/auth/logout');
+    router.refresh();
+  };
+
   return (
     <>
-      <header
-        ref={navbarRef}
-        className={`sticky top-0 z-50 w-full transition-all duration-200 border-b ${
-          scrolled
-            ? 'bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-xs border-slate-200/80 dark:border-slate-800 py-2.5'
-            : 'bg-white dark:bg-slate-900 border-slate-200/60 dark:border-slate-800 py-3.5'
-        }`}
-      >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          {/* Brand Logo & Wordmark */}
+      <header className="sticky top-0 z-40 bg-card border-b border-border/60 shadow-xs">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <Link
             href="/"
-            className="flex items-center gap-3 text-xl font-serif font-semibold text-slate-900 dark:text-white transition-opacity hover:opacity-90"
+            onClick={closeDesktopMenu}
+            className="flex items-center gap-3 text-xl font-serif font-semibold text-foreground transition-opacity hover:opacity-90"
             aria-label={`${BRAND.fullName} home`}
-            onClick={() => setActiveDropdown(null)}
           >
             <Image
               src={BRAND.logo.assetPath}
               alt={BRAND.logo.alt}
               data-testid="brand-logo-mark"
-              className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl object-contain shrink-0"
-              width={44}
-              height={44}
+              className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl object-contain shrink-0"
+              width={48}
+              height={48}
               priority
             />
             <span
               data-testid="brand-wordmark-stacked"
-              className="flex flex-col font-serif tracking-tight font-bold leading-none text-left -space-y-0.5 justify-center"
+              className="flex flex-col font-serif tracking-tight font-bold leading-none text-left -space-y-0.5 sm:-space-y-1 justify-center"
             >
-              <span className="text-base sm:text-lg leading-none text-teal">PrepFord</span>
-              <span className="text-[11px] sm:text-xs font-sans font-extrabold uppercase tracking-widest leading-none text-slate-900 dark:text-white mt-0.5">NCLEX</span>
+              <span className="text-base sm:text-lg leading-none text-teal">Prep</span>
+              <span className="text-base sm:text-lg leading-none text-foreground">Ford</span>
             </span>
           </Link>
 
-          {/* Desktop Center Navigation */}
-          <nav className="hidden lg:flex items-center gap-1 font-medium text-sm text-slate-700 dark:text-slate-200">
-            {/* Nursing Dropdown */}
-            <div className="relative">
-              <button
-                type="button"
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg hover:text-teal hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer ${
-                  activeDropdown === 'nursing' || pathname.startsWith('/nclex-') ? 'text-teal font-semibold' : ''
-                }`}
-                onClick={() => toggleDropdown('nursing')}
-                onMouseEnter={() => setActiveDropdown('nursing')}
-              >
-                <span>NCLEX Pathways</span>
-                <ChevronDown className={`h-4 w-4 transition-transform ${activeDropdown === 'nursing' ? 'rotate-180' : ''}`} />
-              </button>
+          <nav
+            ref={navRef}
+            className="hidden lg:flex items-center gap-1"
+            aria-label="Main Navigation"
+          >
+            <ul className="flex list-none items-center gap-1 m-0 p-0">
+              {desktopNav.map((item) => {
+                const active = isItemActive(item.activePrefixes);
+                const isOpen = openMenu === item.id;
+                const ItemIcon = item.icon;
 
-              {activeDropdown === 'nursing' && (
-                <div
-                  className="absolute left-0 top-full pt-2 z-50 w-72"
-                  onMouseEnter={() => setActiveDropdown('nursing')}
-                  onMouseLeave={() => setActiveDropdown(null)}
-                >
-                  <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2 shadow-xl">
-                    <Link
-                      href="/nclex-rn"
-                      className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                      onClick={() => setActiveDropdown(null)}
-                    >
-                      <div className="p-2 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal shrink-0">
-                        <GraduationCap className="h-5 w-5" />
+                return (
+                  <li
+                    key={item.id}
+                    className="relative"
+                    onMouseEnter={() => openMenuOnHover(item.id)}
+                    onMouseLeave={scheduleCloseOnLeave}
+                  >
+                    {item.href ? (
+                      <div className="flex items-center">
+                        <Link
+                          href={item.href}
+                          onClick={closeDesktopMenu}
+                          data-active={active ? 'true' : undefined}
+                          className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-l-lg text-sm font-medium transition-colors hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                            active ? 'text-secondary font-semibold' : 'text-foreground'
+                          }`}
+                        >
+                          {ItemIcon && <ItemIcon className="h-4 w-4 shrink-0 text-secondary" aria-hidden="true" />}
+                          <span>{item.label}</span>
+                        </Link>
+                        <button
+                          type="button"
+                          data-testid={`nav-dropdown-${item.id}`}
+                          aria-label={`Open ${item.label} menu`}
+                          aria-expanded={isOpen}
+                          aria-haspopup="true"
+                          data-state={isOpen ? 'open' : 'closed'}
+                          data-active={active ? 'true' : undefined}
+                          onClick={() => setOpenMenu(isOpen ? '' : item.id)}
+                          className={`group inline-flex items-center justify-center rounded-r-lg px-1.5 py-2 text-sm font-medium text-foreground transition-colors hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer ${
+                            active ? 'text-secondary font-semibold' : ''
+                          } ${isOpen ? 'text-secondary' : ''}`}
+                        >
+                          <ChevronDown
+                            className={`h-3.5 w-3.5 opacity-70 transition-transform ${
+                              isOpen ? 'rotate-180' : ''
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
                       </div>
-                      <div>
-                        <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
-                          <span>NCLEX-RN</span>
-                          <span className="text-[10px] bg-teal-100 text-teal-800 px-1.5 py-0.5 rounded font-mono font-bold">RN</span>
+                    ) : (
+                      <button
+                        type="button"
+                        data-testid={`nav-dropdown-${item.id}`}
+                        aria-expanded={isOpen}
+                        aria-haspopup="true"
+                        data-state={isOpen ? 'open' : 'closed'}
+                        data-active={active ? 'true' : undefined}
+                        onClick={() => setOpenMenu(isOpen ? '' : item.id)}
+                        className={`group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors hover:text-secondary hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer ${
+                          active ? 'text-secondary font-semibold bg-secondary/10' : 'text-foreground'
+                        } ${isOpen ? 'text-secondary' : ''}`}
+                      >
+                        {ItemIcon && <ItemIcon className="h-4 w-4 shrink-0 text-secondary" aria-hidden="true" />}
+                        <span>{item.label}</span>
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 opacity-70 transition-transform ${
+                            isOpen ? 'rotate-180' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    )}
+
+                    {isOpen && item.items && (
+                      <div
+                        data-testid={`nav-menu-${item.id}`}
+                        className={`absolute top-full z-50 pt-2 ${
+                          item.id === 'more' ? 'right-0 left-auto' : 'left-0'
+                        }`}
+                      >
+                        <div
+                          className={`rounded-2xl bg-popover/98 backdrop-blur-md text-popover-foreground shadow-xl ring-1 ring-black/5 dark:ring-white/10 ${
+                            item.id === 'nursing' || item.id === 'more'
+                              ? 'w-80 min-w-[20rem] p-2.5'
+                              : 'w-72 min-w-[18rem] p-2'
+                          }`}
+                        >
+                          <div className="space-y-1">
+                            {item.items.map((subItem) => {
+                              const subActive = pathname === subItem.href;
+                              const SubIcon = subItem.icon;
+                              return (
+                                <Link
+                                  key={`${item.id}-${subItem.href}-${subItem.label}`}
+                                  href={subItem.href}
+                                  onClick={closeDesktopMenu}
+                                  data-active={subActive ? 'true' : undefined}
+                                  className={`block rounded-xl px-3.5 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                                    subActive
+                                      ? 'bg-secondary/12 text-secondary font-semibold'
+                                      : 'text-popover-foreground hover:bg-muted/80 hover:text-foreground'
+                                  }`}
+                                >
+                                  <div className="flex items-start gap-3">
+                                    {SubIcon && (
+                                      <SubIcon
+                                        className="h-4 w-4 shrink-0 text-secondary mt-0.5"
+                                        aria-hidden="true"
+                                      />
+                                    )}
+                                    <div className="flex-1 min-w-0">
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span className="text-sm font-semibold">{subItem.label}</span>
+                                        {subItem.badge && (
+                                          <span className="rounded-full bg-secondary/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-secondary">
+                                            {subItem.badge}
+                                          </span>
+                                        )}
+                                      </div>
+                                      {subItem.description && (
+                                        <p className="mt-1 text-xs text-muted-foreground leading-snug font-normal">
+                                          {subItem.description}
+                                        </p>
+                                      )}
+                                    </div>
+                                  </div>
+                                </Link>
+                              );
+                            })}
+                          </div>
                         </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                          Registered Nurse clinical judgment, NGN cases &amp; CAT practice.
-                        </p>
                       </div>
-                    </Link>
-
-                    <Link
-                      href="/nclex-pn"
-                      className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors mt-1"
-                      onClick={() => setActiveDropdown(null)}
-                    >
-                      <div className="p-2 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 shrink-0">
-                        <Stethoscope className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
-                          <span>NCLEX-PN</span>
-                          <span className="text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-mono font-bold">PN</span>
-                        </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                          Practical &amp; Vocational Nurse data collection &amp; safety.
-                        </p>
-                      </div>
-                    </Link>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Study Guide Link */}
-            <Link
-              href="/study-guide"
-              className={`px-3 py-2 rounded-lg hover:text-teal hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors ${
-                pathname.startsWith('/study-guide') || pathname.startsWith('/pages/notes') ? 'text-teal font-semibold' : ''
-              }`}
-              onClick={() => setActiveDropdown(null)}
-            >
-              Study Guide &amp; Notes
-            </Link>
-
-            {/* Products & Pricing */}
-            <Link
-              href="/pages/subscriptions"
-              className={`px-3 py-2 rounded-lg hover:text-teal hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors ${
-                pathname.startsWith('/pages/subscription') ? 'text-teal font-semibold' : ''
-              }`}
-              onClick={() => setActiveDropdown(null)}
-            >
-              Products &amp; Pricing
-            </Link>
-
-            {/* More Dropdown */}
-            <div className="relative">
-              <button
-                type="button"
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg hover:text-teal hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer ${
-                  activeDropdown === 'more' ? 'text-teal font-semibold' : ''
-                }`}
-                onClick={() => toggleDropdown('more')}
-                onMouseEnter={() => setActiveDropdown('more')}
-              >
-                <span>More</span>
-                <ChevronDown className={`h-4 w-4 transition-transform ${activeDropdown === 'more' ? 'rotate-180' : ''}`} />
-              </button>
-
-              {activeDropdown === 'more' && (
-                <div
-                  className="absolute left-0 top-full pt-2 z-50 w-64"
-                  onMouseEnter={() => setActiveDropdown('more')}
-                  onMouseLeave={() => setActiveDropdown(null)}
-                >
-                  <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2 shadow-xl space-y-1">
-                    <Link
-                      href="/pages/reviews"
-                      className="flex items-center gap-2.5 p-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-teal hover:bg-slate-50 dark:hover:bg-slate-800"
-                      onClick={() => setActiveDropdown(null)}
-                    >
-                      <MessageCircle className="h-4 w-4 text-teal" />
-                      <span>Candidate Testimonials</span>
-                    </Link>
-                    <Link
-                      href="/pages/blogs"
-                      className="flex items-center gap-2.5 p-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-teal hover:bg-slate-50 dark:hover:bg-slate-800"
-                      onClick={() => setActiveDropdown(null)}
-                    >
-                      <BookOpen className="h-4 w-4 text-teal" />
-                      <span>Learning Hub &amp; Blog</span>
-                    </Link>
-                    <Link
-                      href="/pages/faqs"
-                      className="flex items-center gap-2.5 p-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-teal hover:bg-slate-50 dark:hover:bg-slate-800"
-                      onClick={() => setActiveDropdown(null)}
-                    >
-                      <HelpCircle className="h-4 w-4 text-teal" />
-                      <span>Help &amp; FAQs</span>
-                    </Link>
-                    <Link
-                      href="/pages/about-us"
-                      className="flex items-center gap-2.5 p-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-teal hover:bg-slate-50 dark:hover:bg-slate-800"
-                      onClick={() => setActiveDropdown(null)}
-                    >
-                      <Info className="h-4 w-4 text-teal" />
-                      <span>About PrepFord NCLEX</span>
-                    </Link>
-                    <Link
-                      href="/pages/contact-us"
-                      className="flex items-center gap-2.5 p-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-teal hover:bg-slate-50 dark:hover:bg-slate-800"
-                      onClick={() => setActiveDropdown(null)}
-                    >
-                      <Mail className="h-4 w-4 text-teal" />
-                      <span>Contact Us</span>
-                    </Link>
-                  </div>
-                </div>
-              )}
-            </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           </nav>
 
-          {/* Right Action Buttons */}
-          <div className="flex items-center gap-2">
-            {/* Theme Toggle */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <ThemeToggleButton />
 
-            {/* Search Trigger */}
             <button
               type="button"
               onClick={() => setSeekOpen(true)}
-              className="p-2 rounded-lg text-slate-500 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-              aria-label="Search"
+              className="p-2 rounded-md text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer"
+              aria-label="Search platform"
             >
-              <Search className="h-4 w-4" />
+              <Search className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            {isAuthed ? (
-              <div className="flex items-center gap-2">
-                <Link
-                  href="/dashboards/nclex-rn"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#0F766E] text-white hover:bg-[#115E59] shadow-xs transition-colors"
+            {isAuthed && user ? (
+              <div ref={profileRef} className="hidden lg:block relative ml-1">
+                <button
+                  type="button"
+                  onClick={() => setProfileOpen((prev) => !prev)}
+                  aria-label="User profile menu"
+                  aria-haspopup="menu"
+                  aria-expanded={profileOpen}
+                  className="flex items-center gap-2 rounded-full bg-muted/60 px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer"
                 >
-                  <LayoutDashboard className="h-3.5 w-3.5" />
-                  <span>Dashboard</span>
-                </Link>
-                <Link
-                  href="/auth/logout"
-                  className="p-2 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
-                  title="Sign out"
-                >
-                  <LogOut className="h-4 w-4" />
-                </Link>
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-secondary text-secondary-foreground text-xs font-bold">
+                    {initial}
+                  </span>
+                  <span className="hidden sm:inline font-medium">{displayName}</span>
+                </button>
+
+                {profileOpen && (
+                  <div
+                    role="menu"
+                    aria-label="Account menu"
+                    className="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-lg"
+                  >
+                    <div className="px-2.5 py-2 border-b border-border/60">
+                      <p className="text-sm font-semibold text-foreground truncate">{displayName}</p>
+                      {user.email && (
+                        <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+                      )}
+                    </div>
+                    <div className="py-1 space-y-0.5">
+                      <Link
+                        href="/dashboards/nclex-rn"
+                        role="menuitem"
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-popover-foreground hover:bg-muted transition-colors"
+                      >
+                        <LayoutDashboard className="h-4 w-4 text-secondary shrink-0" aria-hidden="true" />
+                        <span>Dashboard</span>
+                      </Link>
+                      <Link
+                        href="/dashboards/nclex-rn/vista/profile"
+                        role="menuitem"
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-popover-foreground hover:bg-muted transition-colors"
+                      >
+                        <UserRound className="h-4 w-4 text-secondary shrink-0" aria-hidden="true" />
+                        <span>My Profile</span>
+                      </Link>
+                      <Link
+                        href="/courses"
+                        role="menuitem"
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-popover-foreground hover:bg-muted transition-colors"
+                      >
+                        <BookOpen className="h-4 w-4 text-secondary shrink-0" aria-hidden="true" />
+                        <span>My Courses</span>
+                      </Link>
+                      <Link
+                        href="/subscriptions"
+                        role="menuitem"
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-popover-foreground hover:bg-muted transition-colors"
+                      >
+                        <CreditCard className="h-4 w-4 text-secondary shrink-0" aria-hidden="true" />
+                        <span>My Subscriptions</span>
+                      </Link>
+                    </div>
+                    <div className="pt-1 border-t border-border/60">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={handleSignOut}
+                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+                      >
+                        <LogOut className="h-4 w-4 text-destructive shrink-0" aria-hidden="true" />
+                        <span>Sign out</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
-              <div className="hidden sm:flex items-center gap-2">
+              <div className="hidden lg:flex items-center gap-2">
                 <Link
                   href="/auth/login"
-                  className="px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-teal rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
                 >
-                  Sign In
+                  <LogIn className="h-4 w-4 text-secondary shrink-0" aria-hidden="true" />
+                  <span>Sign in</span>
                 </Link>
                 <Link
                   href="/auth/register"
-                  className="px-4 py-2 text-xs font-semibold text-white bg-[#142B4A] hover:bg-[#142B4A]/90 rounded-xl shadow-xs transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shadow-sm"
                 >
-                  Get Started
+                  <UserRoundPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Create account</span>
                 </Link>
               </div>
             )}
 
-            {/* Mobile Hamburger Button */}
             <button
               ref={mobileMenuButtonRef}
               type="button"
-              className="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              className="p-2 rounded-lg text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden cursor-pointer"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation-menu"
             >
-              {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
           <nav
             id="mobile-navigation-menu"
+            data-testid="mobile-navigation-drawer"
             aria-label="Mobile navigation"
-            className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-5 space-y-4"
+            className="lg:hidden bg-card border-t border-border/60 px-4 py-5 shadow-lg"
           >
-            <div className="space-y-1">
-              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-3 mb-1">
-                NCLEX Pathways
+            <div className="mb-4">
+              <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-secondary mb-1.5">
+                Nursing Exam Prep
               </p>
-              <Link
-                href="/nclex-rn"
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <GraduationCap className="h-4 w-4 text-teal" />
-                <span>NCLEX-RN Exam Preparation</span>
-              </Link>
-              <Link
-                href="/nclex-pn"
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <Stethoscope className="h-4 w-4 text-blue-600" />
-                <span>NCLEX-PN Exam Preparation</span>
-              </Link>
+              <div className="space-y-1">
+                {mobileNursingLinks.map((item) => {
+                  const isActive = pathname === item.href;
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={closeMobileMenu}
+                      className={`block px-3 py-2.5 rounded-xl text-sm transition-colors ${
+                        isActive
+                          ? 'bg-secondary/12 text-secondary font-semibold'
+                          : 'bg-muted/40 text-foreground hover:bg-muted'
+                      }`}
+                    >
+                      <div className="flex items-start gap-2.5">
+                        {Icon && (
+                          <Icon className="h-4 w-4 text-secondary shrink-0 mt-0.5" aria-hidden="true" />
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <span className="block font-semibold">{item.label}</span>
+                          {item.description && (
+                            <span className="block text-xs text-muted-foreground mt-0.5">
+                              {item.description}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className="space-y-1 border-t border-slate-100 dark:border-slate-800 pt-3">
-              <Link
-                href="/study-guide"
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <Library className="h-4 w-4 text-teal" />
-                <span>Study Guide &amp; Clinical Notes</span>
-              </Link>
-              <Link
-                href="/pages/subscriptions"
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <CreditCard className="h-4 w-4 text-teal" />
-                <span>Products &amp; Pricing</span>
-              </Link>
-              <Link
-                href="/pages/reviews"
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <MessageCircle className="h-4 w-4 text-teal" />
-                <span>Testimonials</span>
-              </Link>
-              <Link
-                href="/pages/faqs"
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <HelpCircle className="h-4 w-4 text-teal" />
-                <span>Help &amp; FAQs</span>
-              </Link>
-              <Link
-                href="/pages/about-us"
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <Info className="h-4 w-4 text-teal" />
-                <span>About PrepFord NCLEX</span>
-              </Link>
-              <Link
-                href="/pages/contact-us"
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <Mail className="h-4 w-4 text-teal" />
-                <span>Contact Us</span>
-              </Link>
-            </div>
-
-            {/* Mobile Theme Row */}
-            <div className="border-t border-slate-100 dark:border-slate-800 pt-3 flex items-center justify-between px-3">
-              <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Theme</span>
-              <ThemeToggleButton />
-            </div>
-
-            {/* Mobile Auth Actions */}
-            <div className="border-t border-slate-100 dark:border-slate-800 pt-3 flex flex-col gap-2">
-              {isAuthed ? (
-                <Link
-                  href="/dashboards/nclex-rn"
-                  className="w-full text-center py-2.5 text-sm font-semibold rounded-xl bg-[#0F766E] text-white"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Go to Dashboard
-                </Link>
-              ) : (
-                <>
+            <div className="space-y-1">
+              {mobileNavLinks.map((item) => {
+                const isActive = pathname === item.href;
+                const Icon = item.icon;
+                return (
                   <Link
-                    href="/auth/register"
-                    className="w-full text-center py-2.5 text-sm font-semibold rounded-xl bg-[#142B4A] text-white"
-                    onClick={() => setMobileMenuOpen(false)}
+                    key={item.href}
+                    href={item.href}
+                    onClick={closeMobileMenu}
+                    className={`block px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-secondary/10 text-secondary font-semibold'
+                        : 'text-foreground hover:bg-muted'
+                    }`}
                   >
-                    Get Started Free
+                    <div className="flex items-center gap-2.5">
+                      {Icon && <Icon className="h-4 w-4 text-secondary shrink-0" aria-hidden="true" />}
+                      <span>{item.label}</span>
+                    </div>
                   </Link>
+                );
+              })}
+            </div>
+
+            <div className="mt-5 pt-4 border-t border-border/60">
+              {isAuthed && user ? (
+                <div className="space-y-3">
+                  <div className="px-3 py-1 text-sm font-medium text-muted-foreground">
+                    Signed in as{' '}
+                    <span className="font-semibold text-foreground">{displayName}</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Link
+                      href="/dashboards/nclex-rn"
+                      onClick={closeMobileMenu}
+                      className="flex items-center justify-center gap-1.5 rounded-xl bg-muted/60 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
+                    >
+                      <LayoutDashboard className="h-4 w-4 text-secondary" aria-hidden="true" />
+                      <span>Dashboard</span>
+                    </Link>
+                    <Link
+                      href="/dashboards/nclex-rn/vista/profile"
+                      onClick={closeMobileMenu}
+                      className="flex items-center justify-center gap-1.5 rounded-xl bg-muted/60 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
+                    >
+                      <UserRound className="h-4 w-4 text-secondary" aria-hidden="true" />
+                      <span>My Profile</span>
+                    </Link>
+                    <Link
+                      href="/courses"
+                      onClick={closeMobileMenu}
+                      className="flex items-center justify-center gap-1.5 rounded-xl bg-muted/60 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
+                    >
+                      <BookOpen className="h-4 w-4 text-secondary" aria-hidden="true" />
+                      <span>My Courses</span>
+                    </Link>
+                    <Link
+                      href="/subscriptions"
+                      onClick={closeMobileMenu}
+                      className="flex items-center justify-center gap-1.5 rounded-xl bg-muted/60 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
+                    >
+                      <CreditCard className="h-4 w-4 text-secondary" aria-hidden="true" />
+                      <span>Subscriptions</span>
+                    </Link>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+                  >
+                    <LogOut className="h-4 w-4" aria-hidden="true" />
+                    <span>Sign out</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-2">
                   <Link
                     href="/auth/login"
-                    className="w-full text-center py-2.5 text-sm font-semibold rounded-xl border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200"
-                    onClick={() => setMobileMenuOpen(false)}
+                    onClick={closeMobileMenu}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-muted/70 px-4 py-2.5 text-sm font-medium text-foreground hover:bg-muted transition-colors"
                   >
-                    Sign In to Portal
+                    <LogIn className="h-4 w-4 text-secondary" aria-hidden="true" />
+                    <span>Sign in</span>
                   </Link>
-                </>
+                  <Link
+                    href="/auth/register"
+                    onClick={closeMobileMenu}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
+                  >
+                    <UserRoundPlus className="h-4 w-4" aria-hidden="true" />
+                    <span>Create account</span>
+                  </Link>
+                </div>
               )}
             </div>
           </nav>
