@@ -5,31 +5,18 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Activity,
-  Award,
-  BarChart3,
   Bell,
-  BookOpen,
-  Bookmark,
   CheckCheck,
-  CreditCard,
-  FileText,
   FlaskConical,
-  HelpCircle,
-  Layers,
-  LayoutDashboard,
   LogOut,
   Menu,
-  PlaySquare,
   Sparkles,
-  Target,
-  User,
-  Users,
   X,
 } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import ThemeToggleButton from "@/components/common/ThemeToggleButton";
 import { useOptionalPrepFordAi } from "@/components/ai/PrepFordAiContext";
+import { useOptionalDashboardSidebar } from "./DashboardSidebarContext";
 import { getFrontendDataService } from "@/lib/frontend-data/service";
 import type {
   FrontendNotification,
@@ -37,37 +24,34 @@ import type {
   PathwaySlug,
 } from "@/lib/frontend-data/types";
 
-interface NavItem {
-  label: string;
-  href: string;
-  icon: React.ComponentType<{ className?: string }>;
-  group: "core" | "assessments" | "study" | "account";
-}
-
 const IS_DEV_MODE = process.env.NODE_ENV !== "production";
 
 export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
   const pathname = usePathname();
   const router = useRouter();
   const ai = useOptionalPrepFordAi();
+  const sidebar = useOptionalDashboardSidebar();
   const base = `/dashboards/${pathwaySlug}`;
   const isRn = pathwaySlug === "nclex-rn";
 
   const [user, setUser] = useState<FrontendUserProfile | null>(null);
   const [notifications, setNotifications] = useState<FrontendNotification[]>([]);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
 
   const loadHeaderState = useCallback(async () => {
-    const svc = getFrontendDataService();
-    const expectedPathway = isRn ? "NCLEX_RN" : "NCLEX_PN";
-    let u = await svc.getActiveUser();
-    if (svc.isSimulated && u && u.pathway !== expectedPathway) {
-      u = await svc.signInAsDevRole(isRn ? "learner_rn" : "learner_pn");
+    try {
+      const svc = getFrontendDataService();
+      const expectedPathway = isRn ? "NCLEX_RN" : "NCLEX_PN";
+      let u = await svc.getActiveUser().catch(() => null);
+      if (svc.isSimulated && u && u.pathway !== expectedPathway) {
+        u = await svc.signInAsDevRole(isRn ? "learner_rn" : "learner_pn");
+      }
+      const notifs = await svc.listNotifications().catch(() => []);
+      setUser(u);
+      setNotifications(notifs);
+    } catch {
+      // Fail gracefully when live notification provider is unavailable
     }
-    const notifs = await svc.listNotifications();
-    setUser(u);
-    setNotifications(notifs);
   }, [isRn]);
 
   useEffect(() => {
@@ -75,24 +59,6 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
   }, [loadHeaderState, pathname]);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
-
-  const navItems: NavItem[] = [
-    { label: "Dashboard", href: base, icon: LayoutDashboard, group: "core" },
-    { label: "CAT", href: `${base}/vista/assessment/cat`, icon: Activity, group: "assessments" },
-    { label: "RAT", href: `${base}/vista/assessment/rat`, icon: Award, group: "assessments" },
-    { label: "StandAlone", href: `${base}/vista/assessment/standalone`, icon: Target, group: "assessments" },
-    { label: "Client Needs", href: `${base}/vista/client-needs`, icon: Layers, group: "core" },
-    { label: "Performance", href: `${base}/vista/performance`, icon: BarChart3, group: "core" },
-    { label: "Community", href: `${base}/vista/community`, icon: Users, group: "core" },
-    { label: "Study Library", href: `${base}/vista/study/hub`, icon: BookOpen, group: "study" },
-    { label: "Flashcards", href: `${base}/vista/study/flashcards`, icon: Sparkles, group: "study" },
-    { label: "Notes", href: `${base}/vista/study/notes`, icon: FileText, group: "study" },
-    { label: "Bookmarks", href: `${base}/vista/study/bookmarks`, icon: Bookmark, group: "study" },
-    { label: "Videos", href: `${base}/vista/study/videos`, icon: PlaySquare, group: "study" },
-    { label: "Plans", href: `${base}/vista/subscriptions`, icon: CreditCard, group: "account" },
-    { label: "Profile", href: `${base}/vista/profile`, icon: User, group: "account" },
-    { label: "Support", href: `${base}/vista/support`, icon: HelpCircle, group: "account" },
-  ];
 
   const handleSignOut = async () => {
     await getFrontendDataService().signOut();
@@ -117,12 +83,12 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
-            onClick={() => setMobileOpen((v) => !v)}
+            onClick={() => sidebar?.toggleMobile()}
             aria-label="Toggle workspace navigation"
-            aria-expanded={mobileOpen}
+            aria-expanded={sidebar?.mobileOpen ?? false}
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 lg:hidden dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
           >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {sidebar?.mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
 
           <Link
@@ -270,68 +236,6 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
         </div>
       </div>
 
-      {/* Desktop Horizontal Nav Strip */}
-      <nav
-        aria-label="Learner workspace navigation"
-        className="hidden border-t border-slate-100 lg:block dark:border-slate-800/80"
-      >
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-1 px-4 py-1.5 sm:px-6">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active =
-              item.href === base
-                ? pathname === base
-                : pathname === item.href || pathname.startsWith(`${item.href}/`);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition ${
-                  active
-                    ? "bg-[#142B4A] text-white dark:bg-teal-600"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {item.label}
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
-
-      {/* Mobile Collapsible Nav */}
-      {mobileOpen && (
-        <nav
-          aria-label="Mobile workspace navigation"
-          className="border-t border-slate-200 bg-white px-3 py-3 lg:hidden dark:border-slate-800 dark:bg-slate-900"
-        >
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const active =
-                item.href === base
-                  ? pathname === base
-                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold ${
-                    active
-                      ? "bg-[#142B4A] text-white dark:bg-teal-600"
-                      : "bg-slate-50 text-slate-700 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200"
-                  }`}
-                >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{item.label}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </nav>
-      )}
     </header>
   );
 }
