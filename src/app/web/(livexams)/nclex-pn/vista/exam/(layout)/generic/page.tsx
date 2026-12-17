@@ -203,16 +203,17 @@ function AccessLimitCard({
   onUnlock: () => void;
 }) {
   return (
-    <div className="mx-4 my-6 px-4 py-3 rounded-xl border border-amber-300 bg-gradient-to-r from-amber-100 via-yellow-100 to-green-100 text-center">
-      <p className="text-sm font-bold text-amber-900">
-        You&apos;ve Reached The End Of The {total} Free Questions ⚓
+    <div className="mx-auto max-w-4xl my-6 px-5 py-4 rounded-2xl border border-[#C58B43]/40 bg-[#F5EDE2] text-center shadow-sm">
+      <p className="text-sm font-bold text-[#193B42]">
+        You&apos;ve Reached The End Of The {total} Free Questions
       </p>
-      <p className="text-xs text-gray-700 mt-1">
+      <p className="text-xs text-[#193B42]/80 mt-1">
         {isLoggedIn ? "Subscribe To Unlock All Questions Of This Exam" : "Log In To Continue With This Exam"}
       </p>
       <button
+        type="button"
         onClick={onUnlock}
-        className="mt-2 px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition"
+        className="mt-3 px-5 py-2 rounded-xl bg-[#0A6265] hover:bg-[#193B42] text-white text-sm font-bold transition cursor-pointer"
       >
         {isLoggedIn ? "Subscribe Now" : "Log In / Register"}
       </button>
@@ -223,11 +224,11 @@ function AccessLimitCard({
 function StatusBox({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="min-h-screen flex items-start justify-center pt-20"
+      className="min-h-screen flex items-start justify-center pt-20 px-4"
       style={{ backgroundColor: "var(--exam-content-bg)", color: "var(--exam-content-text)" }}
     >
       <div
-        className="px-6 py-4 rounded-lg border bg-gradient-to-br from-purple-300 via-green-200 to-purple-300 shadow-md font-bold"
+        className="px-6 py-4 rounded-2xl border border-[#0A6265]/25 bg-white text-[#193B42] shadow-lg font-bold"
         style={{ fontSize: "var(--exam-content-font-lg)" }}
       >
         {children}
@@ -307,32 +308,32 @@ function QuestionHeader({
 
   return (
     <div
-      className="px-4 py-2 border-b"
+      className="px-4 py-2.5 border-b border-[#D6E9E3]/80"
       style={{ backgroundColor: "var(--exam-upper-nav-bg)", color: "var(--exam-upper-nav-text)" }}
     >
-      <div className="flex items-center gap-2">
+      <div className="mx-auto max-w-4xl flex flex-wrap sm:flex-nowrap items-center gap-2.5">
 
         {/* SECTION */}
         <span
           className="shrink-0 font-semibold uppercase tracking-wide whitespace-nowrap"
           style={{ fontSize: "var(--exam-upper-nav-font-sm)", color: "var(--exam-upper-nav-text)" }}
         >
-          {sectionName} -
+          {sectionName}
         </span>
 
         {/* QUESTION COUNT */}
         <span
-          className="shrink-0 font-semibold whitespace-nowrap"
-          style={{ fontSize: "var(--exam-upper-nav-font-sm)", color: "var(--exam-upper-nav-text)" }}
+          className="shrink-0 font-semibold whitespace-nowrap rounded-full bg-[#F1F6F4] px-2.5 py-0.5 text-[#193B42]"
+          style={{ fontSize: "var(--exam-upper-nav-font-sm)" }}
         >
-          - Question :{" "}
-          <span className="text-indigo-600">{current}</span>
-          <span className="font-normal opacity-50"> / {total}</span>
+          Question{" "}
+          <span className="text-[#0A6265] font-bold">{current}</span>
+          <span className="font-normal opacity-60"> / {total}</span>
         </span>
 
-        {/* PROGRESS BAR WRAPPER — extra vertical padding = bigger click/hover zone, visually still thin */}
+        {/* PROGRESS BAR WRAPPER */}
         <div
-          className="flex-1 relative cursor-pointer py-2"
+          className="w-full sm:w-auto flex-1 relative cursor-pointer py-2"
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
           onMouseDown={handleMouseDown}
@@ -345,26 +346,26 @@ function QuestionHeader({
               className="absolute -top-6 -translate-x-1/2 flex flex-col items-center z-[1000] pointer-events-none"
               style={{ left: `${hoverPercent}%` }}
             >
-              <div className="bg-indigo-700 text-white text-[10px] font-bold px-2 py-0.5 rounded whitespace-nowrap shadow-xl">
+              <div className="bg-[#193B42] text-white text-[10px] font-bold px-2 py-0.5 rounded whitespace-nowrap shadow-xl">
                 Q {hoverIndex}
               </div>
-              <div className="w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-indigo-700" />
+              <div className="w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-[#193B42]" />
             </div>
           )}
 
-          {/* TRACK — h-1.5 keeps it thin */}
+          {/* TRACK */}
           <div
             ref={barRef}
-            className="relative h-1.5 rounded-full bg-gray-200 overflow-visible"
+            className="relative h-2 rounded-full bg-[#D6E9E3] overflow-visible"
           >
 
             {/* GLOW PULSE at hover position */}
             {hoverIndex !== null && (
               <div
-                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-indigo-400 opacity-40 pointer-events-none"
+                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-[#0A6265] opacity-40 pointer-events-none"
                 style={{
                   left: `${hoverPercent}%`,
-                  boxShadow: "0 0 8px 4px rgba(99,102,241,0.5)",
+                  boxShadow: "0 0 8px 4px rgba(10,98,101,0.35)",
                   transition: "left 30ms linear",
                 }}
               />
@@ -372,7 +373,7 @@ function QuestionHeader({
 
             {/* FILL */}
             <div
-              className="absolute top-0 h-full rounded-full bg-gradient-to-r from-red-500 via-yellow-400 to-green-500 pointer-events-none"
+              className="absolute top-0 h-full rounded-full bg-[#0A6265] pointer-events-none"
               style={{ width: `${progress}%`, transition: "width 300ms ease" }}
             />
 
@@ -381,7 +382,7 @@ function QuestionHeader({
               className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 pointer-events-none"
               style={{ left: `${progress}%`, transition: "left 300ms ease" }}
             >
-              <div className="flex items-center justify-center w-5 h-5 rounded-full bg-white border-2 border-indigo-600 shadow-sm text-[8px] font-bold text-indigo-600 select-none">
+              <div className="flex items-center justify-center w-5 h-5 rounded-full bg-white border-2 border-[#0A6265] shadow-sm text-[8px] font-bold text-[#0A6265] select-none">
                 {current}
               </div>
             </div>
@@ -435,20 +436,25 @@ function InPageNav({
   const visiblePages = getVisiblePages();
 
   return (
-    <div className="flex items-center justify-center gap-16 px-4 py-4 mt-4 border-t border-dashed border-gray-200">
+    <nav
+      aria-label="Question pagination"
+      className="mx-auto max-w-4xl flex flex-wrap items-center justify-between sm:justify-center gap-3 sm:gap-8 px-4 py-4 mt-4 border-t border-dashed border-[#D6E9E3]"
+    >
 
       {/* Prev — with tooltip */}
       <div className="relative group">
         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:flex flex-col items-center z-50 pointer-events-none">
-          <div className="bg-gray-800 text-white text-[10px] font-medium px-2 py-1 rounded whitespace-nowrap">
+          <div className="bg-[#193B42] text-white text-[10px] font-medium px-2 py-1 rounded whitespace-nowrap">
             Previous Question
           </div>
-          <div className="w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-gray-800" />
+          <div className="w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-[#193B42]" />
         </div>
         <button
+          type="button"
           onClick={onPrev}
           disabled={current === 1}
-          className="flex items-center gap-1 px-4 py-2 text-sm border border-gray-400 rounded-lg hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed transition"
+          aria-label="Previous question"
+          className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold border border-slate-300 rounded-xl text-[#193B42] hover:bg-[#F1F6F4] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6265] disabled:opacity-35 disabled:cursor-not-allowed transition cursor-pointer"
         >
           <ArrowLeft size={14} />
           Prior
@@ -456,17 +462,19 @@ function InPageNav({
       </div>
 
       {/* Center Dots */}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
 
         {visiblePages[0] > 1 && (
           <>
-            <span
-              className="text-sm font-medium text-gray-500 cursor-pointer hover:text-indigo-600 transition"
+            <button
+              type="button"
+              aria-label="Go to question 1"
+              className="text-sm font-medium text-slate-500 cursor-pointer hover:text-[#0A6265] transition"
               onClick={() => onJump(1)}
             >
               1
-            </span>
-            {visiblePages[0] > 2 && <span className="text-gray-400">...</span>}
+            </button>
+            {visiblePages[0] > 2 && <span className="text-slate-400">...</span>}
           </>
         )}
 
@@ -480,26 +488,29 @@ function InPageNav({
 
               {/* Tooltip */}
               <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:flex flex-col items-center z-50 pointer-events-none">
-                <div className="bg-gray-900 text-white text-[10px] font-medium px-2 py-1 rounded whitespace-nowrap">
+                <div className="bg-[#193B42] text-white text-[10px] font-medium px-2 py-1 rounded whitespace-nowrap">
                   {questionType}
                 </div>
-                <div className="w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-gray-900" />
+                <div className="w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-[#193B42]" />
               </div>
 
-              {/* Dot — now clickable */}
-              <div
+              {/* Dot — accessible button */}
+              <button
+                type="button"
+                aria-label={`Go to question ${page}`}
+                aria-current={active ? "page" : undefined}
                 onClick={() => onJump(page)}
                 className={`
                   flex items-center justify-center rounded-full font-bold
-                  transition-all duration-300 cursor-pointer
+                  transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6265]
                   ${active
-                    ? "w-7 h-7 bg-indigo-600 text-white text-[10px] shadow-md"
-                    : "w-4 h-4 bg-gray-300 text-gray-600 text-[8px] hover:bg-indigo-400 hover:text-white"
+                    ? "w-7 h-7 bg-[#0A6265] text-white text-[10px] shadow-md"
+                    : "w-5 h-5 bg-[#D6E9E3] text-[#193B42] text-[9px] hover:bg-[#0A6265] hover:text-white"
                   }
                 `}
               >
                 {page}
-              </div>
+              </button>
 
             </div>
           );
@@ -508,14 +519,16 @@ function InPageNav({
         {visiblePages[visiblePages.length - 1] < total && (
           <>
             {visiblePages[visiblePages.length - 1] < total - 1 && (
-              <span className="text-gray-400">...</span>
+              <span className="text-slate-400">...</span>
             )}
-            <span
-              className="text-sm font-medium text-gray-500 cursor-pointer hover:text-indigo-600 transition"
+            <button
+              type="button"
+              aria-label={`Go to question ${total}`}
+              className="text-sm font-medium text-slate-500 cursor-pointer hover:text-[#0A6265] transition"
               onClick={() => onJump(total)}
             >
               {total}
-            </span>
+            </button>
           </>
         )}
 
@@ -555,9 +568,11 @@ function InPageNav({
             <div className="w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-gray-800" />
           </div>
           <button
+            type="button"
             onClick={onNext}
             disabled={current === total}
-            className="flex items-center gap-1 px-4 py-2 text-sm border border-indigo-500 text-indigo-600 rounded-lg hover:bg-indigo-50 disabled:opacity-30 disabled:cursor-not-allowed transition"
+            aria-label="Next question"
+            className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold border border-[#0A6265] bg-[#0A6265] text-white rounded-xl hover:bg-[#193B42] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6265] disabled:opacity-35 disabled:cursor-not-allowed transition cursor-pointer"
           >
             Next
             <ArrowRight size={14} />
@@ -565,7 +580,7 @@ function InPageNav({
         </div>
       )}
 
-    </div>
+    </nav>
   );
 }
 
@@ -1656,7 +1671,7 @@ export default function GenericLiveExamPage() {
 
       {/* Question body */}
       <div
-        className="px-4 py-4"
+        className="mx-auto max-w-4xl px-4 py-5 sm:px-6"
         style={{ color: "var(--exam-content-text)", fontSize: "var(--exam-content-font-base)" }}
       >
         {QuestionTypes.render(
@@ -1801,7 +1816,7 @@ export default function GenericLiveExamPage() {
         message={submitResult.message}
         onViewResults={() => {
           if (examSession?.exam?.guidId) {
-            router.push(`/dashboards/nalex-pn/vista/assessment/exams/results/distinct?identifier=${examSession.exam.guidId}`);
+            router.push(`/dashboards/nclex-pn/vista/assessment/exams/results/distinct?identifier=${examSession.exam.guidId}`);
           }
         }}
         onClose={(startFresh: boolean) => {
