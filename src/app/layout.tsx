@@ -6,6 +6,7 @@ import { SITE_URL } from '@/lib/config/siteLinks';
 import { LeftSidebarProvider } from '@/lib/contexts/panel/layout/includes/sidebar/LeftSidebarContext';
 import { RightSidebarProvider } from '@/lib/contexts/panel/layout/includes/sidebar/RightSidebarContext';
 import { ThemeProvider } from '@/lib/contexts/panel/layout/theme/PanelThemeContext';
+import { PwaInstallProvider } from '@/components/pwa/PwaInstallProvider';
 
 const outfit = Outfit({ subsets: ['latin'] });
 
@@ -58,7 +59,7 @@ export default function RootLayout({
         <ThemeProvider>
           <LeftSidebarProvider>
             <RightSidebarProvider>
-              {children}
+              <PwaInstallProvider>{children}</PwaInstallProvider>
             </RightSidebarProvider>
           </LeftSidebarProvider>
         </ThemeProvider>
