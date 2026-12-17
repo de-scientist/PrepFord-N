@@ -182,7 +182,7 @@ async function forwardToBackend(
 
 // POST ROUTE -> Store a New Record
 export async function POST(req: NextRequest) {
-  return forwardToBackend(req, "POST", `${BASE_ROUTE}/store`);
+  return forwardToBackend(req, "POST", `${BASE_ROUTE}/assessment/store`);
 }
 
 // PUT ROUTE -> Update Existing Record
