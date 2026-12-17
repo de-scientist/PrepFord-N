@@ -8,8 +8,8 @@ import {
   Bell,
   CheckCheck,
   FlaskConical,
-  LogOut,
   Menu,
+  Search,
   Sparkles,
   X,
 } from "lucide-react";
@@ -19,9 +19,16 @@ import { useOptionalPrepFordAi } from "@/components/ai/PrepFordAiContext";
 import { useOptionalDashboardSidebar } from "./DashboardSidebarContext";
 import { getFrontendDataService } from "@/lib/frontend-data/service";
 import { dynamicLogoutService } from "@/lib/services/auth/logoutService";
+import { renderSystemSessionHeaders } from "@/lib/services/partial/helper/systemSessionHeaders";
+import {
+  AccountIdentityMenu,
+  deriveAccountInitials,
+  type AccountIdentityUser,
+  type AccountMenuLinkItem,
+} from "@/components/account/AccountIdentityMenu";
+import SeekModal from "@/components/common/modals/seek/SeekModal";
 import type {
   FrontendNotification,
-  FrontendUserProfile,
   PathwaySlug,
 } from "@/lib/frontend-data/types";
 
@@ -35,9 +42,10 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
   const base = `/dashboards/${pathwaySlug}`;
   const isRn = pathwaySlug === "nclex-rn";
 
-  const [user, setUser] = useState<FrontendUserProfile | null>(null);
+  const [accountUser, setAccountUser] = useState<AccountIdentityUser | null>(null);
   const [notifications, setNotifications] = useState<FrontendNotification[]>([]);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [seekOpen, setSeekOpen] = useState(false);
 
   const loadHeaderState = useCallback(async () => {
     try {
@@ -47,8 +55,54 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
       if (svc.isSimulated && u && u.pathway !== expectedPathway) {
         u = await svc.signInAsDevRole(isRn ? "learner_rn" : "learner_pn");
       }
+
+      if (u) {
+        setAccountUser({
+          fullName: u.fullName,
+          email: u.email,
+          avatarInitials: u.avatarInitials,
+          pathwayLabel: isRn ? "NCLEX-RN" : "NCLEX-PN",
+        });
+      } else {
+        const headers = renderSystemSessionHeaders() as Record<string, string>;
+        if (headers["x-casto-line"] && headers["x-casto-badge"]) {
+          const res = await fetch("/api/auth/session", {
+            method: "GET",
+            headers,
+            cache: "no-store",
+          }).catch(() => null);
+          if (res && res.ok) {
+            const raw = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+            const d = (raw?.user ?? raw?.data ?? raw) as {
+              fullName?: string;
+              name?: string;
+              firstName?: string;
+              lastName?: string;
+              userName?: string;
+              email?: string;
+              avatar?: string;
+              profileImage?: string;
+            } | null;
+            if (d && (raw?.logged_in === true || d.email || d.userName || d.fullName)) {
+              const fullName =
+                d.fullName ||
+                d.name ||
+                [d.firstName, d.lastName].filter(Boolean).join(" ") ||
+                d.userName ||
+                null;
+              setAccountUser({
+                fullName,
+                email: d.email ?? null,
+                avatarUrl: d.avatar || d.profileImage || null,
+                avatarInitials: deriveAccountInitials(fullName, d.email),
+                pathwayLabel: isRn ? "NCLEX-RN" : "NCLEX-PN",
+              });
+            }
+          }
+        }
+      }
+
       const notifs = await svc.listNotifications().catch(() => []);
-      setUser(u);
       setNotifications(notifs);
     } catch {
       // Fail gracefully when live notification provider is unavailable
@@ -68,9 +122,17 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
     } else {
       await dynamicLogoutService(isRn ? "nclex-rn" : "nclex-pn", "distinct");
     }
-    setUser(null);
+    setAccountUser(null);
     router.push("/auth/login");
   };
+
+  const accountMenuItems: AccountMenuLinkItem[] = [
+    { id: "profile", label: "My Profile", href: `${base}/vista/profile`, icon: "profile" },
+    { id: "settings", label: "Account Settings", href: `${base}/vista/profile#settings`, icon: "settings" },
+    { id: "password", label: "Change / Reset Password", href: "/auth/recovery/password", icon: "password" },
+    { id: "billing", label: "Subscription & Billing", href: `${base}/vista/subscriptions/packages`, icon: "billing" },
+    { id: "support", label: "Help & Support", href: `${base}/vista/support`, icon: "support" },
+  ];
 
   const handleMarkRead = async (id: string) => {
     await getFrontendDataService().markNotificationRead(id);
@@ -135,8 +197,18 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
           )}
         </div>
 
-        {/* Right Controls: PrepFord AI, Theme, Learner Name, Notifications, Sign Out */}
+        {/* Right Controls: Search, PrepFord AI, Theme, Notifications, Account */}
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSeekOpen(true)}
+            aria-label="Open PrepFord global search"
+            data-testid="workspace-search-trigger"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#D6E9E3] bg-[#F1F6F4] px-2.5 text-xs font-semibold text-[#193B42] transition hover:bg-[#D6E9E3] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+          >
+            <Search className="h-3.5 w-3.5 text-[#0A6265] dark:text-teal-400" aria-hidden="true" />
+            <span className="hidden md:inline">Search</span>
+          </button>
           {ai && (
             <button
               type="button"
@@ -149,17 +221,6 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
             </button>
           )}
           <ThemeToggleButton />
-          {user && (
-            <Link
-              href={`${base}/vista/profile`}
-              className="hidden sm:inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-            >
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-teal-600 text-[10px] font-bold text-white">
-                {user.avatarInitials}
-              </span>
-              <span className="max-w-[130px] truncate">{user.fullName}</span>
-            </Link>
-          )}
 
           {/* Notifications Bell */}
           <div className="relative">
@@ -230,18 +291,15 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={handleSignOut}
-            title="Sign out"
-            aria-label="Sign out"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 cursor-pointer"
-          >
-            <LogOut className="h-4 w-4" />
-          </button>
+          <AccountIdentityMenu
+            user={accountUser}
+            items={accountMenuItems}
+            onSignOut={handleSignOut}
+          />
         </div>
       </div>
 
+      <SeekModal open={seekOpen} onClose={() => setSeekOpen(false)} />
     </header>
   );
 }
