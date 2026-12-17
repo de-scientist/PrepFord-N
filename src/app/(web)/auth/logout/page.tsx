@@ -44,16 +44,16 @@ export default function WebLogoutPage() {
   }, [])
 
   return (
-    <div className="min-h-[80vh] flex flex-col items-center justify-center bg-gradient-to-br from-blue-300 to-white px-4 py-8">
+    <div className="min-h-[80vh] flex flex-col items-center justify-center bg-gradient-to-br from-[#F1F6F4] via-white to-[#D6E9E3]/40 px-4 py-8">
 
       <Suspense fallback={null}>
         <LogoutSearchParamsHandler onMessage={setMessage} />
       </Suspense>
 
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-2xl overflow-hidden text-center">
+      <div className="max-w-md w-full bg-white rounded-2xl border border-[#D6E9E3] shadow-xl overflow-hidden text-center">
 
         {/* Top image / brand strip */}
-        <div className="relative w-full h-40 bg-gradient-to-br from-indigo-100 via-purple-100 to-cyan-100 flex items-center justify-center">
+        <div className="relative w-full h-40 bg-gradient-to-br from-[#193B42] to-[#0A6265] flex items-center justify-center">
           <Image
             src="/web/auth/login/loginFoto.jpg"
             alt="See you soon"
@@ -62,17 +62,17 @@ export default function WebLogoutPage() {
             className="opacity-80"
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#193B42]/70 via-[#0A6265]/20 to-transparent" />
           <FiHeart className="absolute text-white text-4xl drop-shadow-lg animate-pulse" />
         </div>
 
         <div className="p-8 space-y-4">
-          <h1 className="text-2xl md:text-3xl font-extrabold text-gray-800">
-            We&apos;ll Miss You !
+          <h1 className="text-2xl md:text-3xl font-extrabold text-[#193B42]">
+            We&apos;ll Miss You!
           </h1>
 
-          <p className="text-sm text-gray-600">
-            You&apos;ve been signed out of <span className="font-semibold text-blue-700">{APP_NAME}</span>.
+          <p className="text-sm text-slate-600">
+            You&apos;ve been signed out of <span className="font-semibold text-[#0A6265]">{APP_NAME}</span>.
             Thanks for spending time with us today — your progress is safe and waiting for you.
           </p>
 

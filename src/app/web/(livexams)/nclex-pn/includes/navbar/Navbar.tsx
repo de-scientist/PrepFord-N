@@ -78,21 +78,21 @@ const Navbar: React.FC = () => {
            <Link href="/" className="flex items-center gap-3 shrink-0">
             {/* Light logo */}
             <Image
-              src={isLightLogoBroken ? "/logo/logo-dark.png" : "/logo/logo.png"}
-              alt="Logo"
+              src={isLightLogoBroken ? "/prepford-logo.png" : "/prepford-logo.png"}
+              alt="PrepFord Logo"
               width={32}
               height={32}
-              className="dark:hidden"
+              className="dark:hidden rounded-lg"
               onError={() => setIsLightLogoBroken(true)}
             />
 
             {/* Dark logo */}
             <Image
-              src={isDarkLogoBroken ? "/logo/logo.png" : "/logo/logo-dark.png"}
-              alt="Logo Dark"
+              src={isDarkLogoBroken ? "/prepford-logo.png" : "/prepford-logo.png"}
+              alt="PrepFord Logo Dark"
               width={32}
               height={32}
-              className="hidden dark:block"
+              className="hidden dark:block rounded-lg"
               onError={() => setIsDarkLogoBroken(true)}
             />
 
