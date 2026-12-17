@@ -2,8 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
 import { verifyCatalogueMutationAuthorization } from "@/lib/auth/catalogueAuthorization";
-import { verifyLearnerSession } from "@/lib/auth/learnerAuthorization";
+import {
+  verifyLearnerSession,
+  matchRecordOwner,
+  resolveRecordNclexPathway,
+  stripClientIdentityParams,
+  type AuthenticatedLearner,
+} from "@/lib/auth/learnerAuthorization";
 import { normalizeExamPayload } from "@/lib/utils/exams/examContract";
+import { stripAnswerKeysFromExamSession } from "@/lib/security/assessmentIntegrity";
 import {
   resolveNclexAssessmentGuid,
   isAllowedNclexIdentifier,
@@ -29,7 +36,11 @@ async function forwardToBackend(
   method: "POST" | "PUT" | "DELETE" | "GET",
   backendPath: string,
   searchParamsModifier?: (params: URLSearchParams) => void,
-  responseFilter?: (data: unknown) => unknown
+  responseFilter?: (data: unknown) => unknown,
+  options?: {
+    learner?: AuthenticatedLearner;
+    enforceLearnerOwnership?: boolean;
+  }
 ): Promise<NextResponse> {
   try {
     let body: unknown = {};
@@ -92,6 +103,64 @@ async function forwardToBackend(
     // Normalize Backend Failures and Errors
     if ("success" in responseBody && responseBody.success === false) {
       responseBody.error = responseBody.message ?? "Unknown Backend Error 🔖";
+    }
+
+    if (
+      backendResponse.ok &&
+      options?.enforceLearnerOwnership &&
+      options?.learner &&
+      responseBody.data &&
+      typeof responseBody.data === "object"
+    ) {
+      const sessionObj = responseBody.data as Record<string, unknown>;
+      const examObj =
+        sessionObj.exam && typeof sessionObj.exam === "object"
+          ? (sessionObj.exam as Record<string, unknown>)
+          : null;
+
+      if (examObj) {
+        if (matchRecordOwner(examObj, options.learner) === false) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: "Forbidden: You are not authorized to access another learner's exam session.",
+            },
+            { status: 403 }
+          );
+        }
+        const examPathway = resolveRecordNclexPathway(examObj);
+        if (
+          options.learner.pathway &&
+          examPathway &&
+          examPathway !== options.learner.pathway
+        ) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: "Forbidden: Cross-pathway exam session access is not permitted.",
+            },
+            { status: 403 }
+          );
+        }
+      }
+
+      if (Array.isArray(sessionObj.examActions)) {
+        for (const action of sessionObj.examActions) {
+          if (
+            action &&
+            typeof action === "object" &&
+            matchRecordOwner(action as Record<string, unknown>, options.learner) === false
+          ) {
+            return NextResponse.json(
+              {
+                success: false,
+                error: "Forbidden: You are not authorized to access another learner's attempt history.",
+              },
+              { status: 403 }
+            );
+          }
+        }
+      }
     }
 
     // Apply strict NCLEX programme scope filtering if provided
@@ -218,7 +287,24 @@ export async function GET(req: NextRequest) {
     if (!sessionCheck.authenticated) {
       return sessionCheck.response!;
     }
-    return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/live`);
+    const dynamicExamMode = url.searchParams.get("dynamicExamMode");
+    return forwardToBackend(
+      req,
+      "GET",
+      `${BASE_ROUTE}/list/live`,
+      (params) => {
+        stripClientIdentityParams(params);
+      },
+      (data) =>
+        stripAnswerKeysFromExamSession(data, {
+          mode: dynamicExamMode,
+          requireServerTutorClaim: true,
+        }),
+      {
+        learner: sessionCheck.learner,
+        enforceLearnerOwnership: true,
+      }
+    );
   }
 
   if (fetchtype === "diy") {
@@ -226,7 +312,24 @@ export async function GET(req: NextRequest) {
     if (!sessionCheck.authenticated) {
       return sessionCheck.response!;
     }
-    return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/diy/live`);
+    const dynamicExamMode = url.searchParams.get("dynamicExamMode");
+    return forwardToBackend(
+      req,
+      "GET",
+      `${BASE_ROUTE}/list/diy/live`,
+      (params) => {
+        stripClientIdentityParams(params);
+      },
+      (data) =>
+        stripAnswerKeysFromExamSession(data, {
+          mode: dynamicExamMode,
+          requireServerTutorClaim: true,
+        }),
+      {
+        learner: sessionCheck.learner,
+        enforceLearnerOwnership: true,
+      }
+    );
   }
 
   return NextResponse.json(

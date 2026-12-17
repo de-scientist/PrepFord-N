@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
 import { verifyCatalogueMutationAuthorization } from "@/lib/auth/catalogueAuthorization";
+import { verifyLearnerSession, stripClientIdentityParams } from "@/lib/auth/learnerAuthorization";
+import { stripAnswerKeysFromSectionPayload } from "@/lib/security/assessmentIntegrity";
 
 export interface DynamicStrataResponse<T = unknown> {
   message?: string;
@@ -36,7 +38,11 @@ async function forwardToBackend(
     }
 
     const backendBaseUrl = getBackendBaseUrl();
-    const queryParams = method === "GET" ? new URL(req.url).searchParams.toString() : "";
+    const searchParams = new URL(req.url).searchParams;
+    if (method === "GET") {
+      stripClientIdentityParams(searchParams);
+    }
+    const queryParams = method === "GET" ? searchParams.toString() : "";
     const url = `${backendBaseUrl}${backendPath}${queryParams ? `?${queryParams}` : ""}`;
 
     console.log(`🌿 [${STRATA_NAME} Route] Forwarding ${method} To :`, url);
@@ -60,6 +66,23 @@ async function forwardToBackend(
       redirect: "manual",
     });
 
+    if (
+      backendResponse.status === 301 ||
+      backendResponse.status === 302 ||
+      backendResponse.status === 303 ||
+      backendResponse.status === 307 ||
+      backendResponse.status === 308 ||
+      backendResponse.type === "opaqueredirect"
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Unauthorized: Backend session redirect rejected.",
+        },
+        { status: 401 }
+      );
+    }
+
     const responseBody: DynamicStrataResponse = await backendResponse.json().catch(() => ({
       error: "Failed to Parse Backend Response ⚓",
     }));
@@ -70,6 +93,12 @@ async function forwardToBackend(
     }
 
     console.log("📌 Backend Response Status : ", backendResponse.status);
+
+    if (method === "GET" && backendResponse.ok && responseBody.data !== undefined) {
+      responseBody.data = stripAnswerKeysFromSectionPayload(
+        responseBody.data
+      ) as typeof responseBody.data;
+    }
 
     return NextResponse.json(responseBody, { status: backendResponse.status });
   } catch (err: unknown) {
@@ -106,22 +135,23 @@ export async function DELETE(req: NextRequest) {
 export async function GET(req: NextRequest) {
   const fetchtype = new URL(req.url).searchParams.get("fetchtype");
 
-  if (fetchtype === "absolute") {
-    return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/absolute`);
+  if (
+    fetchtype !== "absolute" &&
+    fetchtype !== "distinct" &&
+    fetchtype !== "relative"
+  ) {
+    return NextResponse.json(
+      { error: "Invalid Fetchtype" },
+      { status: 400 }
+    );
   }
 
-  if (fetchtype === "distinct") {
-    return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/distinct`);
+  const sessionCheck = await verifyLearnerSession(req);
+  if (!sessionCheck.authenticated) {
+    return sessionCheck.response!;
   }
 
-  if (fetchtype === "relative") {
-    return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/relative`);
-  }
-
-  return NextResponse.json(
-    { error: "Invalid Fetchtype" },
-    { status: 400 }
-  );
+  return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/${fetchtype}`);
 }
 
 // ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

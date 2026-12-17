@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
 import { verifyLearnerSession } from "@/lib/auth/learnerAuthorization";
+import { validateUpsertPayloadIntegrity } from "@/lib/security/assessmentIntegrity";
 
 export interface DynamicStrataResponse<T = unknown> {
   message?: string;
@@ -108,6 +109,14 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     if (!segment) {
       return NextResponse.json(
         { error: `Unknown actionGroup: ${actionGroup}` },
+        { status: 400 }
+      );
+    }
+
+    const integrityCheck = validateUpsertPayloadIntegrity(body, actionGroup);
+    if (!integrityCheck.valid) {
+      return NextResponse.json(
+        { success: false, error: integrityCheck.error },
         { status: 400 }
       );
     }

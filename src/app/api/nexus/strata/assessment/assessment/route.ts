@@ -69,7 +69,25 @@ async function forwardToBackend(
       method,
       headers,
       body: method !== "GET" ? JSON.stringify(body) : undefined,
+      redirect: "manual",
     });
+
+    if (
+      backendResponse.status === 301 ||
+      backendResponse.status === 302 ||
+      backendResponse.status === 303 ||
+      backendResponse.status === 307 ||
+      backendResponse.status === 308 ||
+      backendResponse.type === "opaqueredirect"
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Unauthorized: Backend session redirect rejected.",
+        },
+        { status: 401 }
+      );
+    }
 
     const responseBody: DynamicStrataResponse = await backendResponse.json().catch(() => ({
       error: "Failed to Parse Backend Response ⚓",
