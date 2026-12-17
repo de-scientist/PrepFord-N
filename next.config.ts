@@ -29,8 +29,10 @@ const nextConfig: NextConfig = {
       { source: "/sign-up", destination: "/auth/register" },
       { source: "/courses", destination: "/pages/entrance" },
       { source: "/cart", destination: "/pages/subscriptions" },
-      { source: "/study-guide", destination: "/pages/notes" },
-      { source: "/study-guide/:path*", destination: "/pages/notes" },
+      { source: "/blog", destination: "/pages/blogs" },
+      { source: "/blog/:path*", destination: "/pages/blogs" },
+      { source: "/privacy-policy", destination: "/pages/privacy-policy" },
+      { source: "/terms-and-conditions", destination: "/pages/terms-of-service" },
     ];
   },
   async headers() {
