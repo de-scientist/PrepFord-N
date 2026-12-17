@@ -2,6 +2,7 @@
 import './globals.css';
 import { Outfit } from 'next/font/google';
 import type { Metadata, Viewport } from 'next';
+import { SITE_URL } from '@/lib/config/siteLinks';
 import { LeftSidebarProvider } from '@/lib/contexts/panel/layout/includes/sidebar/LeftSidebarContext';
 import { RightSidebarProvider } from '@/lib/contexts/panel/layout/includes/sidebar/RightSidebarContext';
 import { ThemeProvider } from '@/lib/contexts/panel/layout/theme/PanelThemeContext';
@@ -16,6 +17,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'PrepFord NCLEX | NCLEX-RN & NCLEX-PN Exam Preparation',
     template: 'PrepFord NCLEX | %s',
@@ -23,6 +25,7 @@ export const metadata: Metadata = {
   description:
     'PrepFord NCLEX is a focused examination preparation platform for NCLEX-RN and NCLEX-PN candidates, built with clinical accuracy and transparent assessment at its core.',
   applicationName: 'PrepFord NCLEX',
+  manifest: '/manifest.webmanifest',
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
@@ -30,6 +33,7 @@ export const metadata: Metadata = {
       { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
       { url: '/prepford-logo.png', type: 'image/png' },
     ],
+    shortcut: ['/favicon.ico'],
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
 };
