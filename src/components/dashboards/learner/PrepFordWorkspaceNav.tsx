@@ -24,10 +24,12 @@ import {
   Sparkles,
   Target,
   User,
+  Users,
   X,
 } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import ThemeToggleButton from "@/components/common/ThemeToggleButton";
+import { useOptionalPrepFordAi } from "@/components/ai/PrepFordAiContext";
 import { getFrontendDataService } from "@/lib/frontend-data/service";
 import type {
   FrontendNotification,
@@ -47,6 +49,7 @@ const IS_DEV_MODE = process.env.NODE_ENV !== "production";
 export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
   const pathname = usePathname();
   const router = useRouter();
+  const ai = useOptionalPrepFordAi();
   const base = `/dashboards/${pathwaySlug}`;
   const isRn = pathwaySlug === "nclex-rn";
 
@@ -80,6 +83,7 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
     { label: "StandAlone", href: `${base}/vista/assessment/standalone`, icon: Target, group: "assessments" },
     { label: "Client Needs", href: `${base}/vista/client-needs`, icon: Layers, group: "core" },
     { label: "Performance", href: `${base}/vista/performance`, icon: BarChart3, group: "core" },
+    { label: "Community", href: `${base}/vista/community`, icon: Users, group: "core" },
     { label: "Study Library", href: `${base}/vista/study/hub`, icon: BookOpen, group: "study" },
     { label: "Flashcards", href: `${base}/vista/study/flashcards`, icon: Sparkles, group: "study" },
     { label: "Notes", href: `${base}/vista/study/notes`, icon: FileText, group: "study" },
@@ -159,8 +163,19 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
           )}
         </div>
 
-        {/* Right Controls: Theme, Learner Name, Notifications, Sign Out */}
+        {/* Right Controls: PrepFord AI, Theme, Learner Name, Notifications, Sign Out */}
         <div className="flex items-center gap-2">
+          {ai && (
+            <button
+              type="button"
+              onClick={() => ai.openAi()}
+              aria-label="Open PrepFord AI Companion"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A6265] px-2.5 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#193B42] cursor-pointer"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[#F5EDE2]" />
+              <span className="hidden sm:inline">PrepFord AI</span>
+            </button>
+          )}
           <ThemeToggleButton />
           {user && (
             <Link
