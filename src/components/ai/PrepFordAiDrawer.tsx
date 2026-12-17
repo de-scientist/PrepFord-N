@@ -56,6 +56,7 @@ export function PrepFordAiDrawer() {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [lastFailedPrompt, setLastFailedPrompt] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const executedActionIdsRef = useRef<Set<string>>(new Set());
@@ -65,7 +66,7 @@ export function PrepFordAiDrawer() {
   useEffect(() => {
     let active = true;
     const svc = getFrontendDataService();
-    svc.getActiveUser().then((u) => {
+    svc.getActiveUser().catch(() => null).then((u) => {
       if (!active) return;
       const resolvedId = u?.id || u?.email || `local_${pathway}`;
       setAccountId(resolvedId);
@@ -142,7 +143,13 @@ export function PrepFordAiDrawer() {
     if (!text || sending || !activeConversation) return;
 
     setErrorMsg(null);
+    setLastFailedPrompt(null);
     if (!overrideText) setInput("");
+
+    const priorHistory = activeConversation.messages.slice(-10).map((m) => ({
+      role: m.role,
+      content: m.content,
+    }));
 
     const userMsg: AiChatMessage = {
       id: `msg_${Date.now()}_u`,
@@ -157,7 +164,7 @@ export function PrepFordAiDrawer() {
 
     try {
       const sessionHeaders = renderSystemSessionHeaders() as Record<string, string>;
-      const res = await fetch("/api/ai/chat", {
+      const res = await fetch("/api/ai-tutor/chat", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -166,10 +173,7 @@ export function PrepFordAiDrawer() {
         body: JSON.stringify({
           message: text,
           pathway,
-          history: withUser.messages.slice(-10).map((m) => ({
-            role: m.role,
-            content: m.content,
-          })),
+          history: priorHistory,
           pageContext,
         }),
       });
@@ -194,6 +198,7 @@ export function PrepFordAiDrawer() {
       };
       updateConversation(appendMessageToConversation(withUser, assistantMsg));
     } catch (err) {
+      setLastFailedPrompt(text);
       setErrorMsg(
         err instanceof Error ? err.message : "Failed to reach PrepFord AI."
       );
@@ -499,10 +504,22 @@ export function PrepFordAiDrawer() {
           {errorMsg && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200"
+              className="flex items-start justify-between gap-2 rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{errorMsg}</span>
+              <div className="flex items-start gap-2">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{errorMsg}</span>
+              </div>
+              {lastFailedPrompt && (
+                <button
+                  type="button"
+                  onClick={() => sendMessage(lastFailedPrompt)}
+                  disabled={sending}
+                  className="shrink-0 rounded-lg border border-rose-300 bg-white px-2.5 py-1 text-[11px] font-bold text-rose-800 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-700 dark:bg-rose-900/50 dark:text-rose-100 cursor-pointer"
+                >
+                  Retry
+                </button>
+              )}
             </div>
           )}
 

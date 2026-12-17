@@ -125,21 +125,38 @@ export async function orchestratePrepFordAiMessage(
     throw new Error("Message cannot be empty.");
   }
 
-  const history = (input.history ?? [])
+  const rawHistory = (input.history ?? [])
     .slice(-10)
     .filter((m) => m.content && m.content.trim().length > 0)
     .map((m) => ({
       role: (m.role === "assistant" ? "model" : "user") as "user" | "model",
-      parts: [{ text: m.content.slice(0, 4000) }],
+      text: m.content.trim().slice(0, 4000),
     }));
 
-  const contents = [
-    ...history,
-    {
-      role: "user" as const,
-      parts: [{ text: trimmed.slice(0, 4000) }],
-    },
-  ];
+  // Avoid duplicating the current user message if the client already included it in history
+  const trimmedSliced = trimmed.slice(0, 4000);
+  const lastTurn = rawHistory[rawHistory.length - 1];
+  const turns =
+    lastTurn && lastTurn.role === "user" && lastTurn.text === trimmedSliced
+      ? rawHistory
+      : [...rawHistory, { role: "user" as const, text: trimmedSliced }];
+
+  // Gemini generateContent requires contents to start with a user turn and alternate roles
+  const firstUserIdx = turns.findIndex((t) => t.role === "user");
+  const normalizedTurns = firstUserIdx >= 0 ? turns.slice(firstUserIdx) : turns;
+
+  const contents: Array<{ role: "user" | "model"; parts: Array<{ text: string }> }> = [];
+  for (const turn of normalizedTurns) {
+    const prev = contents[contents.length - 1];
+    if (prev && prev.role === turn.role) {
+      prev.parts[0].text = `${prev.parts[0].text}\n\n${turn.text}`.slice(0, 4000);
+    } else {
+      contents.push({
+        role: turn.role,
+        parts: [{ text: turn.text }],
+      });
+    }
+  }
 
   const systemInstruction = buildSystemInstruction(
     input.pathway,
