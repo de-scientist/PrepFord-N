@@ -12,7 +12,8 @@ import type {
   FrontendSubject,
   PathwaySlug,
 } from "@/lib/frontend-data/types";
-import { DevSimulationBanner, LoadingCardSkeleton } from "@/components/ui/state-views";
+import { DevSimulationBanner, ErrorState, LoadingCardSkeleton } from "@/components/ui/state-views";
+import Link from "next/link";
 import { FrontendExamRunner } from "./FrontendExamRunner";
 
 export function StandAloneWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
@@ -21,6 +22,7 @@ export function StandAloneWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug 
   const searchParams = useSearchParams();
 
   const [loading, setLoading] = useState(true);
+  const [providerError, setProviderError] = useState<string | null>(null);
   const [questions, setQuestions] = useState<FrontendQuestion[]>([]);
   const [subjects, setSubjects] = useState<FrontendSubject[]>([]);
   const [history, setHistory] = useState<FrontendAssessmentAttempt[]>([]);
@@ -35,16 +37,26 @@ export function StandAloneWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug 
 
   const loadData = useCallback(async () => {
     setLoading(true);
-    const svc = getFrontendDataService();
-    const [q, s, h] = await Promise.all([
-      svc.listQuestions(pathway),
-      svc.listSubjects(pathway),
-      svc.listAttempts(pathway, "standalone"),
-    ]);
-    setQuestions(q);
-    setSubjects(s);
-    setHistory(h);
-    setLoading(false);
+    setProviderError(null);
+    try {
+      const svc = getFrontendDataService();
+      const [q, s, h] = await Promise.all([
+        svc.listQuestions(pathway),
+        svc.listSubjects(pathway),
+        svc.listAttempts(pathway, "standalone"),
+      ]);
+      setQuestions(q);
+      setSubjects(s);
+      setHistory(h);
+    } catch (err) {
+      setProviderError(
+        err instanceof Error
+          ? err.message
+          : "Live assessment provider is currently unavailable."
+      );
+    } finally {
+      setLoading(false);
+    }
   }, [pathway]);
 
   useEffect(() => {
@@ -69,6 +81,26 @@ export function StandAloneWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug 
     return (
       <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
         <LoadingCardSkeleton rows={4} />
+      </div>
+    );
+  }
+
+  if (providerError) {
+    return (
+      <div className="mx-auto max-w-5xl space-y-4 px-4 py-6 sm:px-6">
+        <ErrorState
+          title="Live StandAlone Assessment Provider Unavailable"
+          description={`${providerError} Simulated development questions are disabled in production to preserve assessment integrity.`}
+          onRetry={loadData}
+        />
+        <div className="text-center">
+          <Link
+            href={`/dashboards/${pathwaySlug}/vista/assessment/exams/distinct/overview`}
+            className="inline-flex items-center rounded-xl bg-[#142B4A] px-4 py-2 text-xs font-bold text-white hover:bg-[#1e3d68] dark:bg-teal-600"
+          >
+            Go to Live {profile.displayName} Exams
+          </Link>
+        </div>
       </div>
     );
   }

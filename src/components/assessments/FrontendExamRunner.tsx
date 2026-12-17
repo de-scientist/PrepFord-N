@@ -301,7 +301,7 @@ export function FrontendExamRunner({
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900 dark:bg-amber-950/60 dark:text-amber-200">
                 <FlaskConical className="h-3.5 w-3.5" />
-                Simulated {mode.toUpperCase()} Outcome (Dev Mode)
+                Simulated {mode.toUpperCase()} Outcome (Client-Scored Practice — Not Official NCLEX)
               </span>
               <h2 className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
                 {submittedAttempt.title}

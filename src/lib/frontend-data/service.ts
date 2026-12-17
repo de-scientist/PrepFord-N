@@ -4,23 +4,61 @@ import {
   computeReadinessTier,
   selectNextSimulatedCatQuestion,
 } from "./devFixtureProvider";
-import type { FrontendDataProvider } from "./provider";
+import {
+  LiveBackendUnavailableProvider,
+  LiveProviderUnavailableError,
+} from "./liveGuardProvider";
+import type { FrontendDataProvider, ProviderCapabilities } from "./provider";
 import type { NclexPathwayId, PathwaySlug } from "./types";
 
-export { applySm2Rating, computeReadinessTier, selectNextSimulatedCatQuestion };
+export {
+  applySm2Rating,
+  computeReadinessTier,
+  selectNextSimulatedCatQuestion,
+  LiveBackendUnavailableProvider,
+  LiveProviderUnavailableError,
+};
 
-let activeProvider: FrontendDataProvider = new DevFixtureProvider();
+/**
+ * Simulated fixture providers are strictly restricted to non-production environments.
+ * Production builds cannot enable DevFixtureProvider via environment flags or fallbacks.
+ */
+export function isSimulatedModeAllowed(nodeEnv: string | undefined = process.env.NODE_ENV): boolean {
+  return nodeEnv !== "production";
+}
+
+export function createDefaultFrontendDataProvider(
+  nodeEnv: string | undefined = process.env.NODE_ENV
+): FrontendDataProvider {
+  return isSimulatedModeAllowed(nodeEnv)
+    ? new DevFixtureProvider()
+    : new LiveBackendUnavailableProvider();
+}
+
+let activeProvider: FrontendDataProvider = createDefaultFrontendDataProvider();
 
 /**
  * Application-layer data service facade.
  * Components import `getFrontendDataService()` instead of touching fixtures or HTTP directly.
- * Swapping to a future real backend requires only calling `setFrontendDataProvider(backendAdapter)`.
+ * In production, simulated providers are rejected and cannot become the active provider.
  */
 export function getFrontendDataService(): FrontendDataProvider {
   return activeProvider;
 }
 
-export function setFrontendDataProvider(provider: FrontendDataProvider): void {
+export function getProviderCapabilities(): ProviderCapabilities {
+  return activeProvider.capabilities;
+}
+
+export function setFrontendDataProvider(
+  provider: FrontendDataProvider,
+  nodeEnv: string | undefined = process.env.NODE_ENV
+): void {
+  if (!isSimulatedModeAllowed(nodeEnv) && provider.isSimulated) {
+    throw new Error(
+      "Security policy violation: Simulated DevFixtureProvider cannot be activated in production."
+    );
+  }
   activeProvider = provider;
 }
 

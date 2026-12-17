@@ -20,15 +20,25 @@ import type {
   Sm2Rating,
 } from "./types";
 
+export interface ProviderCapabilities {
+  readonly simulatedAssessment: boolean;
+  readonly liveQuestionDelivery: boolean;
+  readonly serverAuthoritativeScoring: boolean;
+  readonly persistentAttemptStorage: boolean;
+  readonly authoritativeResultRetrieval: boolean;
+}
+
 /**
  * Decoupled Frontend Data Provider Contract.
  * UI components consume Application Services -> FrontendDataProvider.
  * During Phase K (backend paused), DevFixtureProvider implements this contract.
- * Future backend integration only requires swapping the provider implementation.
+ * In production, simulated providers are isolated and disallowed; live backend
+ * providers must explicitly declare their server-authoritative capabilities.
  */
 export interface FrontendDataProvider {
   readonly providerName: string;
   readonly isSimulated: boolean;
+  readonly capabilities: ProviderCapabilities;
 
   // Auth & Profile (Dev adapter)
   getActiveUser(): Promise<FrontendUserProfile | null>;

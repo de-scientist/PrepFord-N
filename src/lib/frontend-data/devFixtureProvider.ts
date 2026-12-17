@@ -12,7 +12,7 @@ import {
   DEV_USER_PROFILES,
   DEV_VIDEOS,
 } from "./devFixtures";
-import type { FrontendDataProvider } from "./provider";
+import type { FrontendDataProvider, ProviderCapabilities } from "./provider";
 import type {
   AssessmentMode,
   DevUserRole,
@@ -150,6 +150,13 @@ export function applySm2Rating(card: FrontendFlashcard, rating: Sm2Rating): Fron
 export class DevFixtureProvider implements FrontendDataProvider {
   readonly providerName = "PrepFord DevFixtureProvider (Phase K Frontend-Only)";
   readonly isSimulated = true;
+  readonly capabilities: ProviderCapabilities = {
+    simulatedAssessment: true,
+    liveQuestionDelivery: false,
+    serverAuthoritativeScoring: false,
+    persistentAttemptStorage: false,
+    authoritativeResultRetrieval: false,
+  };
   private memoryState: DevDemoState | null = null;
 
   private loadState(): DevDemoState {
