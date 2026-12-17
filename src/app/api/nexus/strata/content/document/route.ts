@@ -17,8 +17,8 @@ export interface DynamicStrataResponse<T = unknown> {
   success?: boolean;
 }
 
-const STRATA_NAME = "document";
-const BASE_ROUTE = `/api/castoline/strata/${STRATA_NAME}`;
+const STRATA_NAME = "contents";
+const BASE_ROUTE = `/api/castoline/nexus/${STRATA_NAME}`;
 
 /**
  * Strips raw backend host/IP URLs from document payloads so private backend origins

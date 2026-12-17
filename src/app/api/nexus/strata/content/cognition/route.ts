@@ -10,8 +10,8 @@ export interface DynamicStrataResponse<T = unknown> {
   success?: boolean;
 }
 
-const STRATA_NAME = "cognition";
-const BASE_ROUTE = `/api/castoline/strata/${STRATA_NAME}`;
+const STRATA_NAME = "contents";
+const BASE_ROUTE = `/api/castoline/nexus/${STRATA_NAME}`;
 
 async function forwardToBackend(
   req: NextRequest,
