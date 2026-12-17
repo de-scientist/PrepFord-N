@@ -61,12 +61,26 @@ export function KpiCard({
   );
 }
 
+const CHART_MARGIN = { top: 10, right: 16, left: -12, bottom: 0 };
+const TOOLTIP_CONTENT_STYLE = {
+  borderRadius: "12px",
+  border: "1px solid #cbd5e1",
+  fontSize: "12px",
+};
+
 export function PerformanceTrendAreaChart({
   data,
 }: {
   data: { label: string; score: number; mode: string }[];
 }) {
-  if (data.length === 0) {
+  const serialized = JSON.stringify(data);
+  const stableData = React.useMemo(
+    () => data,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [serialized]
+  );
+
+  if (stableData.length === 0) {
     return (
       <div className="flex h-60 items-center justify-center text-sm text-slate-500 dark:text-slate-400">
         Complete an assessment to view longitudinal score trends.
@@ -77,7 +91,7 @@ export function PerformanceTrendAreaChart({
   return (
     <div className="h-64 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 10, right: 16, left: -12, bottom: 0 }}>
+        <AreaChart data={stableData} margin={CHART_MARGIN}>
           <defs>
             <linearGradient id="prepfordScoreGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="5%" stopColor="#0F766E" stopOpacity={0.35} />
@@ -87,13 +101,7 @@ export function PerformanceTrendAreaChart({
           <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" strokeOpacity={0.25} />
           <XAxis dataKey="label" tick={{ fontSize: 12 }} stroke="#64748b" />
           <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} stroke="#64748b" unit="%" />
-          <Tooltip
-            contentStyle={{
-              borderRadius: "12px",
-              border: "1px solid #cbd5e1",
-              fontSize: "12px",
-            }}
-          />
+          <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
           <Area
             type="monotone"
             dataKey="score"
@@ -108,33 +116,46 @@ export function PerformanceTrendAreaChart({
   );
 }
 
+const BAR_RADIUS: [number, number, number, number] = [6, 6, 0, 0];
+const AXIS_TICK = { fontSize: 12 };
+
+function formatClientNeedsTooltip(
+  value: unknown,
+  _name: unknown,
+  item: { payload?: { unassessed?: boolean; name?: string } }
+) {
+  const payload = item?.payload;
+  if (payload?.unassessed) return ["Not yet assessed", payload.name ?? ""];
+  return [`${value}%`, payload?.name ?? "Mastery"];
+}
+
 export function ClientNeedsBarChart({
   data,
 }: {
   data: { code: string; name: string; score: number | null }[];
 }) {
-  const chartData = data.map((d) => ({
-    code: d.code,
-    name: d.name,
-    score: d.score ?? 10,
-    unassessed: d.score === null,
-  }));
+  const serialized = JSON.stringify(data);
+  const chartData = React.useMemo(
+    () =>
+      data.map((d) => ({
+        code: d.code,
+        name: d.name,
+        score: d.score ?? 10,
+        unassessed: d.score === null,
+      })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [serialized]
+  );
 
   return (
     <div className="h-64 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={chartData} margin={{ top: 10, right: 16, left: -12, bottom: 0 }}>
+        <BarChart data={chartData} margin={CHART_MARGIN}>
           <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" strokeOpacity={0.25} />
-          <XAxis dataKey="code" tick={{ fontSize: 12 }} stroke="#64748b" />
-          <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} stroke="#64748b" unit="%" />
-          <Tooltip
-            formatter={(value, _name, item) => {
-              const payload = item?.payload as { unassessed?: boolean; name?: string } | undefined;
-              if (payload?.unassessed) return ["Not yet assessed", payload.name ?? ""];
-              return [`${value}%`, payload?.name ?? "Mastery"];
-            }}
-          />
-          <Bar dataKey="score" radius={[6, 6, 0, 0]}>
+          <XAxis dataKey="code" tick={AXIS_TICK} stroke="#64748b" />
+          <YAxis domain={[0, 100]} tick={AXIS_TICK} stroke="#64748b" unit="%" />
+          <Tooltip formatter={formatClientNeedsTooltip} />
+          <Bar dataKey="score" radius={BAR_RADIUS}>
             {chartData.map((entry) => (
               <Cell
                 key={entry.code}
@@ -163,7 +184,12 @@ export function ScoreDistributionChart({
 }: {
   data: { name: string; value: number }[];
 }) {
-  const nonZero = data.filter((d) => d.value > 0);
+  const serialized = JSON.stringify(data);
+  const nonZero = React.useMemo(
+    () => data.filter((d) => d.value > 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [serialized]
+  );
   if (nonZero.length === 0) {
     return (
       <div className="flex h-56 items-center justify-center text-sm text-slate-500 dark:text-slate-400">
