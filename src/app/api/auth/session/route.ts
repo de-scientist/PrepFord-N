@@ -5,7 +5,7 @@ import { getSiteHeaders } from "@/lib/config/siteHeaders";
 export async function GET(request: Request) {
   try {
     const backendBaseUrl = getBackendBaseUrl();
-    const backendUrl = `${backendBaseUrl}/api/castoline/auth/system/user`;
+    const backendUrl = `${backendBaseUrl}/api/castoline/system/user/list/current`;
 
     //  EXTRACT SESSION HEADERS FIRST
     const castoLine = request.headers.get("x-casto-line");
@@ -78,8 +78,17 @@ export async function GET(request: Request) {
     }
 
     try {
-      const data = JSON.parse(trimmed);
-      return NextResponse.json(data, { status: 200 });
+      const data = JSON.parse(trimmed) as Record<string, unknown>;
+      const hasUserPayload = Boolean(
+        data &&
+          typeof data === "object" &&
+          (data.user || data.data || data.id || data.guidId || data.email)
+      );
+      const loggedIn =
+        typeof data.logged_in === "boolean"
+          ? data.logged_in
+          : data.success !== false && hasUserPayload;
+      return NextResponse.json({ ...data, logged_in: loggedIn }, { status: 200 });
     } catch {
       return NextResponse.json(
         { logged_in: false, error: "Malformed backend response" },

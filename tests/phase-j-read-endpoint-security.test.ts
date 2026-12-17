@@ -52,7 +52,7 @@ test("Phase J (PKG-01): Subscription packages GET rejects anonymous and invalid 
       if (urlStr.includes("/subscription/packages/")) {
         backendPackageCalled = true;
       }
-      if (urlStr.includes("/api/castoline/auth/system/user")) {
+      if (urlStr.includes("/api/castoline/system/user/list/current")) {
         return new Response(null, {
           status: 302,
           headers: { Location: "/web/restoration/lost" },
@@ -96,7 +96,7 @@ test("Phase J (PKG-02): Subscription packages GET enforces learner ownership, pr
   await withMockFetch(
     async (url, init) => {
       const urlStr = String(url);
-      if (urlStr.includes("/api/castoline/auth/system/user")) {
+      if (urlStr.includes("/api/castoline/system/user/list/current")) {
         return new Response(
           JSON.stringify({
             id: 101,
@@ -212,7 +212,7 @@ test("Phase J (PKG-03): Subscription packages POST requires verified learner ses
   await withMockFetch(
     async (url) => {
       const urlStr = String(url);
-      if (urlStr.includes("/api/castoline/auth/system/user")) {
+      if (urlStr.includes("/api/castoline/system/user/list/current")) {
         return new Response(
           JSON.stringify({ id: 101, email: "learner.a@prepford.test", role: "learner" }),
           { status: 200, headers: { "Content-Type": "application/json" } }
@@ -295,7 +295,7 @@ test("Phase J (RES-01): Assessment results GET filters fetchtype=absolute users[
   await withMockFetch(
     async (url, init) => {
       const urlStr = String(url);
-      if (urlStr.includes("/api/castoline/auth/system/user")) {
+      if (urlStr.includes("/api/castoline/system/user/list/current")) {
         return new Response(
           JSON.stringify({
             id: 42,
@@ -415,7 +415,7 @@ test("Phase J (RES-02): Assessment results GET fails closed on backend 302 redir
   await withMockFetch(
     async (url) => {
       const urlStr = String(url);
-      if (urlStr.includes("/api/castoline/auth/system/user")) {
+      if (urlStr.includes("/api/castoline/system/user/list/current")) {
         return new Response(
           JSON.stringify({ id: 42, email: "rn42@prepford.test", role: "learner" }),
           { status: 200, headers: { "Content-Type": "application/json" } }
@@ -495,7 +495,7 @@ test("Phase J (ADJ-02): System user GET requires learner session for current and
   await withMockFetch(
     async (url) => {
       const urlStr = String(url);
-      if (urlStr.includes("/api/castoline/auth/system/user")) {
+      if (urlStr.includes("/api/castoline/system/user/list/current")) {
         return new Response(
           JSON.stringify({ id: 42, email: "rn42@prepford.test", role: "learner" }),
           { status: 200, headers: { "Content-Type": "application/json" } }
@@ -571,7 +571,7 @@ test("Phase J (LOG-J-01): Hardened BFF read routes never log session tokens, PII
     await withMockFetch(
       async (url) => {
         const urlStr = String(url);
-        if (urlStr.includes("/api/castoline/auth/system/user")) {
+        if (urlStr.includes("/api/castoline/system/user/list/current")) {
           return new Response(
             JSON.stringify({ id: 42, email: "secret-learner@prepford.test", role: "learner" }),
             { status: 200, headers: { "Content-Type": "application/json" } }

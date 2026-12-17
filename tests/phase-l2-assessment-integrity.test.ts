@@ -178,7 +178,7 @@ test("Phase L.2 (KEY-01): exam?fetchtype=live strips answer keys, rationales, an
   await withMockFetch(
     async (url) => {
       const urlStr = String(url);
-      if (urlStr.includes("/api/castoline/auth/system/user")) {
+      if (urlStr.includes("/api/castoline/system/user/list/current")) {
         return makeLearnerAuthResponse("NCLEX_RN");
       }
       return new Response(JSON.stringify(makeSampleExamSessionPayload({ submitted: false })), {
@@ -245,7 +245,7 @@ test("Phase L.2 (KEY-03): question?fetchtype=absolute requires auth and strips a
   await withMockFetch(
     async (url) => {
       const urlStr = String(url);
-      if (urlStr.includes("/api/castoline/auth/system/user")) {
+      if (urlStr.includes("/api/castoline/system/user/list/current")) {
         return makeLearnerAuthResponse("NCLEX_RN");
       }
       return new Response(
@@ -282,7 +282,7 @@ test("Phase L.2 (SCORE-01): exam/upserts rejects client-forged score, correctnes
   await withMockFetch(
     async (url) => {
       const urlStr = String(url);
-      if (urlStr.includes("/api/castoline/auth/system/user")) {
+      if (urlStr.includes("/api/castoline/system/user/list/current")) {
         return makeLearnerAuthResponse("NCLEX_RN");
       }
       backendUpsertCalled = true;
@@ -331,7 +331,7 @@ test("Phase L.2 (SATA-01): exam/upserts enforces server-side SATA validation for
   await withMockFetch(
     async (url) => {
       const urlStr = String(url);
-      if (urlStr.includes("/api/castoline/auth/system/user")) {
+      if (urlStr.includes("/api/castoline/system/user/list/current")) {
         return makeLearnerAuthResponse("NCLEX_RN");
       }
       backendUpsertCalled = true;
@@ -426,7 +426,7 @@ test("Phase L.2 (ISO-01): RN/PN results enforce pathway isolation and BFF assess
   await withMockFetch(
     async (url) => {
       const urlStr = String(url);
-      if (urlStr.includes("/api/castoline/auth/system/user")) {
+      if (urlStr.includes("/api/castoline/system/user/list/current")) {
         return makeLearnerAuthResponse("NCLEX_PN");
       }
       return new Response(JSON.stringify({ success: true, data: { items: [] } }), { status: 200 });

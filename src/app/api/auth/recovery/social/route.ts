@@ -41,12 +41,24 @@ export async function POST(req: NextRequest) {
     // Parse incoming request body
     const body: SocialRecoveryRequest = await req.json();
 
-    // Build full backend URL for social recovery endpoint - defined at backend\app\routers.py plus the prefix in main.py
-    const backendBaseUrl = getBackendBaseUrl(); // e.g., "http://127.0.0.1:8000"
-    const backendUrl = `${backendBaseUrl}/api/castoline/auth/recovery/social`;
+    const backendBaseUrl = getBackendBaseUrl();
+    const stepConfig: Record<
+      SocialRecoveryRequest["step"],
+      { method: "POST" | "PUT" | "DELETE"; path: string }
+    > = {
+      request: { method: "POST", path: "/api/castoline/strata/support/social/store" },
+      verify: { method: "PUT", path: "/api/castoline/strata/support/social/update" },
+      reset: { method: "DELETE", path: "/api/castoline/strata/support/social/delete" },
+    };
+    const target = stepConfig[body.step];
+    if (!target) {
+      return NextResponse.json({ error: "Invalid recovery step." }, { status: 400 });
+    }
+    const backendUrl = `${backendBaseUrl}${target.path}`;
 
     // Log sanitized diagnostics (never log passwords, PINs, recovery codes, or raw response bodies)
-    console.log("💡 [recovery/social route] Forwarding POST request to:", backendUrl, {
+    console.log("💡 [recovery/social route] Forwarding request to:", backendUrl, {
+      method: target.method,
       step: body.step,
       context: body.context,
       hasEmail: Boolean(body.email),
@@ -54,7 +66,7 @@ export async function POST(req: NextRequest) {
 
     // Forward request to the actual backend (never follow redirects with credentials)
     const backendResponse = await fetch(backendUrl, {
-      method: "POST",
+      method: target.method,
       headers: {
         "Content-Type": "application/json",
         ...(await getSiteHeaders()),

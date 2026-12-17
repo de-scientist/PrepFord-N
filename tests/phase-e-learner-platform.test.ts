@@ -87,7 +87,7 @@ test("Phase E (ISO-02): Assessment results BFF strictly isolates RN vs PN analyt
   await withMockFetch(
     async (url) => {
       const urlStr = String(url);
-      if (urlStr.includes("/api/castoline/auth/system/user")) {
+      if (urlStr.includes("/api/castoline/system/user/list/current")) {
         return new Response(
           JSON.stringify({ id: 42, email: "rn@prepford.test", role: "learner" }),
           { status: 200, headers: { "Content-Type": "application/json" } }
@@ -285,7 +285,7 @@ test("Phase E (LAUNCH-01): DIY launcher enforces authentication, pathway validat
   await withMockFetch(
     async (url) => {
       const urlStr = String(url);
-      if (urlStr.includes("/api/castoline/auth/system/user")) {
+      if (urlStr.includes("/api/castoline/system/user/list/current")) {
         return new Response(JSON.stringify({ id: 10, role: "learner" }), { status: 200 });
       }
       // Simulate backend subscription gate (403)
@@ -353,7 +353,7 @@ test("Phase E (STUDY-01): Document BFF enforces admin auth on mutations, pathway
   await withMockFetch(
     async (url) => {
       const urlStr = String(url);
-      if (urlStr.includes("/api/castoline/auth/system/user")) {
+      if (urlStr.includes("/api/castoline/system/user/list/current")) {
         return new Response(JSON.stringify({ id: 5, role: "learner" }), { status: 200 });
       }
       return new Response(

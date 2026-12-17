@@ -57,7 +57,7 @@ export async function verifyLearnerSession(
     const siteHeaders = await getSiteHeaders();
 
     const verifyResponse = await fetch(
-      `${backendBaseUrl}/api/castoline/auth/system/user`,
+      `${backendBaseUrl}/api/castoline/system/user/list/current`,
       {
         method: "GET",
         headers: {

@@ -256,7 +256,7 @@ test("SEC-03: Catalogue mutation routes enforce authentication, role check, payl
 
     // 3. Authenticated non-admin learner -> 403 Forbidden
     globalThis.fetch = async (url) => {
-      if (String(url).includes("/api/castoline/auth/system/user")) {
+      if (String(url).includes("/api/castoline/system/user/list/current")) {
         return new Response(
           JSON.stringify({
             id: 42,
@@ -290,7 +290,7 @@ test("SEC-03: Catalogue mutation routes enforce authentication, role check, payl
 
     // 4. Authorized administrator -> authorized: true
     globalThis.fetch = async (url) => {
-      if (String(url).includes("/api/castoline/auth/system/user")) {
+      if (String(url).includes("/api/castoline/system/user/list/current")) {
         return new Response(
           JSON.stringify({
             id: 1,

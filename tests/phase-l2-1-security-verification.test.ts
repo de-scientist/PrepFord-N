@@ -168,7 +168,7 @@ function makeRichExamSession(overrides?: {
 test("Phase L.2.1 (TUTOR-01): ?dynamicExamMode=tutor CANNOT unlock answer keys when server session selectedMode is Exam", async () => {
   await withMockFetch(
     async (url) => {
-      if (String(url).includes("/api/castoline/auth/system/user")) {
+      if (String(url).includes("/api/castoline/system/user/list/current")) {
         return makeLearnerAuthResponse("NCLEX_RN");
       }
       return new Response(
@@ -219,7 +219,7 @@ test("Phase L.2.1 (TUTOR-02): server-authorized Tutor session preserves answer k
 
   await withMockFetch(
     async (url) => {
-      if (String(url).includes("/api/castoline/auth/system/user")) {
+      if (String(url).includes("/api/castoline/system/user/list/current")) {
         return makeLearnerAuthResponse("NCLEX_RN");
       }
       return new Response(JSON.stringify({ success: true, data: tutorSession }), {
@@ -293,7 +293,7 @@ test("Phase L.2.1 (KEY-04): section and question routes strip nested answer keys
   await withMockFetch(
     async (url) => {
       const urlStr = String(url);
-      if (urlStr.includes("/api/castoline/auth/system/user")) {
+      if (urlStr.includes("/api/castoline/system/user/list/current")) {
         return makeLearnerAuthResponse("NCLEX_RN");
       }
       capturedUrl = urlStr;
@@ -363,7 +363,7 @@ test("Phase L.2.1 (OWN-01): exam?fetchtype=live rejects another learner's sessio
   // Another learner owns the exam
   await withMockFetch(
     async (url) => {
-      if (String(url).includes("/api/castoline/auth/system/user")) {
+      if (String(url).includes("/api/castoline/system/user/list/current")) {
         return makeLearnerAuthResponse("NCLEX_RN", 404, "learner-404");
       }
       return new Response(
@@ -482,7 +482,7 @@ test("Phase L.2.1 (SCORE-02): nested forged fields and malformed SATA payloads a
   let backendCalled = false;
   await withMockFetch(
     async (url) => {
-      if (String(url).includes("/api/castoline/auth/system/user")) {
+      if (String(url).includes("/api/castoline/system/user/list/current")) {
         return makeLearnerAuthResponse("NCLEX_PN");
       }
       backendCalled = true;

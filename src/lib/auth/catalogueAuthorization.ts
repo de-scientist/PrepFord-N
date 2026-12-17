@@ -74,7 +74,7 @@ export async function verifyCatalogueMutationAuthorization(
     const backendBaseUrl = getBackendBaseUrl();
     const siteHeaders = await getSiteHeaders();
 
-    const verifyResponse = await fetch(`${backendBaseUrl}/api/castoline/auth/system/user`, {
+    const verifyResponse = await fetch(`${backendBaseUrl}/api/castoline/system/user/list/current`, {
       method: "GET",
       headers: {
         ...siteHeaders,
@@ -117,8 +117,14 @@ export async function verifyCatalogueMutationAuthorization(
       };
     }
 
-    const userData = await verifyResponse.json().catch(() => null);
-    if (!userData) {
+    const rawParsed = await verifyResponse.json().catch(() => null);
+    const userData =
+      rawParsed && typeof rawParsed === "object"
+        ? ((rawParsed as Record<string, unknown>).user ??
+            (rawParsed as Record<string, unknown>).data ??
+            rawParsed)
+        : null;
+    if (!userData || typeof userData !== "object") {
       return {
         authorized: false,
         response: NextResponse.json(
