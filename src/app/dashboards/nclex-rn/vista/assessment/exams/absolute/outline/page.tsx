@@ -15,16 +15,16 @@ import { useMemo } from "react";  // For Random Quote Memoization
 
 // ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-const VISTA_STRATA_PANEL = "exams";
+const VISTA_STRATA_PANEL = "nclex-rn";
 const VISTA_STRATA_LEVEL = "Exams";
 const VISTA_STRATA_NAME = "Exam";
 const VISTA_STRATA_GROUP = "assessment";
-const VISTA_CHILD_LEVEL = "Sections";  // For Distinct Child Redirection
+const VISTA_CHILD_LEVEL = "Exam";  // For Live Child Redirection
 const VISTA_DEFAULT_PERPAGE_LIST = 12;
 const VISTA_STRATA = VISTA_STRATA_LEVEL.toLocaleLowerCase();
 const VISTA_CHILD_STRATA = VISTA_CHILD_LEVEL.toLocaleLowerCase();
-const BASE_CHILD_ROUTE = `/dashboards/${VISTA_STRATA_PANEL}/vista/strata/${VISTA_STRATA_GROUP}/learning/${VISTA_CHILD_STRATA}`;
-const BASE_TOGGLE_ROUTE = `/dashboards/${VISTA_STRATA_PANEL}/vista/strata/${VISTA_STRATA_GROUP}/learning/${VISTA_STRATA}`;
+const BASE_CHILD_ROUTE = `/web/${VISTA_STRATA_PANEL}/vista/${VISTA_CHILD_STRATA}`;
+const BASE_TOGGLE_ROUTE = `/dashboards/${VISTA_STRATA_PANEL}/vista/${VISTA_STRATA_GROUP}/${VISTA_STRATA}`;
 
 // ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // Main Component
@@ -102,7 +102,7 @@ export default function SubCategoriesPage() {
     const identifier = row.guidId ?? row.id;
 
     router.push(
-      `${BASE_CHILD_ROUTE}/distinct/outline?identifier=${identifier}`
+      `${BASE_CHILD_ROUTE}/generic?mode=Practice&identifier=${identifier}`
     );
   };
 

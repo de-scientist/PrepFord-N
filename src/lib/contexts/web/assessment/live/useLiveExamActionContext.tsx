@@ -233,10 +233,11 @@ export function LiveExamActionProvider({
     setSubmitStatus(status);
     setSubmitMessage(message ?? null);
     if (status !== "saving") {
+      const durationMs = status === "error" ? 5000 : 1200;
       submitToastTimer.current = setTimeout(() => {
         setSubmitStatus("idle");
         setSubmitMessage(null);
-      }, 500); // Toast Duration 
+      }, durationMs); // Toast Duration
     }
   }, []);
 
@@ -427,7 +428,15 @@ export function LiveExamActionProvider({
   const getAnswer = useCallback((questionId: number) => answers[questionId], [answers]);
   const clearAnswers = useCallback(() => dispatch({ type: "CLEAR" }), []);
   const answeredCount = useMemo(
-    () => Object.values(answers).filter((a) => a.answer !== null && a.answer !== undefined && a.answer !== "").length,
+    () =>
+      Object.values(answers).filter(
+        (a) =>
+          a.answer !== null &&
+          a.answer !== undefined &&
+          a.answer !== "" &&
+          !a.dirty &&
+          !a.error
+      ).length,
     [answers]
   );
 
