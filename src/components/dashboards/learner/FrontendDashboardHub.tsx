@@ -275,11 +275,11 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
       {/* Core KPI Grid */}
       <section aria-label="Performance overview" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
-          label="Simulated Readiness"
+          label={getFrontendDataService().isSimulated ? "Simulated Readiness" : "Readiness Tier"}
           value={stats.readinessTier ?? "Not Assessed"}
           subtext={
             stats.latestRat
-              ? `Latest RAT: ${stats.latestRat.scorePercent}% (Dev Simulation)`
+              ? `Latest RAT: ${stats.latestRat.scorePercent}%${getFrontendDataService().isSimulated ? " (Dev Simulation)" : ""}`
               : "Complete a RAT to compute tier"
           }
           icon={<Award className="h-5 w-5" />}
@@ -288,7 +288,11 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
         <KpiCard
           label="Average Score"
           value={stats.avgScore !== null ? `${stats.avgScore}%` : "—"}
-          subtext={`${attempts.length} recorded simulated attempts`}
+          subtext={
+            getFrontendDataService().isSimulated
+              ? `${attempts.length} recorded simulated attempts`
+              : `${attempts.length} recorded ${attempts.length === 1 ? "attempt" : "attempts"}`
+          }
           icon={<TrendingUp className="h-5 w-5" />}
           tone="navy"
         />
@@ -404,7 +408,9 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
                 Performance Trajectory
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Simulated score trend across CAT, RAT & StandAlone attempts
+                {getFrontendDataService().isSimulated
+                  ? "Simulated score trend across CAT, RAT & StandAlone attempts"
+                  : "Score trend across CAT, RAT & StandAlone attempts"}
               </p>
             </div>
             <Link
@@ -478,6 +484,10 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
                   </Link>
                 </div>
               ))
+            ) : attempts.length === 0 ? (
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-300">
+                Complete a CAT, RAT, or StandAlone assessment to identify priority study areas.
+              </div>
             ) : (
               <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 text-xs text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-200">
                 <CheckCircle2 className="mb-1 h-4 w-4" />
@@ -502,7 +512,12 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
             Recent Assessment Activity
           </h2>
           <div className="mt-4 space-y-2.5">
-            {attempts.slice(0, 4).map((a) => (
+            {attempts.length === 0 ? (
+              <p className="rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-4 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
+                No recent assessment attempts recorded yet.
+              </p>
+            ) : (
+              attempts.slice(0, 4).map((a) => (
               <div
                 key={a.id}
                 className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/40"
@@ -520,7 +535,8 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
                   {a.scorePercent}%
                 </span>
               </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
 
