@@ -23,7 +23,7 @@ export function ClientNeedsBreakdown({
   return (
     <section
       aria-label={`${pathwayLabel} Client Needs Breakdown`}
-      className="rounded-2xl border border-slate-200 bg-white p-4 md:p-5 text-slate-900 shadow-sm"
+      className="rounded-2xl border border-slate-200 bg-white p-4 md:p-5 text-slate-900 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>

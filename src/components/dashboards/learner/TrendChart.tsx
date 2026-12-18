@@ -114,7 +114,7 @@ export function TrendChart({
                 const point = payload[0]?.payload as TrendDataPoint | undefined;
                 if (!point) return null;
                 return (
-                  <div className="rounded-xl border border-slate-200 bg-white p-3 text-xs shadow-lg">
+                  <div className="rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-900 shadow-lg dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
                     <p className="font-bold text-slate-900">{point.examTitle}</p>
                     <p className="text-[11px] text-slate-500">{point.dateLabel}</p>
                     <div className="mt-1.5 flex items-center justify-between gap-4">

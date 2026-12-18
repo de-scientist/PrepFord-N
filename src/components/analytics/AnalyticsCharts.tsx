@@ -62,9 +62,11 @@ export function KpiCard({
 }
 
 const CHART_MARGIN = { top: 10, right: 16, left: -12, bottom: 0 };
-const TOOLTIP_CONTENT_STYLE = {
+const TOOLTIP_CONTENT_STYLE: React.CSSProperties = {
   borderRadius: "12px",
-  border: "1px solid #cbd5e1",
+  border: "1px solid var(--border, #cbd5e1)",
+  backgroundColor: "var(--popover, #ffffff)",
+  color: "var(--popover-foreground, #0f172a)",
   fontSize: "12px",
 };
 
@@ -154,7 +156,7 @@ export function ClientNeedsBarChart({
           <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" strokeOpacity={0.25} />
           <XAxis dataKey="code" tick={AXIS_TICK} stroke="#64748b" />
           <YAxis domain={[0, 100]} tick={AXIS_TICK} stroke="#64748b" unit="%" />
-          <Tooltip formatter={formatClientNeedsTooltip} />
+          <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} formatter={formatClientNeedsTooltip} />
           <Bar dataKey="score" radius={BAR_RADIUS}>
             {chartData.map((entry) => (
               <Cell
@@ -216,7 +218,7 @@ export function ScoreDistributionChart({
               <Cell key={entry.name} fill={PIE_COLORS[i % PIE_COLORS.length]} />
             ))}
           </Pie>
-          <Tooltip />
+          <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} />
         </PieChart>
       </ResponsiveContainer>
     </div>
