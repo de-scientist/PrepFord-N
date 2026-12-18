@@ -48,7 +48,11 @@ export function PerformanceIntelligenceWorkspace({
   useEffect(() => {
     let active = true;
     const svc = getFrontendDataService();
-    Promise.all([svc.listAttempts(pathway), svc.listQuestions(pathway)])
+    const attemptsPromise = svc.listAttempts(pathway);
+    const questionsPromise = svc.isSimulated
+      ? svc.listQuestions(pathway)
+      : Promise.resolve([] as FrontendQuestion[]);
+    Promise.all([attemptsPromise, questionsPromise])
       .then(([a, q]) => {
         if (!active) return;
         setAttempts(a);
@@ -210,8 +214,8 @@ export function PerformanceIntelligenceWorkspace({
         </div>
       )}
       <DevSimulationBanner
-        title={`${profile.displayName} Performance Intelligence (Dev Mode)`}
-        description="Analytics reflect recorded simulated attempts in your local development workspace."
+        title={`${profile.displayName} Performance Intelligence (Local Preview)`}
+        description="Analytics reflect local development preview data."
       />
 
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

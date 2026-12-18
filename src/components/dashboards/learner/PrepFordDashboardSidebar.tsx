@@ -307,7 +307,12 @@ export function PrepFordDashboardSidebar({
                 <ul className="space-y-0.5">
                   {group.items.map((item) => {
                     const Icon = ICON_MAP[item.icon];
-                    const active = isNavItemActive(pathname, item.href, baseHref);
+                    const active = isNavItemActive(
+                      pathname,
+                      item.href,
+                      baseHref,
+                      item.activeMatchPrefixes
+                    );
 
                     if (item.action === "open-ai") {
                       return (

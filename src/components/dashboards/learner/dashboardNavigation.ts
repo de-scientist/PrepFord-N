@@ -28,6 +28,7 @@ export interface DashboardNavItem {
   id: string;
   label: string;
   href?: string;
+  activeMatchPrefixes?: string[];
   action?: "open-ai";
   icon: DashboardNavIconKey;
   badge?: string;
@@ -193,6 +194,10 @@ export function getDashboardNavGroups(
           id: "exam-reports",
           label: "Exam Reports",
           href: `${base}/vista/assessment/exams/reports/absolute`,
+          activeMatchPrefixes: [
+            `${base}/vista/assessment/exams/reports`,
+            `${base}/vista/assessment/exams/results`,
+          ],
           icon: "reports",
         },
       ],
@@ -211,6 +216,7 @@ export function getDashboardNavGroups(
           id: "subjects",
           label: "Subjects",
           href: `${base}/vista/learning/subjects/distinct/overview`,
+          activeMatchPrefixes: [`${base}/vista/learning/subjects`],
           icon: "subjects",
         },
         {
@@ -289,11 +295,20 @@ export function getDashboardNavGroups(
 export function isNavItemActive(
   pathname: string,
   itemHref: string | undefined,
-  baseHref: string
+  baseHref: string,
+  activeMatchPrefixes?: string[]
 ): boolean {
   if (!itemHref) return false;
   if (itemHref === baseHref) {
     return pathname === baseHref;
   }
-  return pathname === itemHref || pathname.startsWith(`${itemHref}/`);
+  if (pathname === itemHref || pathname.startsWith(`${itemHref}/`)) {
+    return true;
+  }
+  if (activeMatchPrefixes && activeMatchPrefixes.length > 0) {
+    return activeMatchPrefixes.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    );
+  }
+  return false;
 }

@@ -2,16 +2,21 @@
 
 import React from "react";
 import { AlertTriangle, FlaskConical, Inbox, RotateCcw } from "lucide-react";
+import { getFrontendDataService } from "@/lib/frontend-data/service";
 
 export function DevSimulationBanner({
-  title = "Frontend Development Mode — Simulated Data",
-  description = "Backend integration is paused for Phase K. Interactions, adaptive progression, and saved changes run against an isolated local development provider.",
+  title = "Local Development Preview",
+  description = "Running against local development fixtures. Production learners connect to live backend services.",
   onReset,
 }: {
   title?: string;
   description?: string;
   onReset?: () => void;
 }) {
+  if (process.env.NODE_ENV === "production" || !getFrontendDataService().isSimulated) {
+    return null;
+  }
+
   return (
     <div
       role="status"

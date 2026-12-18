@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
+import Link from "next/link";
 import { Check, CreditCard, ShieldCheck, Tag } from "lucide-react";
 import { CLINICAL_PATHWAY_PROFILES } from "@/lib/learner/clinicalPathway";
 import {
@@ -18,6 +19,7 @@ import { DevSimulationBanner, ErrorState, LoadingCardSkeleton } from "@/componen
 export function SubscriptionsWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
   const pathway = pathwayFromSlug(pathwaySlug);
   const profile = CLINICAL_PATHWAY_PROFILES[pathway];
+  const isSimulated = getFrontendDataService().isSimulated;
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -96,7 +98,7 @@ export function SubscriptionsWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySl
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6">
       <DevSimulationBanner
         title="Subscription & Plan Preview (No Live Billing)"
-        description="Explore RN/PN subscription plans, billing intervals, and promo code discounts. Checkout is strictly disabled in Phase K frontend mode."
+        description="Explore RN/PN subscription plans, billing intervals, and promo code discounts in local development preview."
       />
 
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -109,7 +111,8 @@ export function SubscriptionsWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySl
             Transparent Licensure Prep Plans
           </h1>
           <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-            Current Preview Plan: <strong>{user?.planName ?? "None"}</strong>
+            {isSimulated ? "Current Preview Plan:" : "Current Plan:"}{" "}
+            <strong>{user?.planName ?? "None"}</strong>
           </p>
         </div>
 
@@ -131,28 +134,30 @@ export function SubscriptionsWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySl
         </div>
       </header>
 
-      {/* Promo Code Bar */}
-      <form
-        onSubmit={handleApplyPromo}
-        className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center dark:border-slate-800 dark:bg-slate-900"
-      >
-        <div className="flex flex-1 items-center gap-2">
-          <Tag className="h-4 w-4 text-teal-600" />
-          <input
-            type="text"
-            value={promoInput}
-            onChange={(e) => setPromoInput(e.target.value)}
-            placeholder="Promo code (e.g., FUTURENURSE or PREPFORD10)"
-            className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
-          />
-        </div>
-        <button
-          type="submit"
-          className="rounded-xl bg-[#142B4A] px-4 py-2 text-xs font-bold text-white hover:bg-[#1e3d68] dark:bg-teal-600"
+      {/* Promo Code Bar (Dev Preview only) */}
+      {isSimulated && (
+        <form
+          onSubmit={handleApplyPromo}
+          className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center dark:border-slate-800 dark:bg-slate-900"
         >
-          Apply Code
-        </button>
-      </form>
+          <div className="flex flex-1 items-center gap-2">
+            <Tag className="h-4 w-4 text-teal-600" />
+            <input
+              type="text"
+              value={promoInput}
+              onChange={(e) => setPromoInput(e.target.value)}
+              placeholder="Promo code (e.g., FUTURENURSE or PREPFORD10)"
+              className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+            />
+          </div>
+          <button
+            type="submit"
+            className="rounded-xl bg-[#142B4A] px-4 py-2 text-xs font-bold text-white hover:bg-[#1e3d68] dark:bg-teal-600"
+          >
+            Apply Code
+          </button>
+        </form>
+      )}
 
       {promoError && <p className="text-xs font-semibold text-rose-600">{promoError}</p>}
       {appliedPromo && (
@@ -222,13 +227,22 @@ export function SubscriptionsWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySl
                 </ul>
               </div>
 
-              <button
-                type="button"
-                onClick={() => handlePreviewActivate(plan)}
-                className="mt-6 w-full rounded-xl bg-[#142B4A] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1e3d68] dark:bg-teal-600 dark:hover:bg-teal-500"
-              >
-                Preview Plan in Dev Mode
-              </button>
+              {isSimulated ? (
+                <button
+                  type="button"
+                  onClick={() => handlePreviewActivate(plan)}
+                  className="mt-6 w-full rounded-xl bg-[#142B4A] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1e3d68] dark:bg-teal-600 dark:hover:bg-teal-500"
+                >
+                  Preview Plan in Dev Mode
+                </button>
+              ) : (
+                <Link
+                  href={`/dashboards/${pathwaySlug}/vista/subscriptions/packages`}
+                  className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-[#142B4A] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1e3d68] dark:bg-teal-600 dark:hover:bg-teal-500"
+                >
+                  Compare &amp; Subscribe
+                </Link>
+              )}
             </div>
           );
         })}
@@ -237,9 +251,8 @@ export function SubscriptionsWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySl
       <div className="flex items-start gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
         <p>
-          <strong>Commercial Transparency Notice:</strong> When backend billing is enabled in a
-          future phase, all pricing, renewal terms, and explicit opt-in consent disclosures are
-          enforced prior to payment processing. No charges occur in Phase K development mode.
+          <strong>Commercial Transparency Notice:</strong> All pricing, renewal terms, and
+          explicit opt-in consent disclosures are enforced prior to payment processing.
         </p>
       </div>
     </div>

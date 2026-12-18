@@ -308,12 +308,12 @@ export function CatWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
             <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-sky-200 bg-sky-50/70 p-3.5 text-xs text-sky-950 dark:border-sky-900/60 dark:bg-sky-950/30 dark:text-sky-100">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-sky-700 dark:text-sky-300" />
               <div>
-                <p className="font-bold">CAT Methodology & Simulation Notice</p>
+                <p className="font-bold">CAT Methodology</p>
                 <p className="mt-0.5">
-                  On the real NCLEX, Computer Adaptive Testing uses Item Response Theory (IRT) with
-                  85–150 items. In Phase K frontend mode, this runner faithfully reproduces the
-                  forward-only UI, difficulty-band transitions, timer, scratchpad, and post-exam
-                  analytics against local fixtures ({filteredPool.length} items available in current filter).
+                  On the NCLEX, Computer Adaptive Testing uses Item Response Theory (IRT) with
+                  85–150 items. This runner provides a forward-only adaptive testing experience
+                  with difficulty-band transitions, timer, scratchpad, and post-exam analytics (
+                  {filteredPool.length} items available in current filter).
                 </p>
               </div>
             </div>

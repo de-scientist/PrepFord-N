@@ -17,12 +17,13 @@ const FAQS = [
     a: "NCLEX-RN uses the 6-step NCSBN CJMM and RN Client Needs (MOC, PHA, PPT, etc.), while NCLEX-PN uses the 4-step PN Procedural Care framework and PN Client Needs (COC, PHT, PPA, etc.).",
   },
   {
-    q: "Why does the workspace show a Development Mode banner?",
-    a: "Phase K focuses on complete frontend product parity while backend integration is paused. All simulated scoring and local saves are clearly labeled and ready for a future backend provider.",
+    q: "How can I contact PrepFord support?",
+    a: "Use the messaging inbox below to submit questions about your account, study materials, or technical issues.",
   },
 ];
 
 export function SupportFeedbackWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
+  const isSimulated = getFrontendDataService().isSimulated;
   const [subject, setSubject] = useState("");
   const [category, setCategory] = useState<FrontendSupportTicket["category"]>("feedback");
   const [message, setMessage] = useState("");
@@ -36,21 +37,25 @@ export function SupportFeedbackWorkspace({ pathwaySlug }: { pathwaySlug: Pathway
       return;
     }
     setError(null);
-    const ticket = await getFrontendDataService().submitSupportTicket({
-      subject,
-      category,
-      message,
-    });
-    setSubmitted(ticket);
-    setSubject("");
-    setMessage("");
+    try {
+      const ticket = await getFrontendDataService().submitSupportTicket({
+        subject,
+        category,
+        message,
+      });
+      setSubmitted(ticket);
+      setSubject("");
+      setMessage("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to submit support ticket.");
+    }
   };
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6">
       <DevSimulationBanner
-        title="Learner Support & Feedback (Dev Simulation)"
-        description="Submissions validate locally and generate a simulated ticket reference without contacting an external server."
+        title="Learner Support & Feedback (Local Preview)"
+        description="Submissions validate locally in development preview without contacting an external server."
       />
 
       <header>
@@ -81,7 +86,9 @@ export function SupportFeedbackWorkspace({ pathwaySlug }: { pathwaySlug: Pathway
             >
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
-                <p className="font-bold">Simulated Ticket Recorded ({submitted.id})</p>
+                <p className="font-bold">
+                  {isSimulated ? "Simulated Ticket Recorded" : "Support Ticket Recorded"} ({submitted.id})
+                </p>
                 <p>Subject: {submitted.subject}</p>
               </div>
             </div>
