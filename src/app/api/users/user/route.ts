@@ -137,6 +137,9 @@ export async function GET(req: NextRequest) {
     if (!sessionCheck.authenticated) {
       return sessionCheck.response!;
     }
+    if (sessionCheck.rawPayload !== undefined && sessionCheck.rawPayload !== null) {
+      return NextResponse.json(sessionCheck.rawPayload, { status: 200 });
+    }
     return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/current`, {
       stripIdentityQuery: true,
     });

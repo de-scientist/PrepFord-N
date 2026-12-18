@@ -116,14 +116,21 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   const handleSignOut = async () => {
-    const svc = getFrontendDataService();
-    if (svc.isSimulated) {
-      await svc.signOut();
-    } else {
-      await dynamicLogoutService(isRn ? "nclex-rn" : "nclex-pn", "distinct");
+    try {
+      const svc = getFrontendDataService();
+      if (svc.isSimulated) {
+        await svc.signOut();
+      } else {
+        await dynamicLogoutService(isRn ? "nclex-rn" : "nclex-pn", "distinct");
+      }
+    } finally {
+      setAccountUser(null);
+      if (typeof window !== "undefined") {
+        window.location.assign("/auth/login");
+      } else {
+        router.push("/auth/login");
+      }
     }
-    setAccountUser(null);
-    router.push("/auth/login");
   };
 
   const accountMenuItems: AccountMenuLinkItem[] = [

@@ -21,6 +21,7 @@ export interface AuthenticatedLearner {
 export interface LearnerSessionResult {
   authenticated: boolean;
   learner?: AuthenticatedLearner;
+  rawPayload?: unknown;
   response?: NextResponse;
 }
 
@@ -55,19 +56,38 @@ export async function verifyLearnerSession(
   try {
     const backendBaseUrl = getBackendBaseUrl();
     const siteHeaders = await getSiteHeaders();
+    const verifyUrl = `${backendBaseUrl}/api/castoline/system/user/list/current`;
 
-    const verifyResponse = await fetch(
-      `${backendBaseUrl}/api/castoline/system/user/list/current`,
-      {
-        method: "GET",
-        headers: {
-          ...siteHeaders,
-          "x-casto-line": castoLine,
-          "x-casto-badge": castoBadge,
-        },
-        redirect: "manual",
+    const fetchVerify = async (): Promise<Response> => {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10_000);
+      try {
+        return await fetch(verifyUrl, {
+          method: "GET",
+          headers: {
+            ...siteHeaders,
+            "x-casto-line": castoLine,
+            "x-casto-badge": castoBadge,
+          },
+          redirect: "manual",
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timeoutId);
       }
-    );
+    };
+
+    let verifyResponse: Response;
+    try {
+      verifyResponse = await fetchVerify();
+      if (verifyResponse.status >= 502 && verifyResponse.status <= 504) {
+        await new Promise((r) => setTimeout(r, 250));
+        verifyResponse = await fetchVerify();
+      }
+    } catch {
+      await new Promise((r) => setTimeout(r, 250));
+      verifyResponse = await fetchVerify();
+    }
 
     if (
       verifyResponse.status === 301 ||
@@ -117,9 +137,11 @@ export async function verifyLearnerSession(
       };
     }
 
+    let parsedPayload: unknown = null;
     let userData: Record<string, unknown> | null = null;
     try {
       const parsed = JSON.parse(rawText);
+      parsedPayload = parsed;
       if (parsed && typeof parsed === "object") {
         // Handle both direct user object and { data: user } or { user: user } envelopes
         const candidate =
@@ -176,7 +198,7 @@ export async function verifyLearnerSession(
       pathway: declaredPathway,
     };
 
-    return { authenticated: true, learner };
+    return { authenticated: true, learner, rawPayload: parsedPayload };
   } catch (err: unknown) {
     const errorMsg = err instanceof Error ? err.message : "Network error";
     console.error("[learnerAuthorization] Session verification error:", errorMsg);

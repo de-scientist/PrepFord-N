@@ -9,25 +9,53 @@ import type {
   FrontendUserProfile,
   PathwaySlug,
 } from "@/lib/frontend-data/types";
-import { DevSimulationBanner, LoadingCardSkeleton } from "@/components/ui/state-views";
+import { DevSimulationBanner, EmptyState, ErrorState, LoadingCardSkeleton } from "@/components/ui/state-views";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export function ProfileSecurityWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
   const base = `/dashboards/${pathwaySlug}`;
 
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState("personal");
   const [user, setUser] = useState<FrontendUserProfile | null>(null);
   const [sessions, setSessions] = useState<FrontendSecuritySession[]>([]);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
 
+  useEffect(() => {
+    const syncHashTab = () => {
+      if (typeof window === "undefined") return;
+      const hash = window.location.hash.toLowerCase();
+      if (hash === "#settings" || hash === "#preferences") {
+        setTab("preferences");
+      } else if (hash === "#security") {
+        setTab("security");
+      } else if (hash === "#subscription") {
+        setTab("subscription");
+      }
+    };
+    syncHashTab();
+    window.addEventListener("hashchange", syncHashTab);
+    return () => window.removeEventListener("hashchange", syncHashTab);
+  }, []);
+
   const loadData = useCallback(async () => {
     setLoading(true);
-    const svc = getFrontendDataService();
-    const [u, s] = await Promise.all([svc.getActiveUser(), svc.listSecuritySessions()]);
-    setUser(u);
-    setSessions(s);
-    setLoading(false);
+    setError(null);
+    try {
+      const svc = getFrontendDataService();
+      const [u, s] = await Promise.all([svc.getActiveUser(), svc.listSecuritySessions()]);
+      setUser(u);
+      setSessions(s);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load your account profile from the backend."
+      );
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -37,10 +65,18 @@ export function ProfileSecurityWorkspace({ pathwaySlug }: { pathwaySlug: Pathway
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
-    const updated = await getFrontendDataService().updateUserProfile(user);
-    setUser(updated);
-    setSavedNotice("Profile and preferences saved in local development mode.");
-    window.setTimeout(() => setSavedNotice(null), 3000);
+    try {
+      const updated = await getFrontendDataService().updateUserProfile(user);
+      setUser(updated);
+      setSavedNotice("Profile and preferences saved.");
+      window.setTimeout(() => setSavedNotice(null), 3000);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to save profile changes."
+      );
+    }
   };
 
   const handleRevokeSession = async (id: string) => {
@@ -48,10 +84,41 @@ export function ProfileSecurityWorkspace({ pathwaySlug }: { pathwaySlug: Pathway
     setSessions((prev) => prev.filter((s) => s.id !== id || s.isCurrent));
   };
 
-  if (loading || !user) {
+  if (loading) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
         <LoadingCardSkeleton rows={4} />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+        <ErrorState
+          title="Unable to Load Account Profile"
+          description={error}
+          onRetry={loadData}
+        />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+        <EmptyState
+          title="Sign In Required"
+          description="Sign in to view your PrepFord learner profile, preferences, and active security sessions."
+          action={
+            <Link
+              href="/auth/login"
+              className="inline-flex items-center rounded-xl bg-[#0A6265] px-4 py-2 text-xs font-bold text-white hover:bg-[#193B42]"
+            >
+              Sign In
+            </Link>
+          }
+        />
       </div>
     );
   }

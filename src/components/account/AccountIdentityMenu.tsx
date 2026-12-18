@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ChevronDown,
   CreditCard,
@@ -96,6 +97,7 @@ export function AccountIdentityMenu({
   onSignOut: () => void | Promise<void>;
   theme?: AccountBrandTheme;
 }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -268,7 +270,11 @@ export function AccountIdentityMenu({
                   key={item.id}
                   href={item.href}
                   role="menuitem"
-                  onClick={() => closeMenu(false)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    closeMenu(false);
+                    router.push(item.href);
+                  }}
                   className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 ${theme.ringClass} dark:text-slate-200 dark:hover:bg-slate-800`}
                 >
                   <Icon

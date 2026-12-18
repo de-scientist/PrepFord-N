@@ -1,7 +1,7 @@
 import "server-only";
 import type { AiProviderRequest, AiProviderResponse, PrepFordAiProvider } from "./types";
 
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+const DEFAULT_GEMINI_MODEL = "gemini-3-flash-preview";
 const REQUEST_TIMEOUT_MS = 25_000;
 const MAX_RETRIES = 2;
 
