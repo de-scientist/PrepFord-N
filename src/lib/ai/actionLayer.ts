@@ -1,5 +1,6 @@
 import type { NclexPathwayId } from "@/lib/frontend-data/types";
 import { getFrontendDataService } from "@/lib/frontend-data/service";
+import { resolvePrepFordAiLink } from "./routeRegistry";
 import {
   createStudyReminder,
   rescheduleStudyPlanItem,
@@ -11,6 +12,7 @@ export interface ExecuteAiActionOptions {
   action: AiProposedAction;
   accountId: string;
   activePathway: NclexPathwayId;
+  authenticated?: boolean;
   explicitlyApproved: boolean;
   executedActionIds: Set<string>;
   onNavigate?: (path: string) => void;
@@ -33,7 +35,15 @@ export interface ExecuteAiActionResult {
 export async function executeApprovedAiAction(
   opts: ExecuteAiActionOptions
 ): Promise<ExecuteAiActionResult> {
-  const { action, accountId, activePathway, explicitlyApproved, executedActionIds, onNavigate } = opts;
+  const {
+    action,
+    accountId,
+    activePathway,
+    authenticated = true,
+    explicitlyApproved,
+    executedActionIds,
+    onNavigate,
+  } = opts;
 
   if (!explicitlyApproved) {
     return {
@@ -68,7 +78,6 @@ export async function executeApprovedAiAction(
   }
 
   executedActionIds.add(action.id);
-  const slug = activePathway === "NCLEX_PN" ? "nclex-pn" : "nclex-rn";
 
   try {
     switch (action.type) {
@@ -198,15 +207,27 @@ export async function executeApprovedAiAction(
       case "navigate_resource": {
         const rawPath =
           typeof action.payload.path === "string" ? action.payload.path.trim() : "";
-        const allowedPrefix = `/dashboards/${slug}`;
-        const target = rawPath.startsWith(allowedPrefix)
-          ? rawPath
-          : `${allowedPrefix}/vista/study/hub`;
-        onNavigate?.(target);
+        const resolved = resolvePrepFordAiLink(rawPath, activePathway, {
+          authenticated,
+        });
+        if (resolved.kind !== "internal") {
+          const reasonMessage =
+            resolved.kind === "blocked" && resolved.reason === "cross-pathway"
+              ? "Cross-pathway navigation is not permitted."
+              : resolved.kind === "blocked" && resolved.reason === "unauthenticated"
+              ? "Sign in to access this protected PrepFord destination."
+              : "Navigation target is not an authorized PrepFord destination.";
+          return {
+            ok: false,
+            status: "failed",
+            message: reasonMessage,
+          };
+        }
+        onNavigate?.(resolved.href);
         return {
           ok: true,
           status: "executed",
-          message: `Navigated to ${target}.`,
+          message: `Navigated to ${resolved.defaultLabel ?? resolved.href}.`,
         };
       }
 

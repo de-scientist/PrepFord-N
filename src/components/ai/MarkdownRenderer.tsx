@@ -1,126 +1,341 @@
 "use client";
 
 import React, { useMemo } from "react";
-import DOMPurify from "isomorphic-dompurify";
+import Link from "next/link";
+import type { NclexPathwayId } from "@/lib/frontend-data/types";
+import { resolvePrepFordAiLink } from "@/lib/ai/routeRegistry";
 
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+export interface MarkdownRendererProps {
+  content: string;
+  pathway?: NclexPathwayId;
+  authenticated?: boolean;
+  onNavigate?: () => void;
 }
 
-function formatInline(raw: string): string {
-  let out = escapeHtml(raw);
-  // Inline code
-  out = out.replace(/`([^`]+)`/g, '<code class="rounded bg-slate-200/70 px-1 py-0.5 font-mono text-[12px] dark:bg-slate-700/80">$1</code>');
-  // Bold + italic
-  out = out.replace(/\*\*\*([^*]+)\*\*\*/g, "<strong><em>$1</em></strong>");
-  out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-  out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
-  // Inline math $...$
-  out = out.replace(/\$([^$\n]+)\$/g, '<span class="font-mono text-[12px] bg-slate-100 dark:bg-slate-800 px-1 rounded">$1</span>');
-  // Accessible links (never expose raw /api/ routes as primary link text)
-  out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)\)/g, (_m, label: string, href: string) => {
-    const safeLabel = label.startsWith("/api/") ? "Open Resource" : label;
-    const isExternal = href.startsWith("http://") || href.startsWith("https://");
-    const targetAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : "";
-    return `<a href="${href}"${targetAttrs} class="underline decoration-[#0A6265] underline-offset-2 font-medium text-[#0A6265] dark:text-teal-300 hover:opacity-80">${safeLabel}</a>`;
-  });
-  return out;
+const LINK_CLASS =
+  "underline decoration-[#0A6265] underline-offset-2 font-medium text-[#0A6265] dark:text-teal-300 hover:opacity-80 break-words";
+
+function stripTrailingPunctuation(token: string): { clean: string; trailing: string } {
+  const match = token.match(/[.,;:!?)]+$/);
+  if (!match) return { clean: token, trailing: "" };
+  return {
+    clean: token.slice(0, -match[0].length),
+    trailing: match[0],
+  };
 }
 
-function markdownToSafeHtml(markdown: string): string {
-  const lines = markdown.replace(/\r\n/g, "\n").split("\n");
-  const html: string[] = [];
-  let inCodeBlock = false;
-  let codeLines: string[] = [];
-  let inUl = false;
-  let inOl = false;
-  let tableRows: string[][] = [];
+function renderInlineMarkdown(
+  text: string,
+  keyPrefix: string,
+  options: {
+    pathway?: NclexPathwayId;
+    authenticated?: boolean;
+    onNavigate?: () => void;
+  }
+): React.ReactNode[] {
+  // Tokenize inline code, markdown links, bare https/http URLs, bare internal /dashboards|/nclex-|/auth paths,
+  // inline math $...$, bold (** or __), and italic (* or _)
+  const tokenRegex =
+    /(`[^`]+`|\[[^\]]+\]\([^)]+\)|https?:\/\/[^\s<>()]+|(?:^|(?<=[\s(]))\/(?:dashboards|nclex-rn|nclex-pn|auth)\/[^\s<>()]*|(?:^|(?<=[\s(]))\/(?:dashboards\/nclex-rn|dashboards\/nclex-pn|nclex-rn|nclex-pn)(?=[\s.,;:!?)]|$)|\$[^$\n]+\$|\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|__[^_]+__|\*[^*\n]+\*|_[^_\n]+_)/g;
 
-  const flushLists = () => {
-    if (inUl) {
-      html.push("</ul>");
-      inUl = false;
-    }
-    if (inOl) {
-      html.push("</ol>");
-      inOl = false;
-    }
-  };
+  const parts = text.split(tokenRegex);
+  const nodes: React.ReactNode[] = [];
 
-  const flushTable = () => {
-    if (tableRows.length === 0) return;
-    const [header, ...body] = tableRows;
-    const filteredBody = body.filter((row) => !row.every((cell) => /^:?-{2,}:?$/.test(cell.trim())));
-    html.push('<div class="my-2 overflow-x-auto"><table class="w-full border-collapse text-xs">');
-    if (header) {
-      html.push("<thead><tr>");
-      header.forEach((cell) => {
-        html.push(`<th class="border border-slate-300 dark:border-slate-700 bg-[#D6E9E3]/60 dark:bg-slate-800 px-2 py-1 text-left font-semibold">${formatInline(cell.trim())}</th>`);
+  parts.forEach((part, idx) => {
+    if (!part) return;
+    const key = `${keyPrefix}-${idx}`;
+
+    // Inline code
+    if (part.startsWith("`") && part.endsWith("`") && part.length >= 2) {
+      nodes.push(
+        <code
+          key={key}
+          className="rounded bg-slate-200/70 px-1 py-0.5 font-mono text-[12px] dark:bg-slate-700/80"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+      return;
+    }
+
+    // Inline math $...$
+    if (part.startsWith("$") && part.endsWith("$") && part.length >= 3) {
+      nodes.push(
+        <span
+          key={key}
+          className="rounded bg-slate-100 px-1 font-mono text-[12px] dark:bg-slate-800"
+        >
+          {part.slice(1, -1)}
+        </span>
+      );
+      return;
+    }
+
+    // Markdown link [label](url)
+    const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (linkMatch) {
+      const rawLabel = linkMatch[1];
+      const rawHref = linkMatch[2];
+      const resolved = resolvePrepFordAiLink(rawHref, options.pathway, {
+        authenticated: options.authenticated,
       });
-      html.push("</tr></thead>");
-    }
-    if (filteredBody.length > 0) {
-      html.push("<tbody>");
-      filteredBody.forEach((row) => {
-        html.push("<tr>");
-        row.forEach((cell) => {
-          html.push(`<td class="border border-slate-200 dark:border-slate-700 px-2 py-1">${formatInline(cell.trim())}</td>`);
-        });
-        html.push("</tr>");
-      });
-      html.push("</tbody>");
-    }
-    html.push("</table></div>");
-    tableRows = [];
-  };
 
-  for (const line of lines) {
-    if (line.trim().startsWith("```")) {
-      flushLists();
-      flushTable();
-      if (!inCodeBlock) {
-        inCodeBlock = true;
-        codeLines = [];
-      } else {
-        html.push(
-          `<pre class="my-2 overflow-x-auto rounded-lg bg-[#193B42] p-3 text-xs text-[#F1F6F4]"><code>${escapeHtml(
-            codeLines.join("\n")
-          )}</code></pre>`
+      const labelNodes = renderInlineMarkdown(
+        rawLabel.startsWith("/api/") ? "Open Resource" : rawLabel,
+        `${key}-lbl`,
+        options
+      );
+
+      if (resolved.kind === "internal") {
+        const displayNodes =
+          rawLabel.trim().startsWith("/") && resolved.defaultLabel
+            ? resolved.defaultLabel
+            : labelNodes;
+        nodes.push(
+          <Link
+            key={key}
+            href={resolved.href}
+            onClick={() => options.onNavigate?.()}
+            className={LINK_CLASS}
+          >
+            {displayNodes}
+          </Link>
         );
-        inCodeBlock = false;
+      } else if (resolved.kind === "external") {
+        nodes.push(
+          <a
+            key={key}
+            href={resolved.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={LINK_CLASS}
+          >
+            {labelNodes}
+          </a>
+        );
+      } else {
+        // Blocked (unsafe, cross-pathway, unknown, or restricted): render safe plain text without link
+        nodes.push(<span key={key}>{labelNodes}</span>);
       }
-      continue;
+      return;
     }
 
-    if (inCodeBlock) {
-      codeLines.push(line);
-      continue;
+    // Bare https:// or http:// URL
+    if (/^https?:\/\//i.test(part)) {
+      const { clean, trailing } = stripTrailingPunctuation(part);
+      const resolved = resolvePrepFordAiLink(clean, options.pathway, {
+        authenticated: options.authenticated,
+      });
+      if (resolved.kind === "internal") {
+        nodes.push(
+          <React.Fragment key={key}>
+            <Link
+              href={resolved.href}
+              onClick={() => options.onNavigate?.()}
+              className={LINK_CLASS}
+            >
+              {resolved.defaultLabel ?? resolved.href}
+            </Link>
+            {trailing}
+          </React.Fragment>
+        );
+        return;
+      }
+      if (resolved.kind === "external") {
+        nodes.push(
+          <React.Fragment key={key}>
+            <a
+              href={resolved.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${LINK_CLASS} break-all`}
+            >
+              {clean}
+            </a>
+            {trailing}
+          </React.Fragment>
+        );
+        return;
+      }
+      nodes.push(<React.Fragment key={key}>{part}</React.Fragment>);
+      return;
     }
 
-    // Table row
-    if (line.trim().startsWith("|") && line.trim().endsWith("|")) {
-      flushLists();
-      const cells = line.trim().slice(1, -1).split("|");
-      tableRows.push(cells);
-      continue;
-    } else {
-      flushTable();
+    // Bare internal route reference (e.g., /dashboards/nclex-rn/vista/study/hub)
+    if (part.startsWith("/") && !part.startsWith("//")) {
+      const { clean, trailing } = stripTrailingPunctuation(part);
+      const resolved = resolvePrepFordAiLink(clean, options.pathway, {
+        authenticated: options.authenticated,
+      });
+      if (resolved.kind === "internal") {
+        nodes.push(
+          <React.Fragment key={key}>
+            <Link
+              href={resolved.href}
+              onClick={() => options.onNavigate?.()}
+              className={LINK_CLASS}
+            >
+              {resolved.defaultLabel ?? resolved.href}
+            </Link>
+            {trailing}
+          </React.Fragment>
+        );
+        return;
+      }
+      nodes.push(<React.Fragment key={key}>{part}</React.Fragment>);
+      return;
     }
 
-    const trimmed = line.trim();
+    // Bold + italic ***text***
+    if (part.startsWith("***") && part.endsWith("***") && part.length > 6) {
+      nodes.push(
+        <strong key={key} className="font-bold">
+          <em className="italic">
+            {renderInlineMarkdown(part.slice(3, -3), `${key}-bi`, options)}
+          </em>
+        </strong>
+      );
+      return;
+    }
+
+    // Bold **text** or __text__
+    if (
+      (part.startsWith("**") && part.endsWith("**") && part.length > 4) ||
+      (part.startsWith("__") && part.endsWith("__") && part.length > 4)
+    ) {
+      nodes.push(
+        <strong key={key} className="font-bold">
+          {renderInlineMarkdown(part.slice(2, -2), `${key}-b`, options)}
+        </strong>
+      );
+      return;
+    }
+
+    // Italic *text* or _text_
+    if (
+      (part.startsWith("*") && part.endsWith("*") && part.length > 2) ||
+      (part.startsWith("_") && part.endsWith("_") && part.length > 2)
+    ) {
+      nodes.push(
+        <em key={key} className="italic">
+          {renderInlineMarkdown(part.slice(1, -1), `${key}-i`, options)}
+        </em>
+      );
+      return;
+    }
+
+    nodes.push(<React.Fragment key={key}>{part}</React.Fragment>);
+  });
+
+  return nodes;
+}
+
+function isTableDividerRow(cells: string[]): boolean {
+  return cells.every((cell) => /^:?-{2,}:?$/.test(cell.trim()));
+}
+
+export function MarkdownRenderer({
+  content,
+  pathway,
+  authenticated = true,
+  onNavigate,
+}: MarkdownRendererProps) {
+  const lines = useMemo(
+    () => (content || "").replace(/\r\n/g, "\n").split("\n"),
+    [content]
+  );
+
+  const inlineOpts = { pathway, authenticated, onNavigate };
+  const blocks: React.ReactNode[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const trimmed = lines[i].trim();
+
     if (!trimmed) {
-      flushLists();
+      i += 1;
       continue;
     }
 
+    // Fenced code block
+    if (trimmed.startsWith("```")) {
+      const codeLines: string[] = [];
+      i += 1;
+      while (i < lines.length && !lines[i].trim().startsWith("```")) {
+        codeLines.push(lines[i]);
+        i += 1;
+      }
+      if (i < lines.length) i += 1;
+      blocks.push(
+        <pre
+          key={`code-${i}`}
+          className="my-2 overflow-x-auto rounded-lg bg-[#193B42] p-3 text-xs text-[#F1F6F4]"
+        >
+          <code>{codeLines.join("\n")}</code>
+        </pre>
+      );
+      continue;
+    }
+
+    // Markdown table
+    if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
+      const tableRows: string[][] = [];
+      while (
+        i < lines.length &&
+        lines[i].trim().startsWith("|") &&
+        lines[i].trim().endsWith("|")
+      ) {
+        tableRows.push(lines[i].trim().slice(1, -1).split("|"));
+        i += 1;
+      }
+      const [header, ...body] = tableRows;
+      const filteredBody = body.filter((row) => !isTableDividerRow(row));
+      blocks.push(
+        <div key={`table-${i}`} className="my-2 overflow-x-auto">
+          <table className="w-full border-collapse text-xs">
+            {header && (
+              <thead>
+                <tr>
+                  {header.map((cell, cIdx) => (
+                    <th
+                      key={`th-${cIdx}`}
+                      className="border border-slate-300 bg-[#D6E9E3]/60 px-2 py-1 text-left font-semibold dark:border-slate-700 dark:bg-slate-800"
+                    >
+                      {renderInlineMarkdown(cell.trim(), `th-${i}-${cIdx}`, inlineOpts)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+            )}
+            {filteredBody.length > 0 && (
+              <tbody>
+                {filteredBody.map((row, rIdx) => (
+                  <tr key={`tr-${rIdx}`}>
+                    {row.map((cell, cIdx) => (
+                      <td
+                        key={`td-${rIdx}-${cIdx}`}
+                        className="border border-slate-200 px-2 py-1 dark:border-slate-700"
+                      >
+                        {renderInlineMarkdown(
+                          cell.trim(),
+                          `td-${i}-${rIdx}-${cIdx}`,
+                          inlineOpts
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            )}
+          </table>
+        </div>
+      );
+      continue;
+    }
+
+    // Headings (# to ####)
     const headingMatch = trimmed.match(/^(#{1,4})\s+(.*)$/);
     if (headingMatch) {
-      flushLists();
       const level = headingMatch[1].length;
       const cls =
         level === 1
@@ -128,87 +343,74 @@ function markdownToSafeHtml(markdown: string): string {
           : level === 2
           ? "mt-2 mb-1 text-sm font-bold"
           : "mt-1.5 mb-0.5 text-xs font-bold uppercase tracking-wide";
-      html.push(`<h${level} class="${cls}">${formatInline(headingMatch[2])}</h${level}>`);
+      const headingContent = renderInlineMarkdown(
+        headingMatch[2],
+        `h-${i}`,
+        inlineOpts
+      );
+      if (level === 1) {
+        blocks.push(<h1 key={`h-${i}`} className={cls}>{headingContent}</h1>);
+      } else if (level === 2) {
+        blocks.push(<h2 key={`h-${i}`} className={cls}>{headingContent}</h2>);
+      } else if (level === 3) {
+        blocks.push(<h3 key={`h-${i}`} className={cls}>{headingContent}</h3>);
+      } else {
+        blocks.push(<h4 key={`h-${i}`} className={cls}>{headingContent}</h4>);
+      }
+      i += 1;
       continue;
     }
 
-    const ulMatch = trimmed.match(/^[-*]\s+(.*)$/);
-    if (ulMatch) {
-      if (inOl) {
-        html.push("</ol>");
-        inOl = false;
+    // Unordered list
+    if (/^[-*]\s+/.test(trimmed)) {
+      const items: string[] = [];
+      while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^[-*]\s+/, ""));
+        i += 1;
       }
-      if (!inUl) {
-        html.push('<ul class="my-1.5 list-disc space-y-1 pl-5">');
-        inUl = true;
-      }
-      html.push(`<li>${formatInline(ulMatch[1])}</li>`);
+      blocks.push(
+        <ul key={`ul-${i}`} className="my-1.5 list-disc space-y-1 pl-5">
+          {items.map((item, idx) => (
+            <li key={`li-${idx}`}>
+              {renderInlineMarkdown(item, `ul-${i}-${idx}`, inlineOpts)}
+            </li>
+          ))}
+        </ul>
+      );
       continue;
     }
 
-    const olMatch = trimmed.match(/^\d+\.\s+(.*)$/);
-    if (olMatch) {
-      if (inUl) {
-        html.push("</ul>");
-        inUl = false;
+    // Ordered list
+    if (/^\d+\.\s+/.test(trimmed)) {
+      const items: string[] = [];
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^\d+\.\s+/, ""));
+        i += 1;
       }
-      if (!inOl) {
-        html.push('<ol class="my-1.5 list-decimal space-y-1 pl-5">');
-        inOl = true;
-      }
-      html.push(`<li>${formatInline(olMatch[1])}</li>`);
+      blocks.push(
+        <ol key={`ol-${i}`} className="my-1.5 list-decimal space-y-1 pl-5">
+          {items.map((item, idx) => (
+            <li key={`oli-${idx}`}>
+              {renderInlineMarkdown(item, `ol-${i}-${idx}`, inlineOpts)}
+            </li>
+          ))}
+        </ol>
+      );
       continue;
     }
 
-    flushLists();
-    html.push(`<p class="my-1.5 leading-relaxed">${formatInline(trimmed)}</p>`);
-  }
-
-  flushLists();
-  flushTable();
-  if (inCodeBlock && codeLines.length > 0) {
-    html.push(
-      `<pre class="my-2 overflow-x-auto rounded-lg bg-[#193B42] p-3 text-xs text-[#F1F6F4]"><code>${escapeHtml(
-        codeLines.join("\n")
-      )}</code></pre>`
+    // Paragraph
+    blocks.push(
+      <p key={`p-${i}`} className="my-1.5 leading-relaxed">
+        {renderInlineMarkdown(trimmed, `p-${i}`, inlineOpts)}
+      </p>
     );
+    i += 1;
   }
 
-  return DOMPurify.sanitize(html.join("\n"), {
-    ALLOWED_TAGS: [
-      "p",
-      "br",
-      "strong",
-      "em",
-      "code",
-      "pre",
-      "h1",
-      "h2",
-      "h3",
-      "h4",
-      "ul",
-      "ol",
-      "li",
-      "a",
-      "table",
-      "thead",
-      "tbody",
-      "tr",
-      "th",
-      "td",
-      "div",
-      "span",
-    ],
-    ALLOWED_ATTR: ["href", "target", "rel", "class"],
-  });
-}
-
-export function MarkdownRenderer({ content }: { content: string }) {
-  const safeHtml = useMemo(() => markdownToSafeHtml(content), [content]);
   return (
-    <div
-      className="prose-sm max-w-none break-words text-[13px] leading-relaxed"
-      dangerouslySetInnerHTML={{ __html: safeHtml }}
-    />
+    <div className="prose-sm max-w-none break-words text-[13px] leading-relaxed">
+      {blocks}
+    </div>
   );
 }

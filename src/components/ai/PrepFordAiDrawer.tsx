@@ -50,6 +50,7 @@ export function PrepFordAiDrawer() {
   } = usePrepFordAi();
 
   const [accountId, setAccountId] = useState<string>("dev-learner");
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [conversations, setConversations] = useState<AiConversation[]>([]);
   const [activeId, setActiveId] = useState<string>("");
   const [showHistory, setShowHistory] = useState(false);
@@ -68,6 +69,7 @@ export function PrepFordAiDrawer() {
     const svc = getFrontendDataService();
     svc.getActiveUser().catch(() => null).then((u) => {
       if (!active) return;
+      setIsAuthenticated(Boolean(u));
       const resolvedId = u?.id || u?.email || `local_${pathway}`;
       setAccountId(resolvedId);
       const loaded = loadAccountConversations(resolvedId, pathway);
@@ -251,9 +253,13 @@ export function PrepFordAiDrawer() {
       action,
       accountId,
       activePathway: pathway,
+      authenticated: isAuthenticated,
       explicitlyApproved: true,
       executedActionIds: executedActionIdsRef.current,
-      onNavigate: (path) => router.push(path),
+      onNavigate: (path) => {
+        router.push(path);
+        closeAi();
+      },
     });
 
     const updatedMessages = activeConversation.messages.map((m) =>
@@ -441,7 +447,12 @@ export function PrepFordAiDrawer() {
                     <p className="whitespace-pre-wrap text-[13px]">{msg.content}</p>
                   ) : (
                     <div>
-                      <MarkdownRenderer content={msg.content} />
+                      <MarkdownRenderer
+                        content={msg.content}
+                        pathway={pathway}
+                        authenticated={isAuthenticated}
+                        onNavigate={closeAi}
+                      />
                       <div className="mt-2 flex items-center justify-end gap-2 border-t border-slate-100 pt-1.5 dark:border-slate-800">
                         <button
                           type="button"
