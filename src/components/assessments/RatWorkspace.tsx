@@ -12,6 +12,8 @@ import type {
 import { DevSimulationBanner, ErrorState, LoadingCardSkeleton } from "@/components/ui/state-views";
 import Link from "next/link";
 import { FrontendExamRunner } from "./FrontendExamRunner";
+import { BackendAssessmentCatalog } from "./BackendAssessmentCatalog";
+import { fetchBackendPathwayExams, type BackendExamSummary } from "@/lib/learner/backendAssessments";
 
 const READINESS_TIERS = [
   {
@@ -47,6 +49,7 @@ export function RatWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
   const [loading, setLoading] = useState(true);
   const [providerError, setProviderError] = useState<string | null>(null);
   const [questions, setQuestions] = useState<FrontendQuestion[]>([]);
+  const [backendExams, setBackendExams] = useState<BackendExamSummary[] | null>(null);
   const [history, setHistory] = useState<FrontendAssessmentAttempt[]>([]);
   const [itemCount, setItemCount] = useState<number>(6);
   const [activeSession, setActiveSession] = useState(false);
@@ -56,12 +59,23 @@ export function RatWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
     setProviderError(null);
     try {
       const svc = getFrontendDataService();
-      const [q, h] = await Promise.all([
-        svc.listQuestions(pathway),
-        svc.listAttempts(pathway, "rat"),
-      ]);
-      setQuestions(q);
-      setHistory(h);
+      if (svc.isSimulated) {
+        const [q, h] = await Promise.all([
+          svc.listQuestions(pathway),
+          svc.listAttempts(pathway, "rat"),
+        ]);
+        setQuestions(q);
+        setBackendExams(null);
+        setHistory(h);
+      } else {
+        const [exams, h] = await Promise.all([
+          fetchBackendPathwayExams(pathway),
+          svc.listAttempts(pathway, "rat"),
+        ]);
+        setBackendExams(exams);
+        setQuestions([]);
+        setHistory(h);
+      }
     } catch (err) {
       setProviderError(
         err instanceof Error
@@ -84,7 +98,61 @@ export function RatWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
   };
 
   if (loading) {
+    if (backendExams !== null) {
     return (
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
+              {profile.displayName} Readiness Assessment (RAT)
+            </h1>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              Backend-authoritative readiness examinations for {profile.displayName}.
+            </p>
+          </div>
+          <Link
+            href={`/dashboards/${pathwaySlug}/vista/assessment/exams/distinct/overview`}
+            className="inline-flex items-center rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          >
+            All {profile.displayName} Exams
+          </Link>
+        </header>
+
+        <BackendAssessmentCatalog
+          pathwaySlug={pathwaySlug}
+          pathwayLabel={profile.displayName}
+          modeLabel="RAT"
+          launchMode="Exam"
+          exams={backendExams}
+        />
+
+        {history.length > 0 && (
+          <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Recent {profile.displayName} RAT Attempts
+            </h2>
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {history.slice(0, 8).map((a) => (
+                <div key={a.id} className="flex items-center justify-between py-2.5 text-xs">
+                  <div>
+                    <p className="font-semibold text-slate-900 dark:text-white">{a.title}</p>
+                    <p className="text-slate-500">
+                      {new Date(a.completedAt).toLocaleDateString()} · {a.correctCount}/{a.totalQuestions} correct
+                    </p>
+                  </div>
+                  <span className="font-bold text-[#0A6265] dark:text-teal-400">
+                    {a.scorePercent}%
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    );
+  }
+
+  return (
       <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
         <LoadingCardSkeleton rows={4} />
       </div>
@@ -92,7 +160,61 @@ export function RatWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
   }
 
   if (providerError) {
+    if (backendExams !== null) {
     return (
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
+              {profile.displayName} Readiness Assessment (RAT)
+            </h1>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              Backend-authoritative readiness examinations for {profile.displayName}.
+            </p>
+          </div>
+          <Link
+            href={`/dashboards/${pathwaySlug}/vista/assessment/exams/distinct/overview`}
+            className="inline-flex items-center rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          >
+            All {profile.displayName} Exams
+          </Link>
+        </header>
+
+        <BackendAssessmentCatalog
+          pathwaySlug={pathwaySlug}
+          pathwayLabel={profile.displayName}
+          modeLabel="RAT"
+          launchMode="Exam"
+          exams={backendExams}
+        />
+
+        {history.length > 0 && (
+          <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Recent {profile.displayName} RAT Attempts
+            </h2>
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {history.slice(0, 8).map((a) => (
+                <div key={a.id} className="flex items-center justify-between py-2.5 text-xs">
+                  <div>
+                    <p className="font-semibold text-slate-900 dark:text-white">{a.title}</p>
+                    <p className="text-slate-500">
+                      {new Date(a.completedAt).toLocaleDateString()} · {a.correctCount}/{a.totalQuestions} correct
+                    </p>
+                  </div>
+                  <span className="font-bold text-[#0A6265] dark:text-teal-400">
+                    {a.scorePercent}%
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    );
+  }
+
+  return (
       <div className="mx-auto max-w-5xl space-y-4 px-4 py-6 sm:px-6">
         <ErrorState
           title="Live RAT Assessment Provider Unavailable"
@@ -107,6 +229,60 @@ export function RatWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
             Go to Live {profile.displayName} Exams
           </Link>
         </div>
+      </div>
+    );
+  }
+
+  if (backendExams !== null) {
+    return (
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
+              {profile.displayName} Readiness Assessment (RAT)
+            </h1>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              Backend-authoritative readiness examinations for {profile.displayName}.
+            </p>
+          </div>
+          <Link
+            href={`/dashboards/${pathwaySlug}/vista/assessment/exams/distinct/overview`}
+            className="inline-flex items-center rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          >
+            All {profile.displayName} Exams
+          </Link>
+        </header>
+
+        <BackendAssessmentCatalog
+          pathwaySlug={pathwaySlug}
+          pathwayLabel={profile.displayName}
+          modeLabel="RAT"
+          launchMode="Exam"
+          exams={backendExams}
+        />
+
+        {history.length > 0 && (
+          <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Recent {profile.displayName} RAT Attempts
+            </h2>
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {history.slice(0, 8).map((a) => (
+                <div key={a.id} className="flex items-center justify-between py-2.5 text-xs">
+                  <div>
+                    <p className="font-semibold text-slate-900 dark:text-white">{a.title}</p>
+                    <p className="text-slate-500">
+                      {new Date(a.completedAt).toLocaleDateString()} · {a.correctCount}/{a.totalQuestions} correct
+                    </p>
+                  </div>
+                  <span className="font-bold text-[#0A6265] dark:text-teal-400">
+                    {a.scorePercent}%
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     );
   }

@@ -6,21 +6,28 @@ import { ArrowRight, Bookmark, Trash2 } from "lucide-react";
 import { CLINICAL_PATHWAY_PROFILES } from "@/lib/learner/clinicalPathway";
 import { getFrontendDataService, pathwayFromSlug } from "@/lib/frontend-data/service";
 import type { FrontendBookmark, PathwaySlug } from "@/lib/frontend-data/types";
-import { DevSimulationBanner, EmptyState, LoadingCardSkeleton } from "@/components/ui/state-views";
+import { DevSimulationBanner, EmptyState, ErrorState, LoadingCardSkeleton } from "@/components/ui/state-views";
 
 export function BookmarksWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
   const pathway = pathwayFromSlug(pathwaySlug);
   const profile = CLINICAL_PATHWAY_PROFILES[pathway];
 
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [bookmarks, setBookmarks] = useState<FrontendBookmark[]>([]);
   const [filter, setFilter] = useState<"all" | "study_resource" | "question">("all");
 
   const loadData = useCallback(async () => {
     setLoading(true);
-    const list = await getFrontendDataService().listBookmarks(pathway);
-    setBookmarks(list);
-    setLoading(false);
+    setError(null);
+    try {
+      const list = await getFrontendDataService().listBookmarks(pathway);
+      setBookmarks(list);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to load bookmarks.");
+    } finally {
+      setLoading(false);
+    }
   }, [pathway]);
 
   useEffect(() => {
@@ -38,6 +45,14 @@ export function BookmarksWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }
     return (
       <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
         <LoadingCardSkeleton rows={3} />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+        <ErrorState title="Unable to Load Bookmarks" description={error} onRetry={loadData} />
       </div>
     );
   }

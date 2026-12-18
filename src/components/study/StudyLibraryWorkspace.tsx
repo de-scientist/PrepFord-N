@@ -18,7 +18,7 @@ import type {
   FrontendSubject,
   PathwaySlug,
 } from "@/lib/frontend-data/types";
-import { DevSimulationBanner, EmptyState, LoadingCardSkeleton } from "@/components/ui/state-views";
+import { DevSimulationBanner, EmptyState, ErrorState, LoadingCardSkeleton } from "@/components/ui/state-views";
 import { ProgressBar } from "@/components/ui/progress";
 import { useOptionalPrepFordAi } from "@/components/ai/PrepFordAiContext";
 
@@ -98,6 +98,7 @@ export function StudyLibraryWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlu
   const profile = CLINICAL_PATHWAY_PROFILES[pathway];
 
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [courses, setCourses] = useState<FrontendCourse[]>([]);
   const [subjects, setSubjects] = useState<FrontendSubject[]>([]);
   const [resources, setResources] = useState<FrontendStudyResource[]>([]);
@@ -111,17 +112,23 @@ export function StudyLibraryWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlu
 
   const loadData = useCallback(async () => {
     setLoading(true);
-    const svc = getFrontendDataService();
-    const [c, s, r] = await Promise.all([
-      svc.listCourses(pathway),
-      svc.listSubjects(pathway),
-      svc.listStudyResources(pathway),
-    ]);
-    setCourses(c);
-    setSubjects(s);
-    setResources(r);
-    setActiveResourceId((prev) => prev ?? r[0]?.id ?? null);
-    setLoading(false);
+    setError(null);
+    try {
+      const svc = getFrontendDataService();
+      const [c, s, r] = await Promise.all([
+        svc.listCourses(pathway),
+        svc.listSubjects(pathway),
+        svc.listStudyResources(pathway),
+      ]);
+      setCourses(c);
+      setSubjects(s);
+      setResources(r);
+      setActiveResourceId((prev) => prev ?? r[0]?.id ?? null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to load study library resources.");
+    } finally {
+      setLoading(false);
+    }
   }, [pathway]);
 
   useEffect(() => {
@@ -196,6 +203,14 @@ export function StudyLibraryWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlu
     return (
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
         <LoadingCardSkeleton rows={4} />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+        <ErrorState title="Unable to Load Study Library" description={error} onRetry={loadData} />
       </div>
     );
   }

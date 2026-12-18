@@ -5,7 +5,7 @@ import { CheckCircle2, Clock, PlaySquare, Search } from "lucide-react";
 import { CLINICAL_PATHWAY_PROFILES } from "@/lib/learner/clinicalPathway";
 import { getFrontendDataService, pathwayFromSlug } from "@/lib/frontend-data/service";
 import type { FrontendVideoLecture, PathwaySlug } from "@/lib/frontend-data/types";
-import { DevSimulationBanner, LoadingCardSkeleton } from "@/components/ui/state-views";
+import { DevSimulationBanner, EmptyState, ErrorState, LoadingCardSkeleton } from "@/components/ui/state-views";
 import { ProgressBar } from "@/components/ui/progress";
 
 export function VideosWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
@@ -13,16 +13,23 @@ export function VideosWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
   const profile = CLINICAL_PATHWAY_PROFILES[pathway];
 
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [videos, setVideos] = useState<FrontendVideoLecture[]>([]);
   const [search, setSearch] = useState("");
   const [activeId, setActiveId] = useState<string | null>(null);
 
   const loadVideos = useCallback(async () => {
     setLoading(true);
-    const v = await getFrontendDataService().listVideos(pathway);
-    setVideos(v);
-    setActiveId((prev) => prev ?? v[0]?.id ?? null);
-    setLoading(false);
+    setError(null);
+    try {
+      const v = await getFrontendDataService().listVideos(pathway);
+      setVideos(v);
+      setActiveId((prev) => prev ?? v[0]?.id ?? null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to load video lectures.");
+    } finally {
+      setLoading(false);
+    }
   }, [pathway]);
 
   useEffect(() => {
@@ -50,6 +57,25 @@ export function VideosWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
         <LoadingCardSkeleton rows={3} />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+        <ErrorState title="Unable to Load Video Lectures" description={error} onRetry={loadVideos} />
+      </div>
+    );
+  }
+
+  if (videos.length === 0) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+        <EmptyState
+          title={`No ${profile.displayName} Video Lectures Provisioned`}
+          description="No backend-provisioned video lectures are available for this pathway yet."
+        />
       </div>
     );
   }

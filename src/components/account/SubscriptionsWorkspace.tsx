@@ -13,13 +13,14 @@ import type {
   FrontendUserProfile,
   PathwaySlug,
 } from "@/lib/frontend-data/types";
-import { DevSimulationBanner, LoadingCardSkeleton } from "@/components/ui/state-views";
+import { DevSimulationBanner, ErrorState, LoadingCardSkeleton } from "@/components/ui/state-views";
 
 export function SubscriptionsWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
   const pathway = pathwayFromSlug(pathwaySlug);
   const profile = CLINICAL_PATHWAY_PROFILES[pathway];
 
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [plans, setPlans] = useState<FrontendSubscriptionPlan[]>([]);
   const [user, setUser] = useState<FrontendUserProfile | null>(null);
   const [intervalFilter, setIntervalFilter] = useState<"all" | "month" | "quarter">("all");
@@ -30,14 +31,20 @@ export function SubscriptionsWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySl
 
   const loadData = useCallback(async () => {
     setLoading(true);
-    const svc = getFrontendDataService();
-    const [p, u] = await Promise.all([
-      svc.listSubscriptionPlans(pathway),
-      svc.getActiveUser(),
-    ]);
-    setPlans(p);
-    setUser(u);
-    setLoading(false);
+    setError(null);
+    try {
+      const svc = getFrontendDataService();
+      const [p, u] = await Promise.all([
+        svc.listSubscriptionPlans(pathway),
+        svc.getActiveUser().catch(() => null),
+      ]);
+      setPlans(p);
+      setUser(u);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to load subscription plans.");
+    } finally {
+      setLoading(false);
+    }
   }, [pathway]);
 
   useEffect(() => {
@@ -73,6 +80,14 @@ export function SubscriptionsWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySl
     return (
       <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
         <LoadingCardSkeleton rows={3} />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+        <ErrorState title="Unable to Load Subscription Plans" description={error} onRetry={loadData} />
       </div>
     );
   }

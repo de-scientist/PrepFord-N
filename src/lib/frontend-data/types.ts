@@ -27,7 +27,7 @@ export interface FrontendUserProfile {
   targetExamDate: string;
   schoolOrProgram: string;
   preferences: FrontendUserPreferences;
-  isDevSimulated: true;
+  isDevSimulated: boolean;
 }
 
 export interface FrontendCourse {
@@ -139,7 +139,7 @@ export interface FrontendAssessmentAttempt {
   answersByQuestionId: Record<string, string[]>;
   flaggedQuestionIds: string[];
   notesByQuestionId: Record<string, string>;
-  isSimulated: true;
+  isSimulated: boolean;
 }
 
 export interface FrontendFlashcard {

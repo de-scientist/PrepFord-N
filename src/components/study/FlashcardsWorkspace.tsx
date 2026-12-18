@@ -9,7 +9,7 @@ import type {
   PathwaySlug,
   Sm2Rating,
 } from "@/lib/frontend-data/types";
-import { DevSimulationBanner, EmptyState, LoadingCardSkeleton } from "@/components/ui/state-views";
+import { DevSimulationBanner, EmptyState, ErrorState, LoadingCardSkeleton } from "@/components/ui/state-views";
 import { useOptionalPrepFordAi } from "@/components/ai/PrepFordAiContext";
 
 export function FlashcardsWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
@@ -18,6 +18,7 @@ export function FlashcardsWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug 
   const profile = CLINICAL_PATHWAY_PROFILES[pathway];
 
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [decks, setDecks] = useState<FrontendFlashcardDeck[]>([]);
   const [selectedDeckId, setSelectedDeckId] = useState<string | null>(null);
   const [cardIndex, setCardIndex] = useState(0);
@@ -33,10 +34,16 @@ export function FlashcardsWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug 
 
   const loadDecks = useCallback(async () => {
     setLoading(true);
-    const d = await getFrontendDataService().listFlashcardDecks(pathway);
-    setDecks(d);
-    setSelectedDeckId((prev) => prev ?? d[0]?.id ?? null);
-    setLoading(false);
+    setError(null);
+    try {
+      const d = await getFrontendDataService().listFlashcardDecks(pathway);
+      setDecks(d);
+      setSelectedDeckId((prev) => prev ?? d[0]?.id ?? null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to load flashcard decks.");
+    } finally {
+      setLoading(false);
+    }
   }, [pathway]);
 
   useEffect(() => {
@@ -114,6 +121,14 @@ export function FlashcardsWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug 
     return (
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
         <LoadingCardSkeleton rows={3} />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+        <ErrorState title="Unable to Load Flashcards" description={error} onRetry={loadDecks} />
       </div>
     );
   }

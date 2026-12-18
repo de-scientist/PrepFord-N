@@ -5,13 +5,14 @@ import { Archive, FileText, Pin, Plus, Search, Star, Trash2 } from "lucide-react
 import { CLINICAL_PATHWAY_PROFILES } from "@/lib/learner/clinicalPathway";
 import { getFrontendDataService, pathwayFromSlug } from "@/lib/frontend-data/service";
 import type { FrontendStudyNote, PathwaySlug } from "@/lib/frontend-data/types";
-import { DevSimulationBanner, EmptyState, LoadingCardSkeleton } from "@/components/ui/state-views";
+import { DevSimulationBanner, EmptyState, ErrorState, LoadingCardSkeleton } from "@/components/ui/state-views";
 
 export function NotesWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
   const pathway = pathwayFromSlug(pathwaySlug);
   const profile = CLINICAL_PATHWAY_PROFILES[pathway];
 
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [notes, setNotes] = useState<FrontendStudyNote[]>([]);
   const [tab, setTab] = useState<"all" | "pinned" | "favourites" | "archived">("all");
   const [search, setSearch] = useState("");
@@ -23,9 +24,15 @@ export function NotesWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
 
   const loadNotes = useCallback(async () => {
     setLoading(true);
-    const list = await getFrontendDataService().listNotes(pathway);
-    setNotes(list);
-    setLoading(false);
+    setError(null);
+    try {
+      const list = await getFrontendDataService().listNotes(pathway);
+      setNotes(list);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to load notes.");
+    } finally {
+      setLoading(false);
+    }
   }, [pathway]);
 
   useEffect(() => {
@@ -95,6 +102,14 @@ export function NotesWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
         <LoadingCardSkeleton rows={3} />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+        <ErrorState title="Unable to Load Notes" description={error} onRetry={loadNotes} />
       </div>
     );
   }

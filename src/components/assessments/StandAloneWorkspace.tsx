@@ -15,6 +15,8 @@ import type {
 import { DevSimulationBanner, ErrorState, LoadingCardSkeleton } from "@/components/ui/state-views";
 import Link from "next/link";
 import { FrontendExamRunner } from "./FrontendExamRunner";
+import { BackendAssessmentCatalog } from "./BackendAssessmentCatalog";
+import { fetchBackendPathwayExams, type BackendExamSummary } from "@/lib/learner/backendAssessments";
 import { useOptionalPrepFordAi } from "@/components/ai/PrepFordAiContext";
 
 export function StandAloneWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
@@ -26,6 +28,7 @@ export function StandAloneWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug 
   const [loading, setLoading] = useState(true);
   const [providerError, setProviderError] = useState<string | null>(null);
   const [questions, setQuestions] = useState<FrontendQuestion[]>([]);
+  const [backendExams, setBackendExams] = useState<BackendExamSummary[] | null>(null);
   const [subjects, setSubjects] = useState<FrontendSubject[]>([]);
   const [history, setHistory] = useState<FrontendAssessmentAttempt[]>([]);
 
@@ -57,14 +60,27 @@ export function StandAloneWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug 
     setProviderError(null);
     try {
       const svc = getFrontendDataService();
-      const [q, s, h] = await Promise.all([
-        svc.listQuestions(pathway),
-        svc.listSubjects(pathway),
-        svc.listAttempts(pathway, "standalone"),
-      ]);
-      setQuestions(q);
-      setSubjects(s);
-      setHistory(h);
+      if (svc.isSimulated) {
+        const [q, s, h] = await Promise.all([
+          svc.listQuestions(pathway),
+          svc.listSubjects(pathway),
+          svc.listAttempts(pathway, "standalone"),
+        ]);
+        setQuestions(q);
+        setBackendExams(null);
+        setSubjects(s);
+        setHistory(h);
+      } else {
+        const [exams, s, h] = await Promise.all([
+          fetchBackendPathwayExams(pathway),
+          svc.listSubjects(pathway),
+          svc.listAttempts(pathway, "standalone"),
+        ]);
+        setBackendExams(exams);
+        setQuestions([]);
+        setSubjects(s);
+        setHistory(h);
+      }
     } catch (err) {
       setProviderError(
         err instanceof Error
@@ -118,6 +134,61 @@ export function StandAloneWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug 
             Go to Live {profile.displayName} Exams
           </Link>
         </div>
+      </div>
+    );
+  }
+
+  if (backendExams !== null) {
+    return (
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
+              {profile.displayName} StandAlone Practice
+            </h1>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              Backend-authoritative practice examinations for {profile.displayName}
+              {subjects.length > 0 ? ` across ${subjects.length} subjects` : ""}.
+            </p>
+          </div>
+          <Link
+            href={`/dashboards/${pathwaySlug}/vista/assessment/exams/distinct/overview`}
+            className="inline-flex items-center rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          >
+            All {profile.displayName} Exams
+          </Link>
+        </header>
+
+        <BackendAssessmentCatalog
+          pathwaySlug={pathwaySlug}
+          pathwayLabel={profile.displayName}
+          modeLabel="Practice"
+          launchMode="Tutor"
+          exams={backendExams}
+        />
+
+        {history.length > 0 && (
+          <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Recent {profile.displayName} Practice Attempts
+            </h2>
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {history.slice(0, 8).map((a) => (
+                <div key={a.id} className="flex items-center justify-between py-2.5 text-xs">
+                  <div>
+                    <p className="font-semibold text-slate-900 dark:text-white">{a.title}</p>
+                    <p className="text-slate-500">
+                      {new Date(a.completedAt).toLocaleDateString()} · {a.correctCount}/{a.totalQuestions} correct
+                    </p>
+                  </div>
+                  <span className="font-bold text-[#0A6265] dark:text-teal-400">
+                    {a.scorePercent}%
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     );
   }

@@ -8,6 +8,7 @@ import {
   LiveBackendUnavailableProvider,
   LiveProviderUnavailableError,
 } from "./liveGuardProvider";
+import { LiveBackendProvider } from "./liveBackendProvider";
 import type { FrontendDataProvider, ProviderCapabilities } from "./provider";
 import type { NclexPathwayId, PathwaySlug } from "./types";
 
@@ -17,6 +18,7 @@ export {
   selectNextSimulatedCatQuestion,
   LiveBackendUnavailableProvider,
   LiveProviderUnavailableError,
+  LiveBackendProvider,
 };
 
 /**
@@ -35,7 +37,10 @@ export function createDefaultFrontendDataProvider(
     : new LiveBackendUnavailableProvider();
 }
 
-let activeProvider: FrontendDataProvider = createDefaultFrontendDataProvider();
+let activeProvider: FrontendDataProvider =
+  typeof window !== "undefined"
+    ? new LiveBackendProvider()
+    : createDefaultFrontendDataProvider();
 
 /**
  * Application-layer data service facade.

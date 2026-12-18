@@ -40,7 +40,7 @@ function failUnavailable(): never {
  * Ensures production builds never silently fall back to DevFixtureProvider or DEV_QUESTIONS.
  */
 export class LiveBackendUnavailableProvider implements FrontendDataProvider {
-  readonly providerName = "PrepFord Live Backend Guard (Simulated Fixtures Disabled)";
+  readonly providerName: string = "PrepFord Live Backend Guard (Simulated Fixtures Disabled)";
   readonly isSimulated = false;
   readonly capabilities: ProviderCapabilities = {
     simulatedAssessment: false,
