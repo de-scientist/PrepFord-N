@@ -19,6 +19,7 @@ export interface FrontendUserProfile {
   email: string;
   role: DevUserRole;
   pathway: NclexPathwayId;
+  declaredPathway?: NclexPathwayId | null;
   avatarInitials: string;
   planName: string;
   planStatus: "active" | "trial" | "none";

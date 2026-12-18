@@ -72,7 +72,7 @@ export function PrepFordDashboardSidebar({
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<{
     id: string;
-    pathway: NclexPathwayId;
+    pathway: NclexPathwayId | null;
     planStatus?: "active" | "trial" | "none";
   } | null>(null);
   const [sessionProgramId, setSessionProgramId] = useState<number | string | null>(null);
@@ -87,9 +87,12 @@ export function PrepFordDashboardSidebar({
       setIsSimulated(svc.isSimulated);
       const activeUser = await svc.getActiveUser().catch(() => null);
       if (activeUser) {
+        const authoritativePathway = svc.isSimulated
+          ? activeUser.pathway
+          : (activeUser.declaredPathway ?? null);
         setUser({
           id: activeUser.id,
-          pathway: activeUser.pathway,
+          pathway: authoritativePathway,
           planStatus: activeUser.planStatus,
         });
         setAuthenticatedSession(true);

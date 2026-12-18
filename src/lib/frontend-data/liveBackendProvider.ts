@@ -108,10 +108,16 @@ export class LiveBackendProvider extends LiveBackendUnavailableProvider {
       "Learner Account";
 
     const email = typeof raw.email === "string" ? raw.email : "";
-    const resolvedPathway =
+    const declaredPathway =
       resolveNclexPathway(
-        (raw.pathway ?? raw.segment ?? raw.programSegment) as string | undefined
-      ) ?? "NCLEX_RN";
+        (raw.pathway ??
+          raw.segment ??
+          raw.programSegment ??
+          raw.programGuidId ??
+          raw.programId) as string | number | undefined,
+        "program"
+      ) ?? null;
+    const resolvedPathway = declaredPathway ?? "NCLEX_RN";
 
     const isPn = resolvedPathway === "NCLEX_PN";
     const profileObj = (raw.profile && typeof raw.profile === "object"
@@ -125,6 +131,7 @@ export class LiveBackendProvider extends LiveBackendUnavailableProvider {
       email,
       avatarInitials: deriveAccountInitials(fullName, email) ?? "LP",
       pathway: resolvedPathway,
+      declaredPathway,
       planName: "Free Access",
       planStatus: "none",
       planRenewsOn: null,
