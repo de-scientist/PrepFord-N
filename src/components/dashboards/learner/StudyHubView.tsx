@@ -192,14 +192,14 @@ export function StudyHubView({ pathway }: StudyHubViewProps) {
 
         {/* Navigation Tabs + Search */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+          <div className="inline-flex rounded-xl border border-[#D6E9E3] bg-card p-1 shadow-sm dark:border-slate-800">
             <button
               type="button"
               onClick={() => setActiveTab("guides")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold transition ${
                 activeTab === "guides"
-                  ? "bg-slate-900 text-white"
-                  : "text-slate-600 hover:bg-slate-100"
+                  ? "bg-[#0A6265] text-white"
+                  : "text-[#193B42] hover:bg-[#D6E9E3]/50 dark:text-slate-200 dark:hover:bg-slate-800"
               }`}
             >
               <BookOpen className="h-3.5 w-3.5" />
@@ -210,8 +210,8 @@ export function StudyHubView({ pathway }: StudyHubViewProps) {
               onClick={() => setActiveTab("documents")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold transition ${
                 activeTab === "documents"
-                  ? "bg-slate-900 text-white"
-                  : "text-slate-600 hover:bg-slate-100"
+                  ? "bg-[#0A6265] text-white"
+                  : "text-[#193B42] hover:bg-[#D6E9E3]/50 dark:text-slate-200 dark:hover:bg-slate-800"
               }`}
             >
               <FileText className="h-3.5 w-3.5" />
@@ -227,7 +227,7 @@ export function StudyHubView({ pathway }: StudyHubViewProps) {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={`Search ${profile.displayName} resources…`}
               aria-label={`Search ${profile.displayName} study resources`}
-              className="w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 shadow-sm focus:border-teal-500 focus:outline-none"
+              className="w-full rounded-xl border border-[#D6E9E3] bg-card py-2 pl-9 pr-3 text-xs text-foreground shadow-sm focus:border-[#0A6265] focus:outline-none dark:border-slate-700"
             />
           </div>
         </div>
@@ -241,8 +241,8 @@ export function StudyHubView({ pathway }: StudyHubViewProps) {
                 onClick={() => setSelectedCategorySlug("all")}
                 className={`rounded-full px-3 py-1 text-xs font-bold transition ${
                   selectedCategorySlug === "all"
-                    ? "bg-slate-900 text-white"
-                    : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                    ? "bg-[#0A6265] text-white"
+                    : "border border-[#D6E9E3] bg-card text-[#193B42] hover:bg-[#D6E9E3]/40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                 }`}
               >
                 All Domains

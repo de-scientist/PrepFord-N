@@ -129,7 +129,7 @@ export function StandAloneWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug 
         <div className="text-center">
           <Link
             href={`/dashboards/${pathwaySlug}/vista/assessment/exams/distinct/overview`}
-            className="inline-flex items-center rounded-xl bg-[#142B4A] px-4 py-2 text-xs font-bold text-white hover:bg-[#1e3d68] dark:bg-teal-600"
+            className="inline-flex items-center rounded-xl bg-[#0A6265] px-4 py-2 text-xs font-bold text-white hover:bg-[#193B42]"
           >
             Go to Live {profile.displayName} Exams
           </Link>
