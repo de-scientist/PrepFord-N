@@ -4,6 +4,8 @@ import { getSiteHeaders } from "@/lib/config/siteHeaders";
 import { verifyCatalogueMutationAuthorization } from "@/lib/auth/catalogueAuthorization";
 import {
   resolveNclexCourseGuid,
+  resolveNclexPathway,
+  NCLEX_CONFIGS,
   isAllowedNclexIdentifier,
   ALLOWED_COURSE_IDS,
   ALLOWED_COURSE_GUIDS,
@@ -144,11 +146,18 @@ export async function GET(req: NextRequest) {
         if (!data || typeof data !== "object") return data;
         const d = data as { items?: Array<{ courseGuidId?: string; courseId?: number }> };
         if (Array.isArray(d.items)) {
+          const resolvedPathway = resolveNclexPathway(rawIdentifier, "course");
+          const expectedCourseId = resolvedPathway
+            ? NCLEX_CONFIGS[resolvedPathway].primaryCourseId
+            : null;
           d.items = d.items.filter((item) => {
             if (item.courseGuidId) {
               return item.courseGuidId.toLowerCase() === resolvedCourseGuid.toLowerCase();
             }
-            return true;
+            if (expectedCourseId !== null && item.courseId !== undefined) {
+              return item.courseId === expectedCourseId;
+            }
+            return false;
           });
         }
         return d;
@@ -183,6 +192,13 @@ export async function GET(req: NextRequest) {
   }
 
   if (fetchtype === "relative") {
+    const parentName = url.searchParams.get("parentName");
+    if (parentName && !isAllowedNclexIdentifier(parentName)) {
+      return NextResponse.json(
+        { error: "Unsupported or unauthorized programme identifier. Only NCLEX-RN and NCLEX-PN are supported." },
+        { status: 400 }
+      );
+    }
     return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/relative`);
   }
 

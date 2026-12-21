@@ -13,6 +13,8 @@ import { normalizeExamPayload } from "@/lib/utils/exams/examContract";
 import { stripAnswerKeysFromExamSession } from "@/lib/security/assessmentIntegrity";
 import {
   resolveNclexAssessmentGuid,
+  resolveNclexPathway,
+  NCLEX_CONFIGS,
   isAllowedNclexIdentifier,
   ALLOWED_ASSESSMENT_IDS,
   ALLOWED_ASSESSMENT_GUIDS,
@@ -236,11 +238,18 @@ export async function GET(req: NextRequest) {
         if (!data || typeof data !== "object") return data;
         const d = data as { items?: Array<{ assessmentGuidId?: string; assessmentId?: number }> };
         if (Array.isArray(d.items)) {
+          const resolvedPathway = resolveNclexPathway(rawIdentifier, "assessment");
+          const expectedAssessmentId = resolvedPathway
+            ? NCLEX_CONFIGS[resolvedPathway].assessmentId
+            : null;
           d.items = d.items.filter((item) => {
             if (item.assessmentGuidId) {
               return item.assessmentGuidId.toLowerCase() === resolvedAssessmentGuid.toLowerCase();
             }
-            return true;
+            if (expectedAssessmentId !== null && item.assessmentId !== undefined) {
+              return item.assessmentId === expectedAssessmentId;
+            }
+            return false;
           });
         }
         return d;
@@ -250,6 +259,17 @@ export async function GET(req: NextRequest) {
 
   // STRICT NCLEX SCOPE FILTERING FOR ABSOLUTE FETCH
   if (fetchtype === "absolute") {
+    const requestedPathway = url.searchParams.get("pathway");
+    if (requestedPathway && !isAllowedNclexIdentifier(requestedPathway)) {
+      return NextResponse.json(
+        { error: "Unsupported or unauthorized programme identifier. Only NCLEX-RN and NCLEX-PN are supported." },
+        { status: 400 }
+      );
+    }
+    const scopedAssessmentGuid = requestedPathway
+      ? resolveNclexAssessmentGuid(requestedPathway)
+      : null;
+
     return forwardToBackend(
       req,
       "GET",
@@ -260,6 +280,12 @@ export async function GET(req: NextRequest) {
         const d = data as { items?: Array<{ assessmentGuidId?: string; assessmentId?: number }> };
         if (Array.isArray(d.items)) {
           d.items = d.items.filter((item) => {
+            if (scopedAssessmentGuid) {
+              if (item.assessmentGuidId) {
+                return item.assessmentGuidId.toLowerCase() === scopedAssessmentGuid.toLowerCase();
+              }
+              return false;
+            }
             if (item.assessmentGuidId) {
               return ALLOWED_ASSESSMENT_GUIDS.has(item.assessmentGuidId.toLowerCase());
             }
