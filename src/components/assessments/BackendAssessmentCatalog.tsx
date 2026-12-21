@@ -1,9 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Clock, FileQuestion, Lock, Play, Sparkles } from "lucide-react";
+import { Clock, FileQuestion, Lock, Play, Search, Sparkles } from "lucide-react";
 import type { BackendExamSummary } from "@/lib/learner/backendAssessments";
 import type { PathwaySlug } from "@/lib/frontend-data/types";
 import { EmptyState } from "@/components/ui/state-views";
@@ -24,6 +24,23 @@ export function BackendAssessmentCatalog({
 }) {
   const router = useRouter();
   const { guard, modal: accessModal } = useExamAccessGuard(pathwaySlug, pathwayLabel);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [accessFilter, setAccessFilter] = useState<"all" | "free" | "paid">("all");
+
+  const filteredExams = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return exams.filter((exam) => {
+      const isPaid = exam.accessType !== "Free";
+      if (accessFilter === "free" && isPaid) return false;
+      if (accessFilter === "paid" && !isPaid) return false;
+      if (!q) return true;
+      return (
+        exam.title.toLowerCase().includes(q) ||
+        exam.description.toLowerCase().includes(q) ||
+        exam.type.toLowerCase().includes(q)
+      );
+    });
+  }, [exams, searchQuery, accessFilter]);
 
   if (exams.length === 0) {
     return (
@@ -45,8 +62,53 @@ export function BackendAssessmentCatalog({
   return (
     <>
       {accessModal}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D6E9E3] bg-[#F1F6F4]/70 p-3 dark:border-slate-800 dark:bg-slate-900/60">
+        <div className="relative min-w-[220px] flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={`Search ${exams.length} ${pathwayLabel} ${modeLabel} exams...`}
+            aria-label={`Search ${pathwayLabel} ${modeLabel} exams`}
+            className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#0A6265] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {(
+            [
+              { id: "all", label: "All" },
+              { id: "free", label: "Free" },
+              { id: "paid", label: "Subscribed" },
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => setAccessFilter(opt.id)}
+              className={`rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                accessFilter === opt.id
+                  ? "bg-[#0A6265] text-white"
+                  : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+          <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+            {filteredExams.length} of {exams.length}
+          </span>
+        </div>
+      </div>
+
+      {filteredExams.length === 0 ? (
+        <EmptyState
+          title="No Matching Examinations"
+          description="Try clearing your search query or switching the access filter."
+        />
+      ) : (
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {exams.map((exam) => {
+        {filteredExams.map((exam) => {
           const isPaid = exam.accessType !== "Free";
           return (
             <div
@@ -115,6 +177,7 @@ export function BackendAssessmentCatalog({
           );
         })}
       </div>
+      )}
     </>
   );
 }
