@@ -21,14 +21,14 @@ export type CustomColors = {
   text: string; // Added text color
 };
 
-// Default Dashboard Colors (PREform-aligned)
+// Default Dashboard Colors (PrepFord N.4 Brand Palette)
 export const DEFAULT_THEME_COLORS: CustomColors = {
   navbar: "#FFFFFF",
-  leftSidebar: "#F8FAFC",
-  rightSidebar: "#F1F5F9",
-  content: "#F8FAFC",
+  leftSidebar: "#F1F6F4",
+  rightSidebar: "#F1F6F4",
+  content: "#F1F6F4",
   footer: "#FFFFFF",
-  text: "#142B4A",
+  text: "#193B42",
 };
 
 export const USER_CUSTOM_COLORS_KEY = "userCustomColors";
@@ -45,11 +45,11 @@ interface ThemeContextType {
 
 const defaultTheme: Record<ThemeTarget, ThemeValue> = {
   global: "light",
-  navbar: "light",
-  leftSidebar: "light",
-  rightSidebar: "light",
-  content: "light",
-  footer: "light",
+  navbar: "system",
+  leftSidebar: "system",
+  rightSidebar: "system",
+  content: "system",
+  footer: "system",
 };
 
 
@@ -127,14 +127,14 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     document.body.classList.add(effectiveTheme);
     document.body.dataset.theme = effectiveTheme;
 
-    // Define proper fallback light/dark colors for all components (PREform-aligned)
+    // Define proper fallback light/dark colors for all components (PrepFord N.4)
     const lightColors: Record<keyof CustomColors, string> = {
       navbar: "#FFFFFF",
-      leftSidebar: "#F8FAFC",
-      rightSidebar: "#F1F5F9",
-      content: "#F8FAFC",
+      leftSidebar: "#F1F6F4",
+      rightSidebar: "#F1F6F4",
+      content: "#F1F6F4",
       footer: "#FFFFFF",
-      text: "#142B4A",
+      text: "#193B42",
     };
 
     const darkColors: Record<keyof CustomColors, string> = {
@@ -178,7 +178,7 @@ const componentTheme =
           ? DEFAULT_THEME_COLORS.text
           : effectiveTheme === "dark"
             ? "#F8FAFC"
-            : "#142B4A"
+            : "#193B42"
     );
 
     // Save to localStorage
@@ -186,7 +186,20 @@ const componentTheme =
   }, [theme, resolvedTheme, customColors, effectiveColors]);
 
   const setTheme = (target: ThemeTarget, value: ThemeValue) => {
-    setThemeState((prev) => ({ ...prev, [target]: value }));
+    setThemeState((prev) => {
+      if (target === "global" && (value === "light" || value === "dark" || value === "system")) {
+        return {
+          ...prev,
+          global: value,
+          navbar: prev.navbar === "custom" ? "custom" : "system",
+          leftSidebar: prev.leftSidebar === "custom" ? "custom" : "system",
+          rightSidebar: prev.rightSidebar === "custom" ? "custom" : "system",
+          content: prev.content === "custom" ? "custom" : "system",
+          footer: prev.footer === "custom" ? "custom" : "system",
+        };
+      }
+      return { ...prev, [target]: value };
+    });
   };
 
   const setCustomColors = (colors: Partial<CustomColors>) => {

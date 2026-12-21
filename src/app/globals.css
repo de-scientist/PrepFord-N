@@ -42,6 +42,14 @@
   --error-foreground: #FFFFFF;
   --info: #2563EB;
   --info-foreground: #FFFFFF;
+
+  /* PrepFord N.4 Brand Palette (Light Mode) */
+  --pf-deep-teal: #0A6265;
+  --pf-dark-blue-green: #193B42;
+  --pf-light-bg: #F1F6F4;
+  --pf-warm-neutral: #F5EDE2;
+  --pf-soft-teal: #D6E9E3;
+  --pf-gold: #C58B43;
 }
 
 html.dark,
@@ -84,6 +92,14 @@ html.dark,
   --error-foreground: #FFFFFF;
   --info: #3B82F6;
   --info-foreground: #0B1220;
+
+  /* PrepFord N.4 Brand Palette (Dark Mode) */
+  --pf-deep-teal: #14B8A6;
+  --pf-dark-blue-green: #E2F1EF;
+  --pf-light-bg: #0B1220;
+  --pf-warm-neutral: #262018;
+  --pf-soft-teal: #12363A;
+  --pf-gold: #D4A72C;
 }
 
 @theme inline {
@@ -118,6 +134,12 @@ html.dark,
   --color-error-foreground: var(--error-foreground);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
+  --color-pf-deep-teal: var(--pf-deep-teal);
+  --color-pf-dark-blue-green: var(--pf-dark-blue-green);
+  --color-pf-light-bg: var(--pf-light-bg);
+  --color-pf-warm-neutral: var(--pf-warm-neutral);
+  --color-pf-soft-teal: var(--pf-soft-teal);
+  --color-pf-gold: var(--pf-gold);
   --font-sans: var(--font-geist-sans, Arial, Helvetica, sans-serif);
   --font-mono: var(--font-geist-mono, monospace);
 }

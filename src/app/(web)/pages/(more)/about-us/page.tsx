@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ShieldCheck, GraduationCap, Stethoscope, BookOpen, Target, BarChart3 } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import { SITE_URL } from "@/lib/config/siteLinks";
+import { serializeJsonLd } from "@/lib/seo/structuredData";
 
 export const metadata: Metadata = {
   title: "About PrepFord NCLEX",
@@ -27,7 +28,7 @@ export default function AboutPage() {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
       <section className="bg-gradient-to-br from-[#0F233F] via-[#142B4A] to-[#0D5C56] py-16 sm:py-24 px-4 sm:px-6 text-white">

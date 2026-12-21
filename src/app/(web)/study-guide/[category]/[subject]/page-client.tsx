@@ -239,15 +239,22 @@ export function SubjectPageClient({ category, subject }: Props) {
             <Link href="/nclex-rn" className="text-secondary font-medium hover:underline">
               NCLEX-RN
             </Link>{" "}
-            or{" "}
+            (Registered Nurse clinical judgment and delegation) or{" "}
             <Link href="/nclex-pn" className="text-secondary font-medium hover:underline">
               NCLEX-PN
             </Link>{" "}
-            should review the{" "}
+            (Practical/Vocational Nurse focused data collection and stable client care) should review our{" "}
             <Link href="/editorial-policy" className="text-secondary font-medium hover:underline">
               scope-of-practice and editorial standards
             </Link>{" "}
+            and{" "}
+            <Link href="/pages/faqs" className="text-secondary font-medium hover:underline">
+              NCLEX preparation FAQs
+            </Link>{" "}
             alongside these high-yield clinical takeaways.
+          </p>
+          <p className="text-xs text-muted-foreground leading-relaxed border-t border-border/60 pt-3">
+            <strong>Authoritative Reference Basis:</strong> Topic taxonomy aligns with publicly published NCSBN NCLEX-RN and NCLEX-PN Test Plan Client Needs categories and the NCSBN Clinical Judgment Measurement Model (CJMM). PrepFord NCLEX is an independent educational platform and is not affiliated with NCSBN; content is for exam preparation and is not individualized medical advice.
           </p>
         </section>
 

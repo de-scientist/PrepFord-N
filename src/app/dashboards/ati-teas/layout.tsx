@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import LeftSidebar from "./includes/sidebar/left/LeftSidebar";
 import RightSidebar from "./includes/sidebar/right/RightSidebar";
 import Footer from "./includes/footer/Footer";
-import ScrollToTopButton from "@/components/common/ScrollToTopButton";
 import DashboardPreloader from "@/components/common/dashboards/elements/DashboardPreloader";
 import type { Metadata } from "next";
 import { APP_TITLE } from "@/lib/config/config";
@@ -42,8 +41,6 @@ export default function DashboardLayout({
               <Footer />
             </div>
           </main>
-          
-          <ScrollToTopButton />
         </div>
 
         {/* RIGHT SIDEBAR */}

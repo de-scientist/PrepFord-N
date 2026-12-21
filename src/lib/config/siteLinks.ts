@@ -1,4 +1,7 @@
-export const SITE_URL = (process.env.SKEW_LINE_APP_DOMAIN || "https://prepford.com").replace(/\/$/, "");
+const RAW_SITE_URL = (process.env.SKEW_LINE_APP_DOMAIN || "https://www.prepford.com").replace(/\/$/, "");
+export const SITE_URL = /^https?:\/\/prepford\.com$/i.test(RAW_SITE_URL)
+  ? "https://www.prepford.com"
+  : RAW_SITE_URL;
 
 export interface SiteLink {
   name: string;

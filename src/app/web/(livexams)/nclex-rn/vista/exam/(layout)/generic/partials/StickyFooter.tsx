@@ -52,40 +52,35 @@ function ChooseExamModal({ open, onClose }: { open: boolean; onClose: () => void
       className="fixed inset-0 z-[10010] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      <div className="w-full max-w-sm rounded-2xl border border-[#D6E9E3] bg-card text-foreground shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 dark:border-slate-700">
 
         {/* Header */}
-        <div className="bg-indigo-600 px-4 py-3 flex items-center justify-between">
-          <h2 className="text-sm font-black text-white">Choose a Different Exam ⚓</h2>
+        <div className="bg-[#193B42] px-4 py-3 flex items-center justify-between">
+          <h2 className="text-sm font-black text-white">Choose a Different Exam</h2>
           <button
             onClick={onClose}
             aria-label="Close"
-            className="
-                  relative top-0 right-0 flex h-10 w-10 items-center justify-center rounded-xl border border-gray-700
-                  bg-pink-200 text-black shadow-sm backdrop-blur-md transition-all duration-300 ease-out
-                  hover:scale-110 hover:border-red-500 hover:bg-black hover:text-red-600 hover:shadow-lg
-                  active:scale-95 focus:outline-none focus:ring-2 focus:ring-red-500
-                "
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-[#D6E9E3]"
           >
-            <FiX className="h-7 w-7 stroke-[3.5]" />
+            <FiX className="h-5 w-5" />
           </button>
         </div>
 
         {/* Body */}
         <div className="px-5 py-5 space-y-4">
-          <p className="text-sm text-gray-700 text-center font-medium">
+          <p className="text-sm text-[#193B42] dark:text-slate-200 text-center font-medium">
             You are about to leave this exam session to pick a different exam.
           </p>
 
-          <p className="text-xs text-gray-500 text-center">
-            Your current progress has been saved. Choose how you want to browse exams ⚓
+          <p className="text-xs text-slate-600 dark:text-slate-400 text-center">
+            Your current progress has been saved. Choose how you want to browse exams.
           </p>
 
           <div className="space-y-2 pt-1">
             {/* Primary action: Open Exam Cards */}
             <button
               onClick={() => router.push(overviewUrl)}
-              className="w-full py-3.5 rounded-xl bg-indigo-200 border hover:bg-yellow-400 text-black text-md font-bold transition"
+              className="w-full py-3 rounded-xl bg-[#0A6265] hover:bg-[#193B42] text-white text-sm font-bold transition"
             >
               Proceed & Select a Different Exam
             </button>
@@ -94,7 +89,7 @@ function ChooseExamModal({ open, onClose }: { open: boolean; onClose: () => void
             <button
               onClick={() => setShowListOption((prev) => !prev)}
               aria-expanded={showListOption}
-              className="w-full flex items-center justify-center gap-1 py-1 text-xs text-gray-500 hover:text-gray-800 font-medium transition"
+              className="w-full flex items-center justify-center gap-1 py-1 text-xs text-slate-500 hover:text-[#193B42] dark:hover:text-slate-200 font-medium transition"
             >
               More Ways to Browse
               <ChevronDown
@@ -107,7 +102,7 @@ function ChooseExamModal({ open, onClose }: { open: boolean; onClose: () => void
             {showListOption && (
               <button
                 onClick={() => router.push(outlineUrl)}
-                className="w-full py-2.5 rounded-xl bg-slate-200 hover:bg-yellow-400 text-black text-sm font-bold transition animate-in fade-in slide-in-from-top-1 duration-150"
+                className="w-full py-2.5 rounded-xl bg-[#D6E9E3] hover:bg-[#0A6265] hover:text-white text-[#193B42] text-sm font-bold transition animate-in fade-in slide-in-from-top-1 duration-150"
               >
                 Open Exams List
               </button>
@@ -116,7 +111,7 @@ function ChooseExamModal({ open, onClose }: { open: boolean; onClose: () => void
             {/* Cancel remains full width */}
             <button
               onClick={onClose}
-              className="w-full py-2 rounded-xl border border-gray-300 bg-green-200 hover:bg-yellow-400 text-black text-sm font-semibold transition"
+              className="w-full py-2 rounded-xl border border-[#D6E9E3] bg-[#F1F6F4] hover:bg-[#D6E9E3] text-[#193B42] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 text-sm font-semibold transition"
             >
               Cancel and Stay on Current Exam
             </button>

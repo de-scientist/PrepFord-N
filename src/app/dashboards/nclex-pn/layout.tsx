@@ -1,7 +1,6 @@
 // src/app/dashboards/nclex-pn/layout.tsx
 
 import Footer from "./includes/footer/Footer";
-import ScrollToTopButton from "@/components/common/ScrollToTopButton";
 import DashboardPreloader from "@/components/common/dashboards/elements/DashboardPreloader";
 import { PrepFordWorkspaceNav } from "@/components/dashboards/learner/PrepFordWorkspaceNav";
 import { PrepFordDashboardSidebar } from "@/components/dashboards/learner/PrepFordDashboardSidebar";
@@ -43,7 +42,6 @@ export default function DashboardLayout({
               </div>
             </div>
 
-            <ScrollToTopButton />
             <PrepFordAiDrawer />
             <FloatingSupportWidget pathway="NCLEX_PN" />
           </div>

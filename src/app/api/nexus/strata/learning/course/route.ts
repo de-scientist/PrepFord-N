@@ -134,9 +134,14 @@ export async function GET(req: NextRequest) {
           if (!data || typeof data !== "object") return data;
           const d = data as { items?: Array<{ programGuidId?: string; programId?: number }> };
           if (Array.isArray(d.items)) {
+            const expectedProgramId = pathway ? NCLEX_CONFIGS[pathway].id : null;
             d.items = d.items.filter((item) => {
-              if (item.programGuidId) return ALLOWED_PROGRAM_GUIDS.has(item.programGuidId.toLowerCase());
-              if (item.programId) return ALLOWED_PROGRAM_IDS.has(item.programId);
+              if (item.programGuidId) {
+                return item.programGuidId.toLowerCase() === targetGuid.toLowerCase();
+              }
+              if (expectedProgramId !== null && item.programId !== undefined) {
+                return item.programId === expectedProgramId;
+              }
               return false;
             });
           }

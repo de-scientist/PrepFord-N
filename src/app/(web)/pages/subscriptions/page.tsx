@@ -154,8 +154,30 @@ export default function SubscriptionsCataloguePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[60vh] flex items-center justify-center bg-background text-muted-foreground text-sm">
-          Loading subscription catalogue…
+        <div className="min-h-screen bg-background text-foreground py-14 sm:py-20 px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl space-y-8 text-center">
+            <p className="text-xs font-semibold uppercase tracking-widest text-secondary">
+              Authoritative {APP_NAME} Subscription Catalogue
+            </p>
+            <h1 className="font-serif text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
+              NCLEX-RN &amp; NCLEX-PN Study Plans
+            </h1>
+            <p className="mx-auto max-w-3xl text-base sm:text-lg text-muted-foreground leading-relaxed">
+              Every plan is fetched live from the {APP_NAME} subscription service. Explore{" "}
+              <Link href="/nclex-rn" className="text-secondary font-medium hover:underline">
+                NCLEX-RN Exam Preparation
+              </Link>{" "}
+              and{" "}
+              <Link href="/nclex-pn" className="text-secondary font-medium hover:underline">
+                NCLEX-PN Exam Preparation
+              </Link>{" "}
+              or review our{" "}
+              <Link href="/pages/faqs" className="text-secondary font-medium hover:underline">
+                NCLEX Preparation FAQs
+              </Link>
+              .
+            </p>
+          </div>
         </div>
       }
     >

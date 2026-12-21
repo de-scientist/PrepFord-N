@@ -22,57 +22,107 @@ export async function fetchBackendPathwayExams(
       : {}),
   };
 
-  const res = await fetch(
-    `/api/nexus/strata/assessment/exam?fetchtype=absolute&pathway=${encodeURIComponent(
+  const allRows: Record<string, unknown>[] = [];
+  const seenIds = new Set<string>();
+  const maxPages = 20;
+
+  for (let page = 1; page <= maxPages; page++) {
+    const url = `/api/nexus/strata/assessment/exam?fetchtype=distinct&identifier=${encodeURIComponent(
       pathway
-    )}`,
-    {
-      method: "GET",
-      headers,
-      credentials: "include",
-      cache: "no-store",
+    )}&dynamicPage=${page}&dynamicPerPage=100`;
+
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        method: "GET",
+        headers,
+        credentials: "include",
+        cache: "no-store",
+      });
+      if (res.status >= 500) {
+        await new Promise((r) => setTimeout(r, 250));
+        res = await fetch(url, {
+          method: "GET",
+          headers,
+          credentials: "include",
+          cache: "no-store",
+        });
+      }
+    } catch {
+      await new Promise((r) => setTimeout(r, 250));
+      res = await fetch(url, {
+        method: "GET",
+        headers,
+        credentials: "include",
+        cache: "no-store",
+      });
     }
-  );
 
-  if (res.status === 401 || res.status === 403) {
-    throw new Error("Sign in with an active learner session to access live assessments.");
+    if (res.status === 401 || res.status === 403) {
+      throw new Error("Sign in with an active learner session to access live assessments.");
+    }
+
+    if (!res.ok) {
+      throw new Error(`Live assessment service returned HTTP ${res.status}.`);
+    }
+
+    const json = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+    const rawList: Record<string, unknown>[] = Array.isArray(json)
+      ? json
+      : Array.isArray(json?.exams)
+        ? (json.exams as Record<string, unknown>[])
+        : Array.isArray(json?.items)
+          ? (json.items as Record<string, unknown>[])
+          : Array.isArray(json?.data)
+            ? (json.data as Record<string, unknown>[])
+            : json?.data &&
+                typeof json.data === "object" &&
+                Array.isArray((json.data as Record<string, unknown>).items)
+              ? ((json.data as Record<string, unknown>).items as Record<string, unknown>[])
+              : json?.data &&
+                  typeof json.data === "object" &&
+                  Array.isArray((json.data as Record<string, unknown>).exams)
+                ? ((json.data as Record<string, unknown>).exams as Record<string, unknown>[])
+                : [];
+
+    for (const row of rawList) {
+      if (!row || typeof row !== "object") continue;
+      const key = String(row.guidId ?? row.id ?? `idx-${allRows.length}`);
+      if (!seenIds.has(key)) {
+        seenIds.add(key);
+        allRows.push(row);
+      }
+    }
+
+    const dataObj =
+      json?.data && typeof json.data === "object" ? (json.data as Record<string, unknown>) : json;
+    const totalPages = Number(
+      dataObj?.skewTotalPages ??
+        dataObj?.totalPages ??
+        (dataObj?.pagination && typeof dataObj.pagination === "object"
+          ? (dataObj.pagination as Record<string, unknown>).totalPages
+          : 1) ??
+        1
+    );
+    if (!Number.isFinite(totalPages) || page >= totalPages || rawList.length === 0) {
+      break;
+    }
   }
 
-  if (!res.ok) {
-    throw new Error(`Live assessment service returned HTTP ${res.status}.`);
-  }
-
-  const json = (await res.json().catch(() => null)) as Record<string, unknown> | null;
-  const rawList: Record<string, unknown>[] = Array.isArray(json)
-    ? json
-    : Array.isArray(json?.exams)
-      ? (json.exams as Record<string, unknown>[])
-      : Array.isArray(json?.items)
-        ? (json.items as Record<string, unknown>[])
-        : Array.isArray(json?.data)
-          ? (json.data as Record<string, unknown>[])
-          : json?.data &&
-              typeof json.data === "object" &&
-              Array.isArray((json.data as Record<string, unknown>).exams)
-            ? ((json.data as Record<string, unknown>).exams as Record<string, unknown>[])
-            : [];
-
-  return rawList
-    .filter((row) => Boolean(row) && typeof row === "object")
-    .map((row, idx) => ({
-      id: (row.id as number | string | undefined) ?? idx + 1,
-      guidId: String(row.guidId ?? row.id ?? `exam-${idx}`),
-      title: String(row.title ?? row.name ?? "Practice Examination"),
-      description: String(row.description ?? ""),
-      accessType: String(row.accessType ?? "Free"),
-      durationMinutes:
-        typeof row.duration === "number" ? row.duration : null,
-      questionsCount:
-        typeof row.questionsCount === "number"
-          ? row.questionsCount
-          : typeof row.totalQuestions === "number"
-            ? row.totalQuestions
-            : null,
-      type: String(row.type ?? row.mode ?? "Exam"),
-    }));
+  return allRows.map((row, idx) => ({
+    id: (row.id as number | string | undefined) ?? idx + 1,
+    guidId: String(row.guidId ?? row.id ?? `exam-${idx}`),
+    title: String(row.title ?? row.name ?? "Practice Examination"),
+    description: String(row.description ?? ""),
+    accessType: String(row.accessType ?? "Free"),
+    durationMinutes:
+      typeof row.duration === "number" ? row.duration : null,
+    questionsCount:
+      typeof row.questionsCount === "number"
+        ? row.questionsCount
+        : typeof row.totalQuestions === "number"
+          ? row.totalQuestions
+          : null,
+    type: String(row.type ?? row.mode ?? "Exam"),
+  }));
 }

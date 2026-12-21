@@ -648,16 +648,16 @@ function ResumePositionToast({
 
   return (
     <div className="fixed top-[35%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-[9998] w-[calc(100%-2rem)] max-w-md animate-in fade-in zoom-in-95 duration-300">
-      <div className="bg-white border border-indigo-200 rounded-xl shadow-2xl overflow-hidden">
+      <div className="bg-card text-foreground border border-[#D6E9E3] dark:border-slate-700 rounded-xl shadow-2xl overflow-hidden">
 
         {/* Header */}
-        <div className="bg-indigo-600 px-4 py-2.5 flex items-center justify-between">
+        <div className="bg-[#193B42] px-4 py-2.5 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-white text-sm font-bold">Resume Where You Left Last ⚓</span>
+            <span className="text-white text-sm font-bold">Resume Where You Left Last</span>
           </div>
           <button
             onClick={onDismiss}
-            className="text-indigo-200 hover:text-white transition"
+            className="text-[#D6E9E3] hover:text-white transition"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <path d="M18 6L6 18M6 6l12 12" />
@@ -667,17 +667,17 @@ function ResumePositionToast({
 
         {/* Body */}
         <div className="px-4 py-3">
-          <p className="text-sm text-gray-700 mb-3">
+          <p className="text-sm text-foreground mb-3">
             You Were On{" "}
-            <span className="font-black text-indigo-600 text-base">Question {questionNumber}</span>
-            <span className="text-gray-400 text-xs"> / {flatTotal}</span>
+            <span className="font-black text-[#0A6265] dark:text-teal-400 text-base">Question {questionNumber}</span>
+            <span className="text-slate-400 text-xs"> / {flatTotal}</span>
             {" "}— Jump Back There ?
           </p>
 
           {/* Mini progress */}
-          <div className="h-1.5 w-full bg-gray-100 rounded-full mb-3 overflow-hidden">
+          <div className="h-1.5 w-full bg-[#D6E9E3]/50 dark:bg-slate-800 rounded-full mb-3 overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-indigo-400 to-indigo-600 rounded-full transition-all"
+              className="h-full bg-[#0A6265] rounded-full transition-all"
               style={{ width: `${(questionNumber / flatTotal) * 100}%` }}
             />
           </div>
@@ -686,13 +686,13 @@ function ResumePositionToast({
           <div className="flex gap-2 mb-2">
             <button
               onClick={onAccept}
-              className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg transition"
+              className="flex-1 py-2 bg-[#0A6265] hover:bg-[#193B42] text-white text-sm font-semibold rounded-lg transition"
             >
               Go to Q {questionNumber}
             </button>
             <button
               onClick={onDismiss}
-              className="flex-1 py-2 border border-gray-300 hover:bg-purple-300 text-gray-900 text-sm font-medium rounded-lg transition"
+              className="flex-1 py-2 border border-[#D6E9E3] bg-[#F1F6F4] hover:bg-[#D6E9E3] text-[#193B42] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 text-sm font-medium rounded-lg transition"
             >
               Start from Q 1
             </button>
@@ -929,15 +929,15 @@ function AttemptsExceededModal({
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => window.location.href = overviewUrl}
-                className="py-2.5 rounded-xl bg-indigo-200 hover:bg-yellow-400 text-black text-sm font-bold transition"
+                className="py-2.5 rounded-xl bg-[#0A6265] hover:bg-[#193B42] text-white text-sm font-bold transition"
               >
-                Open and Choose a Different Exam [ Cards ]
+                Choose Exam (Cards)
               </button>
               <button
                 onClick={() => window.location.href = outlineUrl}
-                className="py-2.5 rounded-xl bg-slate-200 hover:bg-yellow-400 text-black text-sm font-bold transition"
+                className="py-2.5 rounded-xl bg-[#D6E9E3] hover:bg-[#0A6265] hover:text-white text-[#193B42] text-sm font-bold transition"
               >
-                Open and Choose a Different Exam [ List ]
+                Choose Exam (List)
               </button>
             </div>
 
@@ -945,13 +945,13 @@ function AttemptsExceededModal({
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => setView("complain")}
-                className="py-2.5 rounded-xl bg-orange-300 hover:bg-orange-600 text-black text-sm font-bold transition"
+                className="py-2.5 rounded-xl border border-[#C58B43]/50 bg-[#F5EDE2] hover:bg-[#C58B43] hover:text-white text-[#193B42] text-sm font-bold transition"
               >
-                📩 Send a Complaint
+                Send a Complaint
               </button>
               <button
                 onClick={onExit}
-                className="py-2.5 rounded-xl border border-green-800 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-bold transition"
+                className="py-2.5 rounded-xl border border-[#D6E9E3] bg-[#F1F6F4] hover:bg-[#D6E9E3] text-[#193B42] text-sm font-bold transition"
               >
                 ✕ Exit Exam
               </button>

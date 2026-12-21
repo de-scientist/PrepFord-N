@@ -4,7 +4,6 @@ import * as React from "react";
 import { usePathname } from "next/navigation";
 import Navbar from "@/app/(web)/includes/navbar";
 import Footer from "@/app/(web)/includes/footer";
-import ScrollToTopButton from "@/components/common/ScrollToTopButton";
 
 const FULL_PAGE_AUTH_PATHS = ["/auth/login", "/auth/register"];
 
@@ -27,7 +26,6 @@ export function WebChromeShell({ children }: { children: React.ReactNode }) {
       <Navbar />
       <main className="flex-grow px-0 sm:px-0 lg:px-0">{children}</main>
       <Footer />
-      <ScrollToTopButton />
     </>
   );
 }

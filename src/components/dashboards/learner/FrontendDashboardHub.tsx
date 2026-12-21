@@ -8,10 +8,15 @@ import {
   Award,
   BarChart3,
   BookOpen,
+  Calendar,
   CheckCircle2,
+  Clock,
+  CreditCard,
   Flame,
+  GraduationCap,
   Layers,
   PlaySquare,
+  RefreshCw,
   Sparkles,
   Target,
   TrendingUp,
@@ -28,9 +33,14 @@ import type {
   FrontendAssessmentAttempt,
   FrontendFlashcardDeck,
   FrontendStudyResource,
+  FrontendSubject,
   FrontendUserProfile,
   NclexPathwayId,
 } from "@/lib/frontend-data/types";
+import {
+  fetchBackendPathwayExams,
+  type BackendExamSummary,
+} from "@/lib/learner/backendAssessments";
 import { DevSimulationBanner, LoadingCardSkeleton } from "@/components/ui/state-views";
 import { ProgressBar } from "@/components/ui/progress";
 import {
@@ -52,22 +62,42 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
   const [attempts, setAttempts] = useState<FrontendAssessmentAttempt[]>([]);
   const [decks, setDecks] = useState<FrontendFlashcardDeck[]>([]);
   const [resources, setResources] = useState<FrontendStudyResource[]>([]);
+  const [subjects, setSubjects] = useState<FrontendSubject[]>([]);
+  const [backendExams, setBackendExams] = useState<BackendExamSummary[]>([]);
+  const [catalogueError, setCatalogueError] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     setProviderError(null);
+    setCatalogueError(null);
     try {
       const svc = getFrontendDataService();
-      const [u, a, d, r] = await Promise.all([
+      const [u, a, d, r, subjRes, examRes] = await Promise.all([
         svc.getActiveUser().catch(() => null),
         svc.listAttempts(pathway),
         svc.listFlashcardDecks(pathway),
         svc.listStudyResources(pathway),
+        svc.listSubjects(pathway).then(
+          (data) => ({ ok: true as const, data }),
+          (err) => ({ ok: false as const, error: err instanceof Error ? err.message : "Unable to load subjects." })
+        ),
+        svc.isSimulated
+          ? Promise.resolve({ ok: true as const, data: [] as BackendExamSummary[] })
+          : fetchBackendPathwayExams(pathway).then(
+              (data) => ({ ok: true as const, data }),
+              (err) => ({ ok: false as const, error: err instanceof Error ? err.message : "Unable to load exams." })
+            ),
       ]);
       setUser(u);
       setAttempts(a);
       setDecks(d);
       setResources(r);
+      if (subjRes.ok) setSubjects(subjRes.data);
+      if (examRes.ok) setBackendExams(examRes.data);
+      if (!subjRes.ok || !examRes.ok) {
+        const msgs = [!subjRes.ok ? subjRes.error : null, !examRes.ok ? examRes.error : null].filter(Boolean);
+        setCatalogueError(msgs.join(" "));
+      }
     } catch (err) {
       setProviderError(
         err instanceof Error
@@ -199,29 +229,36 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
       {providerError && (
         <div
           role="alert"
-          className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#C58B43]/50 bg-[#F5EDE2] px-4 py-3 text-xs font-medium text-[#193B42] dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200"
         >
-          {providerError}
+          <span>{providerError}</span>
+          <button
+            type="button"
+            onClick={loadData}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A6265] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#193B42] cursor-pointer"
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> Retry
+          </button>
         </div>
       )}
       <DevSimulationBanner onReset={handleReset} />
 
       {/* Personalized Pathway Hero */}
-      <section className="rounded-3xl bg-gradient-to-br from-[#142B4A] via-[#1B3A63] to-[#0F766E] p-6 text-white shadow-lg sm:p-8">
+      <section className="rounded-3xl bg-gradient-to-br from-[#193B42] via-[#124E52] to-[#0A6265] p-6 text-white shadow-lg sm:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider">
+              <span className="rounded-full bg-[#D6E9E3]/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#D6E9E3]">
                 {profile.displayName} Pathway
               </span>
-              <span className="rounded-full bg-emerald-400/20 px-3 py-1 text-xs font-semibold text-emerald-100">
+              <span className="rounded-full bg-[#C58B43]/25 px-3 py-1 text-xs font-semibold text-[#F5EDE2]">
                 {profile.frameworkName}
               </span>
             </div>
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
               Welcome back, {user?.fullName?.split(",")[0] ?? `${profile.shortLabel} Candidate`}
             </h1>
-            <p className="max-w-2xl text-sm text-slate-100/90">
+            <p className="max-w-2xl text-sm text-[#F1F6F4]/90">
               {profile.scopeSummary} Track your CAT adaptive drills, Readiness Assessment Tests (RAT),
               StandAlone banks, and NCSBN Client Needs mastery in one workspace.
             </p>
@@ -230,23 +267,23 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
           <div className="flex flex-wrap gap-3">
             <Link
               href={`${base}/vista/assessment/cat`}
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#142B4A] shadow hover:bg-slate-100"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#F1F6F4] px-4 py-2.5 text-sm font-bold text-[#193B42] shadow hover:bg-white"
             >
-              <Activity className="h-4 w-4 text-teal-700" />
+              <Activity className="h-4 w-4 text-[#0A6265]" />
               Launch CAT
             </Link>
             <Link
               href={`${base}/vista/assessment/rat`}
               className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-bold text-white hover:bg-white/20"
             >
-              <Award className="h-4 w-4" />
+              <Award className="h-4 w-4 text-[#F5EDE2]" />
               Start RAT
             </Link>
             <Link
               href={`${base}/vista/assessment/standalone`}
               className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-bold text-white hover:bg-white/20"
             >
-              <Target className="h-4 w-4" />
+              <Target className="h-4 w-4 text-[#D6E9E3]" />
               StandAlone Test
             </Link>
           </div>
@@ -263,10 +300,10 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
               key={s.step}
               className="rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 backdrop-blur-xs"
             >
-              <p className="text-[11px] font-bold uppercase tracking-wider text-teal-200">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#D6E9E3]">
                 Step {s.step} — {s.title}
               </p>
-              <p className="mt-0.5 text-xs text-slate-100/85">{s.description}</p>
+              <p className="mt-0.5 text-xs text-[#F1F6F4]/85">{s.description}</p>
             </div>
           ))}
         </div>
@@ -314,74 +351,74 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
 
       {/* Distinct Assessment Modes Row: CAT, RAT, StandAlone */}
       <section aria-label="Assessment modes" className="grid gap-4 lg:grid-cols-3">
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-col justify-between rounded-2xl border border-[#D6E9E3] bg-card p-5 shadow-xs dark:border-slate-800">
           <div>
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D6E9E3] px-2.5 py-1 text-xs font-bold text-[#0A6265] dark:bg-teal-950/60 dark:text-teal-300">
                 <Activity className="h-3.5 w-3.5" />
                 CAT — Adaptive Mode
               </span>
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
                 {stats.catAttempts.length} completed
               </span>
             </div>
-            <h2 className="mt-3 text-lg font-bold text-slate-900 dark:text-white">
+            <h2 className="mt-3 text-lg font-bold text-[#193B42] dark:text-white">
               Computer Adaptive Testing
             </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Simulated difficulty-stepping questions with optional Client Need filtering, calm timer,
+              Adaptive difficulty-stepping questions with Client Need filtering, calm timer,
               scratchpad, and adaptive stopping summary.
             </p>
           </div>
           <Link
             href={`${base}/vista/assessment/cat`}
-            className="mt-4 inline-flex items-center justify-between rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-teal-600 dark:hover:bg-teal-500"
+            className="mt-4 inline-flex items-center justify-between rounded-xl bg-[#0A6265] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#193B42]"
           >
             <span>Open CAT Workspace</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-col justify-between rounded-2xl border border-[#D6E9E3] bg-card p-5 shadow-xs dark:border-slate-800">
           <div>
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2.5 py-1 text-xs font-bold text-sky-900 dark:bg-sky-950/60 dark:text-sky-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5EDE2] px-2.5 py-1 text-xs font-bold text-[#C58B43] dark:bg-amber-950/50 dark:text-amber-300">
                 <Award className="h-3.5 w-3.5" />
                 RAT — Readiness Test
               </span>
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
                 {stats.ratAttempts.length} completed
               </span>
             </div>
-            <h2 className="mt-3 text-lg font-bold text-slate-900 dark:text-white">
+            <h2 className="mt-3 text-lg font-bold text-[#193B42] dark:text-white">
               Readiness Assessment Test
             </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Fixed-length timed readiness simulation scored against the 4-tier PREform readiness scale
+              Fixed-length timed readiness simulation scored against the 4-tier readiness scale
               (Very High, High, Borderline, Low).
             </p>
           </div>
           <Link
             href={`${base}/vista/assessment/rat`}
-            className="mt-4 inline-flex items-center justify-between rounded-xl bg-[#142B4A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1e3d68] dark:bg-sky-600 dark:hover:bg-sky-500"
+            className="mt-4 inline-flex items-center justify-between rounded-xl bg-[#193B42] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0A6265]"
           >
             <span>Open RAT Workspace</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-col justify-between rounded-2xl border border-[#D6E9E3] bg-card p-5 shadow-xs dark:border-slate-800">
           <div>
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D6E9E3]/70 px-2.5 py-1 text-xs font-bold text-[#193B42] dark:bg-emerald-950/60 dark:text-emerald-300">
                 <Target className="h-3.5 w-3.5" />
                 StandAlone Mode
               </span>
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
                 {stats.standaloneAttempts.length} completed
               </span>
             </div>
-            <h2 className="mt-3 text-lg font-bold text-slate-900 dark:text-white">
+            <h2 className="mt-3 text-lg font-bold text-[#193B42] dark:text-white">
               StandAlone Practice & Exams
             </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
@@ -391,10 +428,152 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
           </div>
           <Link
             href={`${base}/vista/assessment/standalone`}
-            className="mt-4 inline-flex items-center justify-between rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
+            className="mt-4 inline-flex items-center justify-between rounded-xl border border-[#0A6265]/40 bg-[#F1F6F4] px-4 py-2.5 text-sm font-semibold text-[#193B42] transition hover:bg-[#D6E9E3] dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
           >
             <span>Open StandAlone Bank</span>
             <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+
+      {/* Backend-Provisioned Subjects, Exams & AI Tutor Entry */}
+      <section aria-label="Curriculum, exams and AI tutor" className="grid gap-6 lg:grid-cols-3">
+        <div className="min-w-0 rounded-2xl border border-[#D6E9E3] bg-card p-5 shadow-xs dark:border-slate-800">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-[#193B42] dark:text-white">
+              {profile.shortLabel} Subjects
+            </h2>
+            <Link
+              href={`${base}/vista/learning/subjects/distinct/overview`}
+              className="text-xs font-semibold text-[#0A6265] hover:underline dark:text-teal-400"
+            >
+              View All ({subjects.length})
+            </Link>
+          </div>
+          {catalogueError && subjects.length === 0 ? (
+            <p className="mt-3 rounded-xl border border-[#C58B43]/40 bg-[#F5EDE2]/70 p-3 text-xs text-[#193B42] dark:border-amber-800/50 dark:bg-amber-950/30 dark:text-amber-200">
+              {catalogueError}
+            </p>
+          ) : subjects.length === 0 ? (
+            <p className="mt-3 rounded-xl border border-[#D6E9E3] bg-[#F1F6F4] p-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
+              No backend-provisioned {profile.displayName} subjects returned for this session yet.
+            </p>
+          ) : (
+            <ul className="mt-3 space-y-2">
+              {subjects.slice(0, 4).map((subj) => (
+                <li key={subj.id}>
+                  <Link
+                    href={`${base}/vista/learning/subjects/distinct/overview`}
+                    className="flex items-center justify-between rounded-xl border border-[#D6E9E3]/80 bg-[#F1F6F4]/70 px-3 py-2 text-xs font-semibold text-[#193B42] transition hover:border-[#0A6265]/40 hover:bg-[#D6E9E3]/40 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-100"
+                  >
+                    <span className="inline-flex min-w-0 items-center gap-2">
+                      <GraduationCap className="h-3.5 w-3.5 shrink-0 text-[#0A6265] dark:text-teal-400" />
+                      <span className="truncate">{subj.title}</span>
+                    </span>
+                    <span className="shrink-0 text-[11px] text-slate-500 dark:text-slate-400">
+                      {subj.questionCount > 0 ? `${subj.questionCount} Qs` : "Subject"}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="min-w-0 rounded-2xl border border-[#D6E9E3] bg-card p-5 shadow-xs dark:border-slate-800">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-[#193B42] dark:text-white">
+              {profile.shortLabel} Examinations
+            </h2>
+            <Link
+              href={`${base}/vista/assessment/exams/distinct/overview`}
+              className="text-xs font-semibold text-[#0A6265] hover:underline dark:text-teal-400"
+            >
+              Browse Catalog
+            </Link>
+          </div>
+          {backendExams.length === 0 ? (
+            <p className="mt-3 rounded-xl border border-[#D6E9E3] bg-[#F1F6F4] p-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
+              {getFrontendDataService().isSimulated
+                ? "Simulated preview active. Open CAT, RAT, or StandAlone to practice."
+                : `Open the ${profile.displayName} Exams catalog to view available examinations for your account.`}
+            </p>
+          ) : (
+            <ul className="mt-3 space-y-2">
+              {backendExams.slice(0, 4).map((exam) => (
+                <li key={exam.guidId}>
+                  <Link
+                    href={`/web/${pathwaySlug}/vista/exam/generic?mode=Exam&identifier=${encodeURIComponent(exam.guidId)}`}
+                    className="flex items-center justify-between rounded-xl border border-[#D6E9E3]/80 bg-[#F1F6F4]/70 px-3 py-2 text-xs font-semibold text-[#193B42] transition hover:border-[#0A6265]/40 hover:bg-[#D6E9E3]/40 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-100"
+                  >
+                    <span className="truncate pr-2">{exam.title}</span>
+                    <span className="shrink-0 rounded-md bg-[#D6E9E3] px-2 py-0.5 text-[10px] font-bold text-[#0A6265] dark:bg-teal-950/60 dark:text-teal-300">
+                      {exam.questionsCount !== null ? `${exam.questionsCount} Qs` : exam.type}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-[#C58B43]/40 bg-[#F5EDE2]/70 p-5 shadow-xs dark:border-amber-800/50 dark:bg-slate-900">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0A6265] px-2.5 py-1 text-[11px] font-bold text-white">
+              <Sparkles className="h-3 w-3" />
+              PrepFord AI Tutor
+            </span>
+            <h2 className="mt-3 text-base font-bold text-[#193B42] dark:text-white">
+              {profile.displayName} Clinical Reasoning Assistant
+            </h2>
+            <p className="mt-1 text-xs text-slate-700 dark:text-slate-300">
+              Ask for {profile.shortLabel}-scoped clinical rationales, study schedules, or weak-domain remediation plans.
+            </p>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => ai?.openAi()}
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0A6265] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#193B42] cursor-pointer"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Open AI Tutor
+            </button>
+            <Link
+              href={`${base}/vista/subscriptions`}
+              className="inline-flex items-center gap-1 rounded-xl border border-[#C58B43]/50 bg-white/80 px-3 py-2 text-xs font-semibold text-[#193B42] hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            >
+              <CreditCard className="h-3.5 w-3.5 text-[#C58B43]" />
+              Plan
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Study Schedule & Account Strip */}
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#D6E9E3] bg-[#F1F6F4]/80 px-5 py-3.5 text-xs text-[#193B42] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="inline-flex items-center gap-1.5 font-semibold">
+            <Clock className="h-4 w-4 text-[#0A6265] dark:text-teal-400" />
+            Daily Study Goal: {user?.preferences.dailyStudyGoalMinutes ?? 45} min/day
+          </span>
+          <span className="inline-flex items-center gap-1.5 font-semibold">
+            <Calendar className="h-4 w-4 text-[#C58B43]" />
+            Target Exam: {user?.targetExamDate || "Not scheduled yet"}
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href={`${base}/vista/assessment/exams/reports/distinct`}
+            className="font-semibold text-[#0A6265] hover:underline dark:text-teal-400"
+          >
+            Assessment History
+          </Link>
+          <Link
+            href={`${base}/vista/profile`}
+            className="font-semibold text-[#193B42] hover:underline dark:text-slate-300"
+          >
+            Account & Preferences
           </Link>
         </div>
       </section>

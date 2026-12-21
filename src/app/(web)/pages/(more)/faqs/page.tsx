@@ -3,9 +3,12 @@ import Link from "next/link";
 import { HelpCircle, ArrowRight, GraduationCap, Stethoscope } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import { SITE_URL } from "@/lib/config/siteLinks";
+import { serializeJsonLd } from "@/lib/seo/structuredData";
 
 export const metadata: Metadata = {
-  title: "FAQs — NCLEX-RN & NCLEX-PN Exam Preparation",
+  title: {
+    absolute: "NCLEX Preparation FAQs | PrepFord",
+  },
   description:
     "Frequently asked questions about PrepFord NCLEX, NCLEX-RN and NCLEX-PN pathways, CAT, RAT, StandAlone assessments, Tutor vs Assessment Mode, and study resources.",
   alternates: {
@@ -37,6 +40,18 @@ const FAQS = [
   {
     q: "What study tools are included in each pathway workspace?",
     a: "Each pathway includes a structured Study Library organized by Course, Subject, and Topic, SM-2 spaced-repetition Flashcards, personal Study Notes, Bookmarks, Video Lectures, Client Needs mastery breakdowns, and Performance Analytics with side-by-side attempt comparisons.",
+  },
+  {
+    q: "What are the seven PrepFord Nursing Study Guide domains?",
+    a: "PrepFord's public Nursing Study Guide is organized into seven core clinical domains: Medical-Surgical Nursing, Pharmacology & Medication Safety, Maternal & Newborn Nursing, Pediatric Nursing, Mental Health Nursing, Fundamentals of Nursing, and Leadership & Delegation.",
+  },
+  {
+    q: "How can candidates organize a study schedule and identify knowledge gaps?",
+    a: "Start with a baseline Readiness Assessment Test (RAT) to establish your tier, review step-by-step rationales in Tutor Mode for weak Client Needs categories, reinforce concepts with the 7-domain Study Guide and SM-2 spaced-repetition Flashcards, and re-test using adaptive CAT simulations.",
+  },
+  {
+    q: "How should candidates approach medication safety and priority questions?",
+    a: "Apply airway-breathing-circulation (ABC) and acute-vs-chronic prioritization, verify high-alert medication parameters (such as potassium, digoxin, insulin, and anticoagulants) before administration, and match interventions to RN or LPN/LVN scope of practice.",
   },
   {
     q: "Is PrepFord NCLEX affiliated with NCSBN?",
@@ -72,7 +87,7 @@ export default function FaqsPage() {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
       <section className="bg-gradient-to-br from-[#0F233F] via-[#142B4A] to-[#0D5C56] py-16 sm:py-20 px-4 sm:px-6 text-white">

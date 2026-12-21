@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { HelpCircle, ArrowRight } from "lucide-react";
+import { serializeJsonLd } from "@/lib/seo/structuredData";
 
 interface FaqItem {
   question: string;
@@ -59,7 +60,7 @@ export function GeoAeoFaqSection() {
     >
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }}
       />
       <div className="mx-auto max-w-4xl">
         <div className="text-center">

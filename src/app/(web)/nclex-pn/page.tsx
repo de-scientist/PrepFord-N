@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
-import { SITE_URL } from "@/lib/config/siteLinks";
+import {
+  buildBreadcrumbListSchema,
+  buildCourseSchema,
+  buildWebPageSchema,
+  serializeJsonLd,
+} from "@/lib/seo/structuredData";
 import { NCLEXPNPageClient } from "./page-client";
 
-const PN_META_TITLE = "PrepFord NCLEX | NCLEX-PN Exam Preparation";
+const PN_META_TITLE = "NCLEX-PN Exam Preparation | Practical Nursing Practice | PrepFord";
 const PN_META_DESCRIPTION =
-  "Prepare for the NCLEX-PN with PrepFord NCLEX. Practice LPN/LVN clinical scenarios, CAT, RAT, StandAlone assessments, and structured nursing study guides.";
+  "Prepare for Practical and Vocational Nurse (LPN/LVN) licensure with PrepFord NCLEX-PN. Practice focused data collection, medication safety, practical nursing clinical scenarios, and PN study resources.";
 
 export const metadata: Metadata = {
   title: {
@@ -40,37 +45,28 @@ export const metadata: Metadata = {
 
 export default function PNPage() {
   const structuredData = [
-    {
-      "@context": "https://schema.org",
-      "@type": "Course",
+    buildWebPageSchema({
+      name: PN_META_TITLE,
+      description: PN_META_DESCRIPTION,
+      path: "/nclex-pn",
+    }),
+    buildCourseSchema({
       name: "PrepFord NCLEX — NCLEX-PN Exam Preparation",
       description: PN_META_DESCRIPTION,
-      provider: {
-        "@type": "Organization",
-        name: BRAND.fullName,
-        url: SITE_URL,
-      },
-      educationalCredentialAwarded: "Practical / Vocational Nurse (NCLEX-PN) Licensure Preparation",
-      hasCourseInstance: {
-        "@type": "CourseInstance",
-        courseMode: "online",
-      },
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-        { "@type": "ListItem", position: 2, name: "NCLEX-PN", item: `${SITE_URL}/nclex-pn` },
-      ],
-    },
+      path: "/nclex-pn",
+      credentialAwarded: "Practical / Vocational Nurse (NCLEX-PN) Licensure Preparation",
+    }),
+    buildBreadcrumbListSchema([
+      { name: "Home", path: "/" },
+      { name: "NCLEX-PN", path: "/nclex-pn" },
+    ]),
   ];
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
       <NCLEXPNPageClient />
     </>

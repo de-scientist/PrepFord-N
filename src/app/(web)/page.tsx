@@ -1,19 +1,28 @@
 import type { Metadata } from "next";
 import HomePageContent from "@/app/(web)/pages/home/home";
 
+const HOME_TITLE = "PrepFord — NCLEX-RN & NCLEX-PN Exam Preparation";
+const HOME_DESCRIPTION =
+  "Independent NCLEX preparation platform with separate NCLEX-RN and NCLEX-PN pathways, clinical judgment practice questions, step-by-step rationales, and 7-domain nursing study guides.";
+
 export const metadata: Metadata = {
-  title: "Home — NCLEX-RN & NCLEX-PN Exam Preparation",
-  description:
-    "Prepare for the NCLEX-RN and NCLEX-PN with PrepFord NCLEX. Independent clinical judgment practice, CAT, RAT, StandAlone assessments, and structured study resources.",
+  title: {
+    absolute: HOME_TITLE,
+  },
+  description: HOME_DESCRIPTION,
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    title: "PrepFord NCLEX | NCLEX-RN & NCLEX-PN Exam Preparation",
-    description:
-      "Prepare for the NCLEX-RN and NCLEX-PN with PrepFord NCLEX. Independent clinical judgment practice, CAT, RAT, StandAlone assessments, and structured study resources.",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     url: "/",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
   },
 };
 

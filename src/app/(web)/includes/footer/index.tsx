@@ -29,7 +29,7 @@ const footerColumns: FooterColumn[] = [
     heading: "Learning Resources",
     links: [
       { label: "Study Guide & Notes", href: "/study-guide" },
-      { label: "Blog & Learning Hub", href: "/blog" },
+      { label: "Blog & Learning Hub", href: "/pages/blogs" },
       { label: "Platform Features", href: "/features" },
       { label: "NCLEX-RN Study Plans", href: "/nclex-rn#rn-study-plans" },
       { label: "NCLEX-PN Study Plans", href: "/nclex-pn#pn-study-plans" },
@@ -111,7 +111,7 @@ export default function Footer() {
                 </a>
                 <div>
                   <Link
-                    href="/faq"
+                    href="/pages/faqs"
                     className="inline-flex items-center gap-2 hover:text-secondary transition-colors"
                     aria-label="View Candidate Help and FAQ Center"
                   >
@@ -196,13 +196,13 @@ export default function Footer() {
               </button>
 
               <div className="flex items-center gap-6">
-                <Link href="/terms-and-conditions" className="hover:text-secondary transition-colors">
+                <Link href="/pages/terms-of-service" className="hover:text-secondary transition-colors">
                   Terms of Use
                 </Link>
-                <Link href="/privacy-policy" className="hover:text-secondary transition-colors">
+                <Link href="/pages/privacy-policy" className="hover:text-secondary transition-colors">
                   Privacy Policy
                 </Link>
-                <Link href="/contact" className="hover:text-secondary transition-colors">
+                <Link href="/pages/contact-us" className="hover:text-secondary transition-colors">
                   Support
                 </Link>
               </div>

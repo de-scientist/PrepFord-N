@@ -28,7 +28,7 @@ const STATIC_PUBLIC_ROUTES: SitemapEntrySpec[] = [
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date("2026-12-11");
+  const lastModified = new Date("2026-12-21");
 
   const categoryRoutes: SitemapEntrySpec[] = STUDY_GUIDE_CATEGORIES.map((category) => ({
     path: `/study-guide/${category.slug}`,

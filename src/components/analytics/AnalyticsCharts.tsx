@@ -30,29 +30,29 @@ export function KpiCard({
   tone?: "default" | "teal" | "emerald" | "amber" | "navy";
 }) {
   const accent = {
-    default: "border-slate-200 dark:border-slate-800",
-    teal: "border-teal-200 dark:border-teal-800/70",
-    emerald: "border-emerald-200 dark:border-emerald-800/70",
-    amber: "border-amber-200 dark:border-amber-800/70",
-    navy: "border-sky-200 dark:border-sky-800/70",
+    default: "border-[#D6E9E3] dark:border-slate-800",
+    teal: "border-[#0A6265]/30 dark:border-teal-800/70",
+    emerald: "border-[#D6E9E3] dark:border-emerald-800/70",
+    amber: "border-[#C58B43]/40 dark:border-amber-800/70",
+    navy: "border-[#193B42]/25 dark:border-sky-800/70",
   }[tone];
 
   return (
     <div
-      className={`rounded-2xl border bg-card p-5 shadow-xs ${accent}`}
+      className={`rounded-2xl border bg-card p-5 shadow-xs transition-colors ${accent}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
             {label}
           </p>
-          <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">{value}</p>
+          <p className="mt-2 text-2xl font-bold text-[#193B42] dark:text-white">{value}</p>
           {subtext && (
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{subtext}</p>
           )}
         </div>
         {icon && (
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-teal-300">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D6E9E3]/70 text-[#0A6265] dark:bg-teal-950/60 dark:text-teal-300">
             {icon}
           </div>
         )}
@@ -96,8 +96,8 @@ export function PerformanceTrendAreaChart({
         <AreaChart data={stableData} margin={CHART_MARGIN}>
           <defs>
             <linearGradient id="prepfordScoreGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#0F766E" stopOpacity={0.35} />
-              <stop offset="95%" stopColor="#0F766E" stopOpacity={0.02} />
+              <stop offset="5%" stopColor="#0A6265" stopOpacity={0.35} />
+              <stop offset="95%" stopColor="#0A6265" stopOpacity={0.02} />
             </linearGradient>
           </defs>
           <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" strokeOpacity={0.25} />
@@ -108,7 +108,7 @@ export function PerformanceTrendAreaChart({
             type="monotone"
             dataKey="score"
             name="Score %"
-            stroke="#0F766E"
+            stroke="#0A6265"
             strokeWidth={2.5}
             fill="url(#prepfordScoreGrad)"
           />
@@ -163,12 +163,12 @@ export function ClientNeedsBarChart({
                 key={entry.code}
                 fill={
                   entry.unassessed
-                    ? "#cbd5e1"
+                    ? "#D6E9E3"
                     : entry.score >= 75
-                      ? "#059669"
+                      ? "#0A6265"
                       : entry.score >= 65
-                        ? "#0F766E"
-                        : "#d97706"
+                        ? "#193B42"
+                        : "#C58B43"
                 }
               />
             ))}
@@ -179,7 +179,7 @@ export function ClientNeedsBarChart({
   );
 }
 
-const PIE_COLORS = ["#0F766E", "#142B4A", "#059669", "#d97706"];
+const PIE_COLORS = ["#0A6265", "#193B42", "#C58B43", "#D6E9E3"];
 
 export function ScoreDistributionChart({
   data,

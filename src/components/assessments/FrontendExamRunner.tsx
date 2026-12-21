@@ -284,7 +284,7 @@ export function FrontendExamRunner({
         <button
           type="button"
           onClick={onExit}
-          className="mt-4 rounded-xl bg-[#142B4A] px-4 py-2 text-sm font-semibold text-white"
+          className="mt-4 rounded-xl bg-[#0A6265] px-4 py-2 text-sm font-semibold text-white hover:bg-[#193B42]"
         >
           Back to Configuration
         </button>
@@ -296,14 +296,14 @@ export function FrontendExamRunner({
   if (submittedAttempt) {
     return (
       <div className="space-y-6">
-        <div className="rounded-2xl border border-teal-200 bg-white p-6 shadow-xs dark:border-teal-900/60 dark:bg-slate-900">
+        <div className="rounded-2xl border border-[#D6E9E3] bg-card p-6 shadow-xs dark:border-teal-900/60 dark:bg-slate-900">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900 dark:bg-amber-950/60 dark:text-amber-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5EDE2] px-3 py-1 text-xs font-bold text-[#C58B43] dark:bg-amber-950/60 dark:text-amber-200">
                 <FlaskConical className="h-3.5 w-3.5" />
                 Simulated {mode.toUpperCase()} Outcome (Client-Scored Practice — Not Official NCLEX)
               </span>
-              <h2 className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
+              <h2 className="mt-2 text-2xl font-bold text-[#193B42] dark:text-white">
                 {submittedAttempt.title}
               </h2>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
@@ -312,11 +312,11 @@ export function FrontendExamRunner({
               </p>
             </div>
             <div className="text-right">
-              <p className="text-4xl font-extrabold text-teal-700 dark:text-teal-400">
+              <p className="text-4xl font-extrabold text-[#0A6265] dark:text-teal-400">
                 {submittedAttempt.scorePercent}%
               </p>
               {submittedAttempt.readinessTier && (
-                <span className="mt-1 inline-block rounded-full bg-[#142B4A] px-3 py-0.5 text-xs font-bold text-white dark:bg-teal-600">
+                <span className="mt-1 inline-block rounded-full bg-[#193B42] px-3 py-0.5 text-xs font-bold text-white dark:bg-teal-600">
                   Simulated Tier: {submittedAttempt.readinessTier}
                 </span>
               )}
@@ -363,7 +363,7 @@ export function FrontendExamRunner({
             <button
               type="button"
               onClick={() => setReviewMode((v) => !v)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#142B4A] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1e3d68] dark:bg-teal-600"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0A6265] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#193B42]"
             >
               <Eye className="h-4 w-4" />
               {reviewMode ? "Hide Question Rationales" : "Review All Questions & Rationales"}
@@ -451,15 +451,15 @@ export function FrontendExamRunner({
   return (
     <div className="space-y-4">
       {/* Top Exam Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D6E9E3] bg-card px-4 py-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#0A6265] dark:text-teal-400">
             {mode.toUpperCase()} · {deliveryMode === "tutor" ? "Tutor Mode" : "Assessment Mode"}
           </p>
-          <p className="text-sm font-bold text-slate-900 dark:text-white">
+          <p className="text-sm font-bold text-[#193B42] dark:text-white">
             Question {currentIndex + 1} of {effectiveTarget}
             {mode === "cat" && (
-              <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold uppercase text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              <span className="ml-2 rounded-full bg-[#D6E9E3]/70 px-2 py-0.5 text-[11px] font-semibold uppercase text-[#193B42] dark:bg-slate-800 dark:text-slate-300">
                 Simulated Band: {currentQuestion.difficulty}
               </span>
             )}
@@ -470,9 +470,9 @@ export function FrontendExamRunner({
           <button
             type="button"
             onClick={() => setShowTimer((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6E9E3] bg-[#F1F6F4] px-2.5 py-1.5 text-xs font-semibold text-[#193B42] hover:bg-[#D6E9E3]/60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
-            <Clock className="h-3.5 w-3.5 text-teal-600" />
+            <Clock className="h-3.5 w-3.5 text-[#0A6265] dark:text-teal-400" />
             {showTimer ? formatSeconds(elapsedSeconds) : "Timer Hidden"}
             {showTimer ? <EyeOff className="h-3 w-3 opacity-60" /> : <Eye className="h-3 w-3 opacity-60" />}
           </button>
@@ -482,8 +482,8 @@ export function FrontendExamRunner({
             onClick={handleToggleFlag}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${
               isFlagged
-                ? "border-amber-400 bg-amber-50 text-amber-900 dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-200"
-                : "border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                ? "border-[#C58B43] bg-[#F5EDE2] text-[#193B42] dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-200"
+                : "border-[#D6E9E3] text-[#193B42] hover:bg-[#F1F6F4] dark:border-slate-700 dark:text-slate-200"
             }`}
           >
             <Flag className="h-3.5 w-3.5" />
@@ -493,9 +493,9 @@ export function FrontendExamRunner({
           <button
             type="button"
             onClick={() => setShowNotes((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6E9E3] text-[#193B42] px-2.5 py-1.5 text-xs font-semibold hover:bg-[#F1F6F4] dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
           >
-            <FileText className="h-3.5 w-3.5" />
+            <FileText className="h-3.5 w-3.5 text-[#0A6265] dark:text-teal-400" />
             Scratchpad
           </button>
         </div>
@@ -510,12 +510,12 @@ export function FrontendExamRunner({
       />
 
       {/* Question Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-2xl border border-[#D6E9E3] bg-card p-5 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-md bg-[#142B4A] px-2 py-0.5 font-bold text-white dark:bg-sky-700">
+          <span className="rounded-md bg-[#193B42] px-2.5 py-0.5 font-bold text-white dark:bg-[#0A6265]">
             {currentQuestion.clientNeedCode}
           </span>
-          <span className="rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+          <span className="rounded-md bg-[#F1F6F4] px-2.5 py-0.5 font-semibold text-[#193B42] dark:bg-slate-800 dark:text-slate-300">
             {currentQuestion.format === "sata"
               ? `Select All That Apply${
                   currentQuestion.requiredSelectionCount
@@ -587,7 +587,7 @@ export function FrontendExamRunner({
               }
             } else if (isSelected) {
               style =
-                "border-teal-600 bg-teal-50/70 ring-1 ring-teal-600 dark:border-teal-400 dark:bg-teal-950/30";
+                "border-[#0A6265] bg-[#D6E9E3]/50 ring-1 ring-[#0A6265] dark:border-teal-400 dark:bg-teal-950/30";
             }
 
             return (
@@ -600,8 +600,8 @@ export function FrontendExamRunner({
                 <span
                   className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
                     isSelected
-                      ? "bg-[#142B4A] text-white dark:bg-teal-600"
-                      : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                      ? "bg-[#0A6265] text-white dark:bg-teal-600"
+                      : "bg-[#F1F6F4] text-[#193B42] dark:bg-slate-800 dark:text-slate-300"
                   }`}
                 >
                   {opt.label}
@@ -693,7 +693,7 @@ export function FrontendExamRunner({
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-1 rounded-xl bg-[#142B4A] px-4 py-2 text-xs font-bold text-white hover:bg-[#1e3d68] dark:bg-teal-600"
+              className="inline-flex items-center gap-1 rounded-xl bg-[#0A6265] px-4 py-2 text-xs font-bold text-white hover:bg-[#193B42]"
             >
               Next Question
               <ChevronRight className="h-4 w-4" />
@@ -702,7 +702,7 @@ export function FrontendExamRunner({
             <button
               type="button"
               onClick={handleSubmit}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0A6265] px-4 py-2 text-xs font-bold text-white hover:bg-[#193B42]"
             >
               <Send className="h-3.5 w-3.5" />
               Submit {mode.toUpperCase()}
@@ -713,8 +713,8 @@ export function FrontendExamRunner({
 
       {/* Item Navigator Palette (RAT & StandAlone only; CAT is forward-only adaptive) */}
       {mode !== "cat" && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <p className="mb-2 text-xs font-bold text-slate-600 dark:text-slate-400">
+        <div className="rounded-2xl border border-[#D6E9E3] bg-card p-4 dark:border-slate-800 dark:bg-slate-900">
+          <p className="mb-2 text-xs font-bold text-[#193B42] dark:text-slate-300">
             Question Navigator
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -729,12 +729,12 @@ export function FrontendExamRunner({
                   onClick={() => setCurrentIndex(idx)}
                   className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold transition ${
                     active
-                      ? "bg-[#142B4A] text-white dark:bg-teal-600"
+                      ? "bg-[#193B42] text-white dark:bg-[#0A6265]"
                       : flagged
-                        ? "border border-amber-400 bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
+                        ? "border border-[#C58B43] bg-[#F5EDE2] text-[#193B42] dark:bg-amber-950/40 dark:text-amber-200"
                         : hasAns
-                          ? "bg-teal-100 text-teal-900 dark:bg-teal-900/40 dark:text-teal-200"
-                          : "border border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300"
+                          ? "bg-[#D6E9E3] text-[#0A6265] dark:bg-teal-900/40 dark:text-teal-200"
+                          : "border border-[#D6E9E3] text-slate-600 dark:border-slate-700 dark:text-slate-300"
                   }`}
                 >
                   {idx + 1}

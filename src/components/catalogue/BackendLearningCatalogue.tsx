@@ -233,7 +233,11 @@ function LiveBackendLearningCatalogue({
                 }`}
               >
                 <FileQuestion className="h-4 w-4 text-teal-600 dark:text-teal-400 pointer-events-none" />
-                <span className="pointer-events-none">Practice Exams ({filteredExams.length})</span>
+                <span className="pointer-events-none">
+                  {isExamsLoading || examsError
+                    ? "Practice Exams"
+                    : `Practice Exams (${filteredExams.length})`}
+                </span>
               </button>
               <button
                 type="button"
@@ -251,7 +255,11 @@ function LiveBackendLearningCatalogue({
                 }`}
               >
                 <BookOpen className="h-4 w-4 text-teal-600 dark:text-teal-400 pointer-events-none" />
-                <span className="pointer-events-none">Subjects ({filteredSubjects.length})</span>
+                <span className="pointer-events-none">
+                  {isSubjectsLoading || subjectsError
+                    ? "Subjects"
+                    : `Subjects (${filteredSubjects.length})`}
+                </span>
               </button>
             </div>
 
