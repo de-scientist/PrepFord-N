@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
-import { SITE_URL } from "@/lib/config/siteLinks";
+import {
+  buildBreadcrumbListSchema,
+  buildCourseSchema,
+  buildWebPageSchema,
+  serializeJsonLd,
+} from "@/lib/seo/structuredData";
 import { NCLEXRNPageClient } from "./page-client";
 
-const RN_META_TITLE = "PrepFord NCLEX | NCLEX-RN Exam Preparation";
+const RN_META_TITLE = "NCLEX-RN Exam Preparation | Practice Questions & Study Resources | PrepFord";
 const RN_META_DESCRIPTION =
-  "Prepare for the NCLEX-RN with PrepFord NCLEX. Practice Next Generation NCLEX clinical judgment questions, CAT, RAT, StandAlone exams, and structured study guides.";
+  "Prepare for Registered Nurse licensure with PrepFord NCLEX-RN. Practice clinical judgment questions, detailed rationales, CAT, RAT readiness assessments, and 7-domain study resources.";
 
 export const metadata: Metadata = {
   title: {
@@ -40,37 +45,28 @@ export const metadata: Metadata = {
 
 export default function RNPage() {
   const jsonLd = [
-    {
-      "@context": "https://schema.org",
-      "@type": "Course",
+    buildWebPageSchema({
+      name: RN_META_TITLE,
+      description: RN_META_DESCRIPTION,
+      path: "/nclex-rn",
+    }),
+    buildCourseSchema({
       name: "PrepFord NCLEX — NCLEX-RN Exam Preparation",
       description: RN_META_DESCRIPTION,
-      provider: {
-        "@type": "Organization",
-        name: BRAND.fullName,
-        url: SITE_URL,
-      },
-      educationalCredentialAwarded: "Registered Nurse (NCLEX-RN) Licensure Preparation",
-      hasCourseInstance: {
-        "@type": "CourseInstance",
-        courseMode: "online",
-      },
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-        { "@type": "ListItem", position: 2, name: "NCLEX-RN", item: `${SITE_URL}/nclex-rn` },
-      ],
-    },
+      path: "/nclex-rn",
+      credentialAwarded: "Registered Nurse (NCLEX-RN) Licensure Preparation",
+    }),
+    buildBreadcrumbListSchema([
+      { name: "Home", path: "/" },
+      { name: "NCLEX-RN", path: "/nclex-rn" },
+    ]),
   ];
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <NCLEXRNPageClient />
     </>

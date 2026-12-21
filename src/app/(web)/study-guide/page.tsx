@@ -15,6 +15,7 @@ const STUDY_GUIDE_DESCRIPTION =
 
 export const metadata: Metadata = buildPublicMetadata({
   title: "Nursing Study Guide & Clinical Notes",
+  absoluteTitle: "Nursing Study Guide & Clinical Notes | PrepFord",
   description: STUDY_GUIDE_DESCRIPTION,
   canonicalPath: "/study-guide",
   imagePath: "/images/illustrations/prepford-study-guide-overview.png",
