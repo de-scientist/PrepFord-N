@@ -67,6 +67,23 @@ async function fetchJson(url: string, init?: RequestInit): Promise<{ status: num
   return { status: res.status, data };
 }
 
+async function fetchJsonWithRetry(
+  url: string,
+  init?: RequestInit
+): Promise<{ status: number; data: unknown }> {
+  try {
+    const first = await fetchJson(url, init);
+    if (first.status >= 500) {
+      await new Promise((r) => setTimeout(r, 250));
+      return await fetchJson(url, init);
+    }
+    return first;
+  } catch {
+    await new Promise((r) => setTimeout(r, 250));
+    return await fetchJson(url, init);
+  }
+}
+
 /**
  * Backend-authoritative data provider for PrepFord-N learner dashboards.
  * Extends LiveBackendUnavailableProvider so simulated methods (listQuestions, signInAsDevRole)
@@ -181,17 +198,46 @@ export class LiveBackendProvider extends LiveBackendUnavailableProvider {
 
   override async listCourses(pathway?: NclexPathwayId): Promise<FrontendCourse[]> {
     const resolvedPathway = pathway ?? "NCLEX_RN";
-    const { status, data } = await fetchJson(
-      `/api/nexus/strata/learning/course?fetchtype=relative&parentName=${encodeURIComponent(
-        resolvedPathway
-      )}&parentTableName=program`
-    );
-    if (status === 401 || status === 403) return [];
-    if (status >= 500) {
-      throw new Error(`Courses service returned HTTP ${status}.`);
+    const allRows: Record<string, unknown>[] = [];
+    const seenIds = new Set<string>();
+    const maxPages = 20;
+
+    for (let page = 1; page <= maxPages; page++) {
+      const { status, data } = await fetchJsonWithRetry(
+        `/api/nexus/strata/learning/course?fetchtype=distinct&identifier=${encodeURIComponent(
+          resolvedPathway
+        )}&dynamicPage=${page}&dynamicPerPage=100`
+      );
+      if (status === 401 || status === 403) return [];
+      if (status >= 500) {
+        throw new Error(`Courses service returned HTTP ${status}.`);
+      }
+      const rows = extractArray(data, ["courses", "items", "data"]);
+      for (const row of rows) {
+        const key = String(row.guidId ?? row.id ?? `idx-${allRows.length}`);
+        if (!seenIds.has(key)) {
+          seenIds.add(key);
+          allRows.push(row);
+        }
+      }
+
+      const root = data && typeof data === "object" ? (data as Record<string, unknown>) : null;
+      const dataObj =
+        root?.data && typeof root.data === "object" ? (root.data as Record<string, unknown>) : root;
+      const totalPages = Number(
+        dataObj?.skewTotalPages ??
+          dataObj?.totalPages ??
+          (dataObj?.pagination && typeof dataObj.pagination === "object"
+            ? (dataObj.pagination as Record<string, unknown>).totalPages
+            : 1) ??
+          1
+      );
+      if (!Number.isFinite(totalPages) || page >= totalPages || rows.length === 0) {
+        break;
+      }
     }
-    const rows = extractArray(data, ["courses", "items", "data"]);
-    return rows.map((row, idx) => ({
+
+    return allRows.map((row, idx) => ({
       id: String(row.guidId ?? row.id ?? `course-${idx}`),
       pathway: resolvedPathway,
       title: String(row.title ?? row.name ?? "Untitled Course"),
@@ -205,17 +251,46 @@ export class LiveBackendProvider extends LiveBackendUnavailableProvider {
 
   override async listSubjects(pathway?: NclexPathwayId): Promise<FrontendSubject[]> {
     const resolvedPathway = pathway ?? "NCLEX_RN";
-    const { status, data } = await fetchJson(
-      `/api/nexus/strata/learning/subject?fetchtype=relative&parentName=${encodeURIComponent(
-        resolvedPathway
-      )}&parentTableName=program`
-    );
-    if (status === 401 || status === 403) return [];
-    if (status >= 500) {
-      throw new Error(`Subjects service returned HTTP ${status}.`);
+    const allRows: Record<string, unknown>[] = [];
+    const seenIds = new Set<string>();
+    const maxPages = 20;
+
+    for (let page = 1; page <= maxPages; page++) {
+      const { status, data } = await fetchJsonWithRetry(
+        `/api/nexus/strata/learning/subject?fetchtype=distinct&identifier=${encodeURIComponent(
+          resolvedPathway
+        )}&dynamicPage=${page}&dynamicPerPage=100`
+      );
+      if (status === 401 || status === 403) return [];
+      if (status >= 500) {
+        throw new Error(`Subjects service returned HTTP ${status}.`);
+      }
+      const rows = extractArray(data, ["subjects", "items", "data"]);
+      for (const row of rows) {
+        const key = String(row.guidId ?? row.id ?? `idx-${allRows.length}`);
+        if (!seenIds.has(key)) {
+          seenIds.add(key);
+          allRows.push(row);
+        }
+      }
+
+      const root = data && typeof data === "object" ? (data as Record<string, unknown>) : null;
+      const dataObj =
+        root?.data && typeof root.data === "object" ? (root.data as Record<string, unknown>) : root;
+      const totalPages = Number(
+        dataObj?.skewTotalPages ??
+          dataObj?.totalPages ??
+          (dataObj?.pagination && typeof dataObj.pagination === "object"
+            ? (dataObj.pagination as Record<string, unknown>).totalPages
+            : 1) ??
+          1
+      );
+      if (!Number.isFinite(totalPages) || page >= totalPages || rows.length === 0) {
+        break;
+      }
     }
-    const rows = extractArray(data, ["subjects", "items", "data"]);
-    return rows.map((row, idx) => ({
+
+    return allRows.map((row, idx) => ({
       id: String(row.guidId ?? row.id ?? `subject-${idx}`),
       courseId: String(row.courseGuidId ?? row.courseId ?? ""),
       pathway: resolvedPathway,
