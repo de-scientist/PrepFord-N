@@ -111,12 +111,17 @@ export function buildArticleSchema(options: {
   description: string;
   path: string;
   articleSection: string;
+  imagePath?: string;
 }) {
+  const imageUrl = toAbsoluteCanonicalUrl(
+    options.imagePath ?? "/images/illustrations/prepford-study-guide-overview.png"
+  );
   return {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: options.headline,
     description: options.description,
+    image: imageUrl,
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": toAbsoluteCanonicalUrl(options.path),
@@ -134,6 +139,8 @@ export function buildArticleSchema(options: {
       logo: {
         "@type": "ImageObject",
         url: `${SITE_URL}/prepford-logo.png`,
+        width: BRAND.logo.width,
+        height: BRAND.logo.height,
       },
     },
   };

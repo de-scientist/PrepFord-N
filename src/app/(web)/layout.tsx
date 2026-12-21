@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { APP_NAME } from '@/lib/config/config';
+import { BRAND } from '@/lib/brand';
 import { SITE_URL, SITE_LINKS } from '@/lib/config/siteLinks';
+import { serializeJsonLd } from '@/lib/seo/structuredData';
 import { WebChromeShell } from './WebChromeShell';
 
 export const metadata: Metadata = {
@@ -9,11 +11,12 @@ export const metadata: Metadata = {
     default: `${APP_NAME} | NCLEX-RN & NCLEX-PN Exam Preparation`,
     template: `${APP_NAME} | %s`,
   },
-  description: `${APP_NAME} is a focused learning platform for NCLEX-RN and NCLEX-PN candidates, built with clinical accuracy and transparent assessment at its core.`,
+  description: `${APP_NAME} is an independent nursing licensure preparation platform for NCLEX-RN and NCLEX-PN candidates, built with clinical accuracy and transparent assessment at its core.`,
   applicationName: APP_NAME,
   robots: { index: true, follow: true },
   openGraph: {
     siteName: APP_NAME,
+    locale: "en_US",
     type: "website",
     url: SITE_URL,
     title: `${APP_NAME} | NCLEX-RN & NCLEX-PN Exam Preparation`,
@@ -47,8 +50,15 @@ const siteJsonLd = [
     "@context": "https://schema.org",
     "@type": "Organization",
     name: APP_NAME,
+    alternateName: "PrepFord",
     url: SITE_URL,
-    logo: `${SITE_URL}/prepford-logo.png`,
+    email: BRAND.supportEmail,
+    logo: {
+      "@type": "ImageObject",
+      url: `${SITE_URL}/prepford-logo.png`,
+      width: BRAND.logo.width,
+      height: BRAND.logo.height,
+    },
     description:
       "Independent examination preparation platform dedicated to NCLEX-RN and NCLEX-PN nursing licensure candidates.",
   },
@@ -67,7 +77,7 @@ const siteJsonLd = [
 export default function WebLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteJsonLd) }} />
       <WebChromeShell>{children}</WebChromeShell>
     </>
   );
