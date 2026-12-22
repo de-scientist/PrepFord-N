@@ -256,7 +256,7 @@ export default function UpperStickyNavBar() {
                         >
                             {/* Light logo */}
                             <Image
-                                src={isLightLogoBroken ? "/logo/logo-dark.png" : "/logo/logo.png"}
+                                src={isLightLogoBroken ? "/prepford-logo.png" : "/prepford-logo.png"}
                                 alt="Logo"
                                 width={0}
                                 height={0}
@@ -273,7 +273,7 @@ export default function UpperStickyNavBar() {
 
                             {/* Dark logo */}
                             <Image
-                                src={isDarkLogoBroken ? "/logo/logo.png" : "/logo/logo-dark.png"}
+                                src={isDarkLogoBroken ? "/prepford-logo.png" : "/prepford-logo.png"}
                                 alt="Logo Dark"
                                 width={0}
                                 height={0}

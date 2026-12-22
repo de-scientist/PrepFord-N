@@ -1,4 +1,5 @@
 import { SEEK_GROUPS, type SeekItem, type SeekScope } from "@/lib/services/seek/seekService";
+import { resolveNclexPathway } from "@/lib/config/nclexProgramIdentity";
 
 export const SEEK_DEBOUNCE_MS = 250;
 export const SEEK_SUGGEST_DEBOUNCE_MS = 120;
@@ -54,11 +55,21 @@ export const QUIZNURSE_SEEK_THEME: SeekBrandTheme = {
 };
 
 export function resolveSeekDashboard(item: SeekItem): "nclex-rn" | "nclex-pn" {
+  const fromSegment = resolveNclexPathway(item.segment, "program");
+  if (fromSegment === "NCLEX_PN") return "nclex-pn";
+  if (fromSegment === "NCLEX_RN") return "nclex-rn";
+
+  const fromProgram = resolveNclexPathway(item.programName, "program");
+  if (fromProgram === "NCLEX_PN") return "nclex-pn";
+  if (fromProgram === "NCLEX_RN") return "nclex-rn";
+
   const candidate = `${item.programName ?? ""} ${item.segment ?? ""} ${item.name ?? ""}`.toLowerCase();
   if (
     candidate.includes("nclex-pn") ||
     candidate.includes("nclex_pn") ||
-    candidate.includes("nclex pn")
+    candidate.includes("nclex pn") ||
+    candidate.includes("practical nurse") ||
+    candidate.includes("lpn")
   ) {
     return "nclex-pn";
   }
@@ -79,8 +90,12 @@ export function buildSeekHref(
       return `/dashboards/${dash}/vista/learning/subjects/distinct/overview?identifier=${id}`;
     case "subject":
       return `/dashboards/${dash}/vista/assessment/exams/distinct/overview?level=subject&identifier=${id}`;
+    case "assessment":
+      return `/dashboards/${dash}/vista/assessment/exams/distinct/overview?identifier=${id}`;
     case "exam":
       return `/web/${dash}/vista/exam/generic?mode=${encodeURIComponent(mode)}&identifier=${id}`;
+    case "diy_exam":
+      return `/web/${dash}/vista/exam/generic?mode=${encodeURIComponent(mode)}&diyidentifier=${id}`;
     case "question":
       return item.examGuidId
         ? `/web/${dash}/vista/exam/generic?mode=${encodeURIComponent(mode)}&identifier=${encodeURIComponent(item.examGuidId)}&target=${id}`
