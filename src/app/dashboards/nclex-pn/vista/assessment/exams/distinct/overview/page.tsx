@@ -12,6 +12,7 @@ import { VISTA_QUOTES } from "@/lib/constants/dashboards/nexus/vista/quotes";
 import { useMemo } from "react";   // For Random Quote Memoization
 
 import { useExamAccessGuard } from "@/components/common/dashboards/modals/useExamAccessGuard";
+import { NCLEX_PN_CONFIG } from "@/lib/config/nclexProgramIdentity";
 
 // ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 export type LearningStrata =
@@ -98,7 +99,7 @@ export default function StrataExamsPage() {
 
   // Extract Parent ParentIdentifier from URL Search Params
   const searchParams = useSearchParams();
-  const examStrataIdentifier = searchParams.get("identifier");
+  const examStrataIdentifier = searchParams.get("identifier") || NCLEX_PN_CONFIG.assessmentGuidId;
   const safeExamStrataIdentifier = examStrataIdentifier ?? "";
   const isMissingExamStrataIdentifier = !examStrataIdentifier;
 
@@ -298,7 +299,7 @@ export default function StrataExamsPage() {
   // ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
   // Render 
   return (
-    <main
+    <div
       className="pt-16 transition-all duration-300 ease-in-out overflow-x-hidden"
       style={{
         marginLeft: leftWidth,
@@ -307,7 +308,7 @@ export default function StrataExamsPage() {
         color: "var(--content-text)",
       }}
     >
-      <div className="p-5 space-y-1 w-full bg-[#ecfaff]">
+      <div className="p-5 space-y-1 w-full bg-[#ecfaff] dark:bg-slate-950">
 
         {/* Header */}
         <div className="relative border border-yellow-200 rounded-2xl bg-[var(--content-bg)] text-[var(--text-color)] px-3 sm:px-4 py-2">
@@ -1108,7 +1109,7 @@ export default function StrataExamsPage() {
       {/* ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── */}
 
       {accessModal}
-    </main >
+    </div>
   );
 }
 

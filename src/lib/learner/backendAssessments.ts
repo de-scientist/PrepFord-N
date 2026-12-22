@@ -87,6 +87,9 @@ export async function fetchBackendPathwayExams(
 
     for (const row of rawList) {
       if (!row || typeof row !== "object") continue;
+      const label = `${String(row.title ?? "")} ${String(row.name ?? "")} ${String(row.segment ?? "")}`.toUpperCase();
+      if (pathway === "NCLEX_RN" && /\bNCLEX[\s_-]*PN\b/.test(label)) continue;
+      if (pathway === "NCLEX_PN" && /\bNCLEX[\s_-]*RN\b/.test(label)) continue;
       const key = String(row.guidId ?? row.id ?? `idx-${allRows.length}`);
       if (!seenIds.has(key)) {
         seenIds.add(key);

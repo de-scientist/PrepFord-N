@@ -243,3 +243,105 @@ export function resolveNclexCourseGuid(
 export function isAllowedNclexIdentifier(input?: string | number | null): boolean {
   return resolveNclexPathway(input) !== null;
 }
+
+export interface PathwayFilterableItem {
+  title?: string;
+  name?: string;
+  segment?: string;
+  programGuidId?: string;
+  programId?: number;
+  assessmentGuidId?: string;
+  assessmentId?: number;
+  courseGuidId?: string;
+  courseId?: number;
+}
+
+/**
+ * Filters catalogue items to strictly match the target NCLEX pathway
+ * (or the allowed RN/PN scope when pathway is omitted), excluding
+ * opposite-pathway labels and out-of-scope records.
+ */
+export function filterNclexCatalogueRecords<T extends PathwayFilterableItem>(
+  items: T[],
+  options: {
+    pathway?: "NCLEX_RN" | "NCLEX_PN" | null;
+    kind: "exam" | "subject";
+  }
+): T[] {
+  const { pathway, kind } = options;
+  const scopedConfig = pathway ? NCLEX_CONFIGS[pathway] : null;
+
+  return items.filter((item) => {
+    const label = `${item.title ?? ""} ${item.name ?? ""} ${item.segment ?? ""}`.toUpperCase();
+    if (pathway === "NCLEX_RN" && /\bNCLEX[\s_-]*PN\b/.test(label)) {
+      return false;
+    }
+    if (pathway === "NCLEX_PN" && /\bNCLEX[\s_-]*RN\b/.test(label)) {
+      return false;
+    }
+
+    if (kind === "exam") {
+      if (scopedConfig) {
+        if (item.assessmentGuidId) {
+          return item.assessmentGuidId.toLowerCase() === scopedConfig.assessmentGuidId.toLowerCase();
+        }
+        if (item.programGuidId) {
+          return item.programGuidId.toLowerCase() === scopedConfig.guidId.toLowerCase();
+        }
+        if (item.assessmentId !== undefined) {
+          return item.assessmentId === scopedConfig.assessmentId;
+        }
+        if (item.programId !== undefined) {
+          return item.programId === scopedConfig.id;
+        }
+        return false;
+      }
+      if (item.assessmentGuidId) {
+        return ALLOWED_ASSESSMENT_GUIDS.has(item.assessmentGuidId.toLowerCase());
+      }
+      if (item.assessmentId !== undefined) {
+        return ALLOWED_ASSESSMENT_IDS.has(item.assessmentId);
+      }
+      return false;
+    }
+
+    // kind === "subject"
+    if (scopedConfig) {
+      if (item.courseGuidId) {
+        return item.courseGuidId.toLowerCase() === scopedConfig.primaryCourseGuidId.toLowerCase();
+      }
+      if (item.courseId !== undefined) {
+        return item.courseId === scopedConfig.primaryCourseId;
+      }
+      return false;
+    }
+    if (item.courseGuidId) {
+      return ALLOWED_COURSE_GUIDS.has(item.courseGuidId.toLowerCase());
+    }
+    if (item.courseId !== undefined) {
+      return ALLOWED_COURSE_IDS.has(item.courseId);
+    }
+    return false;
+  });
+}
+
+/**
+ * Reconciles skewTotal and skewTotalPages after pathway filtering removes items.
+ */
+export function reconcileFilteredPagination(params: {
+  beforeCount: number;
+  afterCount: number;
+  skewTotal: number;
+  skewTotalPages: number;
+  perPage: number;
+}): { skewTotal: number; skewTotalPages: number } {
+  const { beforeCount, afterCount, skewTotal, skewTotalPages, perPage } = params;
+  if (afterCount === beforeCount) {
+    return { skewTotal, skewTotalPages: skewTotal === 0 ? 1 : Math.max(1, skewTotalPages) };
+  }
+  const removed = Math.max(0, beforeCount - afterCount);
+  const nextTotal = Math.max(afterCount, skewTotal - removed);
+  const safePerPage = perPage > 0 ? perPage : 12;
+  const nextTotalPages = nextTotal === 0 ? 1 : Math.max(1, Math.ceil(nextTotal / safePerPage));
+  return { skewTotal: nextTotal, skewTotalPages: nextTotalPages };
+}

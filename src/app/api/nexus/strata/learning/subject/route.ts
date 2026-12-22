@@ -167,16 +167,57 @@ export async function GET(req: NextRequest) {
 
   // STRICT NCLEX SCOPE FILTERING FOR ABSOLUTE FETCH
   if (fetchtype === "absolute") {
+    const requestedPathway = url.searchParams.get("pathway");
+    if (requestedPathway && !isAllowedNclexIdentifier(requestedPathway)) {
+      return NextResponse.json(
+        { error: "Unsupported or unauthorized programme identifier. Only NCLEX-RN and NCLEX-PN are supported." },
+        { status: 400 }
+      );
+    }
+    const resolvedPathway = requestedPathway
+      ? resolveNclexPathway(requestedPathway, "course")
+      : null;
+    const scopedCourseGuid = requestedPathway
+      ? resolveNclexCourseGuid(requestedPathway)
+      : null;
+
     return forwardToBackend(
       req,
       "GET",
       `${BASE_ROUTE}/list/absolute`,
-      undefined,
+      (params) => {
+        params.delete("pathway");
+      },
       (data: unknown) => {
         if (!data || typeof data !== "object") return data;
-        const d = data as { items?: Array<{ courseGuidId?: string; courseId?: number }> };
+        const d = data as {
+          items?: Array<{
+            courseGuidId?: string;
+            courseId?: number;
+            name?: string;
+            title?: string;
+            segment?: string;
+          }>;
+          skewTotal?: number;
+          skewTotalPages?: number;
+          skewPerPage?: number;
+        };
         if (Array.isArray(d.items)) {
+          const beforeCount = d.items.length;
           d.items = d.items.filter((item) => {
+            const label = `${item.name ?? ""} ${item.title ?? ""} ${item.segment ?? ""}`.toUpperCase();
+            if (resolvedPathway === "NCLEX_RN" && /\bNCLEX[\s_-]*PN\b/.test(label)) {
+              return false;
+            }
+            if (resolvedPathway === "NCLEX_PN" && /\bNCLEX[\s_-]*RN\b/.test(label)) {
+              return false;
+            }
+            if (scopedCourseGuid) {
+              if (item.courseGuidId) {
+                return item.courseGuidId.toLowerCase() === scopedCourseGuid.toLowerCase();
+              }
+              return false;
+            }
             if (item.courseGuidId) {
               return ALLOWED_COURSE_GUIDS.has(item.courseGuidId.toLowerCase());
             }
@@ -185,6 +226,12 @@ export async function GET(req: NextRequest) {
             }
             return false;
           });
+          if (d.items.length !== beforeCount && typeof d.skewTotal === "number") {
+            const removed = beforeCount - d.items.length;
+            d.skewTotal = Math.max(d.items.length, d.skewTotal - removed);
+            const perPage = typeof d.skewPerPage === "number" && d.skewPerPage > 0 ? d.skewPerPage : 12;
+            d.skewTotalPages = d.skewTotal === 0 ? 1 : Math.max(1, Math.ceil(d.skewTotal / perPage));
+          }
         }
         return d;
       }

@@ -72,6 +72,11 @@ function filterResultPayload(
     if (typeof obj.totalUsers === "number") {
       cloned.totalUsers = filteredUsers.length;
     }
+    const perPage = typeof obj.perPage === "number" && obj.perPage > 0 ? obj.perPage : 20;
+    const totalOwnedResults = filteredUsers.reduce((acc, g) => acc + (Array.isArray(g.results) ? g.results.length : 0), 0);
+    if (typeof obj.totalPages === "number") {
+      cloned.totalPages = totalOwnedResults === 0 ? 1 : Math.max(1, Math.ceil(filteredUsers.length / perPage));
+    }
   } else if (Array.isArray(obj.results)) {
     const filtered = filterRecordsByLearnerPathway(
       obj.results as Record<string, unknown>[],
@@ -80,6 +85,10 @@ function filterResultPayload(
     );
     cloned.results = filtered;
     cloned.totalResults = filtered.length;
+    if (typeof obj.totalPages === "number") {
+      const perPage = typeof obj.perPage === "number" && obj.perPage > 0 ? obj.perPage : 20;
+      cloned.totalPages = filtered.length === 0 ? 1 : Math.max(1, Math.ceil(filtered.length / perPage));
+    }
   } else if (Array.isArray(obj.items)) {
     const filtered = filterRecordsByLearnerPathway(
       obj.items as Record<string, unknown>[],
@@ -92,6 +101,10 @@ function filterResultPayload(
     }
     if (typeof obj.totalItems === "number") {
       cloned.totalItems = filtered.length;
+    }
+    if (typeof obj.totalPages === "number") {
+      const perPage = typeof obj.perPage === "number" && obj.perPage > 0 ? obj.perPage : 20;
+      cloned.totalPages = filtered.length === 0 ? 1 : Math.max(1, Math.ceil(filtered.length / perPage));
     }
   }
 
