@@ -107,6 +107,25 @@ export function usePathwayFreeAccessExam(params: {
     [backendAllowance, clientAllowance]
   );
 
+  const answeredInExamCount = useMemo(() => {
+    const examGuidId = examSession?.exam?.guidId ?? "exam";
+    const keys = new Set<string>();
+    for (const entry of Object.values(answers)) {
+      if (entry && entry.savedAt) {
+        keys.add(`${entry.examGuidId ?? examGuidId}:${entry.questionId}`);
+      }
+    }
+    if (!backendAllowance && examSession?.exam?.guidId) {
+      const prefix = `${examSession.exam.guidId}:`;
+      for (const recordedKey of clientAllowance.recordedQuestionKeys) {
+        if (recordedKey.startsWith(prefix)) {
+          keys.add(recordedKey);
+        }
+      }
+    }
+    return keys.size;
+  }, [answers, backendAllowance, clientAllowance.recordedQuestionKeys, examSession?.exam?.guidId]);
+
   const capQuestions = useCallback(
     <T,>(questions: T[]): T[] => {
       if (guestLocked || subscriptionLoading) return questions;
@@ -114,10 +133,11 @@ export function usePathwayFreeAccessExam(params: {
         questions,
         hasFullAccess,
         isPublicAccess,
-        effectiveAllowance
+        effectiveAllowance,
+        answeredInExamCount
       );
     },
-    [effectiveAllowance, guestLocked, hasFullAccess, isPublicAccess, subscriptionLoading]
+    [answeredInExamCount, effectiveAllowance, guestLocked, hasFullAccess, isPublicAccess, subscriptionLoading]
   );
 
   const evaluateState = useCallback(
@@ -129,8 +149,9 @@ export function usePathwayFreeAccessExam(params: {
         rawQuestionCount,
         restrictedQuestionCount,
         backendAllowance: effectiveAllowance,
+        alreadyAnsweredInExamCount: answeredInExamCount,
       }),
-    [effectiveAllowance, hasFullAccess, isPublicAccess, subscriptionLoading]
+    [answeredInExamCount, effectiveAllowance, hasFullAccess, isPublicAccess, subscriptionLoading]
   );
 
   return {

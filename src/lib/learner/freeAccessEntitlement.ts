@@ -118,14 +118,16 @@ export function capFreeAccessQuestions<T>(
   questions: T[],
   hasFullAccess: boolean,
   isPublicAccess: boolean,
-  backendAllowance?: BackendFreeAllowance | null
+  backendAllowance?: BackendFreeAllowance | null,
+  alreadyAnsweredInExamCount = 0
 ): T[] {
   if (hasFullAccess || isPublicAccess) return questions;
-  if (backendAllowance?.exhausted) return [];
+  const answeredInExam = Math.max(0, Math.floor(alreadyAnsweredInExamCount));
+  if (backendAllowance?.exhausted && answeredInExam === 0) return [];
 
   const maxAllowed =
     backendAllowance?.remaining !== null && backendAllowance?.remaining !== undefined
-      ? Math.min(FREE_ACCESS_QUESTION_LIMIT, Math.max(0, backendAllowance.remaining))
+      ? Math.min(FREE_ACCESS_QUESTION_LIMIT, Math.max(0, backendAllowance.remaining + answeredInExam))
       : FREE_ACCESS_QUESTION_LIMIT;
 
   return questions.slice(0, maxAllowed);
@@ -143,6 +145,7 @@ export function evaluateFreeAccessExamState(params: {
   rawQuestionCount: number;
   restrictedQuestionCount: number;
   backendAllowance?: BackendFreeAllowance | null;
+  alreadyAnsweredInExamCount?: number;
 }): FreeAccessEvaluation {
   const {
     isPublicAccess,
@@ -151,6 +154,7 @@ export function evaluateFreeAccessExamState(params: {
     rawQuestionCount,
     restrictedQuestionCount,
     backendAllowance,
+    alreadyAnsweredInExamCount = 0,
   } = params;
 
   if (isPublicAccess || hasFullAccess) {
@@ -186,11 +190,13 @@ export function evaluateFreeAccessExamState(params: {
   }
 
   const effectiveLimit = backendAllowance?.limit ?? FREE_ACCESS_QUESTION_LIMIT;
+  const answeredInExam = Math.max(0, Math.floor(alreadyAnsweredInExamCount));
   const allowanceExhausted =
-    backendAllowance?.exhausted === true ||
-    (backendAllowance?.remaining !== null &&
-      backendAllowance?.remaining !== undefined &&
-      backendAllowance.remaining <= 0);
+    (backendAllowance?.exhausted === true ||
+      (backendAllowance?.remaining !== null &&
+        backendAllowance?.remaining !== undefined &&
+        backendAllowance.remaining <= 0)) &&
+    answeredInExam === 0;
 
   if (allowanceExhausted) {
     return {
@@ -236,7 +242,7 @@ export function evaluateFreeAccessExamState(params: {
     remainingQuestions,
     usedQuestions: backendAllowance?.used ?? null,
     isFreeAccessMode: true,
-    canAttemptQuestions: remainingQuestions > 0,
+    canAttemptQuestions: remainingQuestions > 0 || answeredInExam > 0,
   };
 }
 
