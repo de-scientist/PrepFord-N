@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { usePathname } from "next/navigation";
 import { Search, History, X, Loader2, AlertTriangle, ChevronLeft, ChevronRight, Sparkles, FileText, HelpCircle } from "lucide-react";
 
 import { useCurrentSystemUser } from "@/lib/hooks/users/account/current/useCurrentSystemUser";
@@ -24,6 +25,7 @@ import {
     SEEK_PER_PAGE as PER_PAGE,
     SEEK_SUGGEST_DEBOUNCE_MS as SUGGEST_DEBOUNCE_MS,
     SEEK_VALID_SCOPES as VALID_SCOPES,
+    filterSeekItemsForActiveScope,
     scopeLabel,
     timeAgo,
     type SeekBrandTheme,
@@ -42,6 +44,12 @@ export default function SeekModal({
     theme?: SeekBrandTheme;
 }) {
     const open = Boolean(rawOpen ?? isOpen);
+    const pathname = usePathname() ?? "";
+    const activePathway: "NCLEX_RN" | "NCLEX_PN" | null = pathname.includes("nclex-pn")
+        ? "NCLEX_PN"
+        : pathname.includes("nclex-rn")
+            ? "NCLEX_RN"
+            : null;
     const { user, loading: userLoading } = useCurrentSystemUser();
 
     const [mounted, setMounted] = useState(false);
@@ -262,7 +270,10 @@ export default function SeekModal({
         .filter((g) => g.key !== null)
         .map((g) => ({
             ...g,
-            rows: (data?.[g.key as keyof SeekResponse] as SeekItem[] | undefined) ?? [],
+            rows: filterSeekItemsForActiveScope(
+                ((data?.[g.key as keyof SeekResponse] as SeekItem[] | undefined) ?? []),
+                activePathway
+            ),
         }))
         .filter((g) => g.rows.length > 0);
 

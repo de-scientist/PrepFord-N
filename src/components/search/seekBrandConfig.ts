@@ -1,5 +1,6 @@
 import { SEEK_GROUPS, type SeekItem, type SeekScope } from "@/lib/services/seek/seekService";
 import { resolveNclexPathway } from "@/lib/config/nclexProgramIdentity";
+import { EXCLUDED_NON_NCLEX_TRACKS } from "@/lib/config/nclexRouteBoundary";
 
 export const SEEK_DEBOUNCE_MS = 250;
 export const SEEK_SUGGEST_DEBOUNCE_MS = 120;
@@ -74,6 +75,39 @@ export function resolveSeekDashboard(item: SeekItem): "nclex-rn" | "nclex-pn" {
     return "nclex-pn";
   }
   return "nclex-rn";
+}
+
+export function filterSeekItemsForActiveScope(
+  items: SeekItem[],
+  activePathway?: "NCLEX_RN" | "NCLEX_PN" | null
+): SeekItem[] {
+  return items.filter((item) => {
+    const rawCandidate = `${item.segment ?? ""} ${item.programName ?? ""}`.toLowerCase();
+    for (const track of EXCLUDED_NON_NCLEX_TRACKS) {
+      const normalizedTrack = track.replace(/-/g, " ");
+      if (rawCandidate.includes(track) || rawCandidate.includes(normalizedTrack)) {
+        return false;
+      }
+    }
+
+    if (!activePathway) return true;
+    const itemPathway =
+      resolveNclexPathway(item.segment, "program") ??
+      resolveNclexPathway(item.programName, "program");
+    if (itemPathway && itemPathway !== activePathway) {
+      return false;
+    }
+    if (!itemPathway) {
+      const dash = resolveSeekDashboard(item);
+      if (activePathway === "NCLEX_PN" && dash !== "nclex-pn" && rawCandidate.includes("nclex")) {
+        return false;
+      }
+      if (activePathway === "NCLEX_RN" && dash === "nclex-pn") {
+        return false;
+      }
+    }
+    return true;
+  });
 }
 
 export function buildSeekHref(
