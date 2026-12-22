@@ -8,6 +8,7 @@ import type { BackendExamSummary } from "@/lib/learner/backendAssessments";
 import type { PathwaySlug } from "@/lib/frontend-data/types";
 import { EmptyState } from "@/components/ui/state-views";
 import { useExamAccessGuard } from "@/components/common/dashboards/modals/useExamAccessGuard";
+import { FreeAccessBanner } from "@/components/assessments/FreeAccessStatusBanner";
 
 export function BackendAssessmentCatalog({
   pathwaySlug,
@@ -23,7 +24,13 @@ export function BackendAssessmentCatalog({
   exams: BackendExamSummary[];
 }) {
   const router = useRouter();
-  const { guard, modal: accessModal } = useExamAccessGuard(pathwaySlug, pathwayLabel);
+  const {
+    guard,
+    modal: accessModal,
+    hasActiveSubscription,
+    subscriptionLoading,
+    freeAllowance,
+  } = useExamAccessGuard(pathwaySlug, pathwayLabel);
   const [searchQuery, setSearchQuery] = useState("");
   const [accessFilter, setAccessFilter] = useState<"all" | "free" | "paid">("all");
 
@@ -62,6 +69,16 @@ export function BackendAssessmentCatalog({
   return (
     <>
       {accessModal}
+      {!subscriptionLoading && !hasActiveSubscription && (
+        <FreeAccessBanner
+          pathwaySlug={pathwaySlug}
+          pathwayLabel={pathwayLabel}
+          visibleQuestions={freeAllowance.remaining}
+          totalExamQuestions={freeAllowance.limit}
+          remainingQuestions={freeAllowance.remaining}
+          usedQuestions={freeAllowance.used}
+        />
+      )}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D6E9E3] bg-[#F1F6F4]/70 p-3 dark:border-slate-800 dark:bg-slate-900/60">
         <div className="relative min-w-[220px] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />

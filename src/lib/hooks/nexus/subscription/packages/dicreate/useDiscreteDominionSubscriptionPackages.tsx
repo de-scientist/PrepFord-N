@@ -226,10 +226,14 @@ export const useDiscreteDominionSubscriptionPackages = ({
   const [subscriptionPackageSearch, setSubscriptionPackageSearch] = useState("");
   const [skewTotal, setSkewTotal] = useState<number>(0);
   const [skewTotalPages, setSkewTotalPages] = useState<number>(1);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
   const FETCH_TYPE = 'DiscreteFetch';
 
   useEffect(() => {
     const fetchSubscriptionPackages = async () => {
+      setLoading(true);
+      setError(null);
       try {
         devLog("Ã°Å¸Å¡â‚¬ [useDiscreteDominionSubscriptionPackages] Fetching SubscriptionPackages ... Ã°Å¸ÂªÂ");
         devLog("Ã°Å¸Â§Âª [Hook Params]", {
@@ -278,10 +282,13 @@ export const useDiscreteDominionSubscriptionPackages = ({
         setSkewTotalPages(totalPages);
 
       } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to load subscription packages.");
         console.error(
           "Ã¢ÂÅ’ [useDiscreteDominionSubscriptionPackages] Failed to fetch SubscriptionPackages:",
           err
         );
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -300,6 +307,8 @@ export const useDiscreteDominionSubscriptionPackages = ({
     filteredSubscriptionPackages,
     subscriptionPackageSearch,
     setSubscriptionPackageSearch,
+    loading,
+    error,
   };
 };
 

@@ -28,6 +28,11 @@ import SubscriptionAlertModal, {
   shouldSuppressSubscriptionAlert,
   suppressSubscriptionAlertForever,
 } from "../../../../../partials/subscription/AlertModal";
+import { usePathwayFreeAccessExam } from "@/components/assessments/usePathwayFreeAccessExam";
+import {
+  FreeAccessBanner,
+  FreeAccessExhaustedCard,
+} from "@/components/assessments/FreeAccessStatusBanner";
 
 // ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // TYPES
@@ -1125,8 +1130,10 @@ export default function GenericLiveExamPage() {
   const [loginInitialMessage, setLoginInitialMessage] = useState("");
   const [attemptsBlocked, setAttemptsBlocked] = useState(false);
 
-  const { filteredSubscriptionPackages: subscriptionPackages } =
-    useDiscreteDominionSubscriptionPackages({ page: 1, perPage: 200 });
+  const {
+    filteredSubscriptionPackages: subscriptionPackages,
+    loading: subscriptionLoading,
+  } = useDiscreteDominionSubscriptionPackages({ page: 1, perPage: 200 });
 
   const [showAccessDeniedModal, setShowAccessDeniedModal] = useState(false);
   const [durationSecondsLeft, setDurationSecondsLeft] = useState<number | null>(null);
@@ -1135,7 +1142,7 @@ export default function GenericLiveExamPage() {
   const [authRequired, setAuthRequired] = useState(false);
   const [showAuthAlert, setShowAuthAlert] = useState(false);
 
-  const { submitExam, answeredCount: sessionAnsweredCount, setSecondsLeft, submitTool } = useLiveExamActionContext();
+  const { submitExam, answeredCount: sessionAnsweredCount, setSecondsLeft, submitTool, answers } = useLiveExamActionContext();
 
   // ── Prior Attempt Preview Banner ──────────────────────────────────────
   // Populated from the results page's "Open Attempt" flow — present only
@@ -1355,7 +1362,18 @@ export default function GenericLiveExamPage() {
   const guestIds = useMemo(() => parseTargetQuestionIds(examAccess?.targetQuestions), [examAccess?.targetQuestions]);
   const guestLocked = !isPublicAccess && !userLoading && !isLoggedIn && guestIds.length > 0;
 
-  const restrictedFlat = isPublicAccess
+  const { capQuestions, evaluateState } = usePathwayFreeAccessExam({
+    pathwaySlug: "nclex-rn",
+    examSession,
+    hasFullAccess: subscriptionAccess.hasFullAccess,
+    subscriptionLoading,
+    user,
+    userLoading,
+    guestLocked,
+    answers,
+  });
+
+  const accessGroupFlat = isPublicAccess
     ? rawFlat
     : guestLocked
       ? rawFlat.filter((f) => guestIds.includes(Number((f.question as { id?: number }).id)))
@@ -1363,17 +1381,24 @@ export default function GenericLiveExamPage() {
         ? rawFlat
         : applyAccessGroupRestriction(rawFlat, examAccess?.accessGroup, examAccess?.accessValue);
 
+  const restrictedFlat = guestLocked ? accessGroupFlat : capQuestions(accessGroupFlat);
+
+  const freeAccessState = useMemo(
+    () => evaluateState(rawFlat.length, restrictedFlat.length),
+    [evaluateState, rawFlat.length, restrictedFlat.length]
+  );
+
   const flat = restrictedFlat.map((item, i) => ({ ...item, globalIndex: i + 1, total: restrictedFlat.length }));
   const flatTotal = flat.length;
 
   // Logged-in (or guest without curated questions) user who was actually cut off
-  // by the Amount / Percentage restriction → show Subscribe instead of Submit
+  // by the Amount / Percentage / 10-question Free Access restriction → show Subscribe instead of Submit
   const accessLocked =
     !isPublicAccess &&
     !guestLocked &&
     !userLoading &&
     !subscriptionAccess.hasFullAccess &&
-    restrictedFlat.length < rawFlat.length;
+    (restrictedFlat.length < rawFlat.length || freeAccessState.status === "free_access_active");
 
   const handleUnlock = useCallback(() => {
     if (!isLoggedIn) { openAuthFlow(); return; }
@@ -1618,6 +1643,21 @@ export default function GenericLiveExamPage() {
   if (!examSession)
     return <StatusBox>No Exam Data Found ⚓</StatusBox>;
 
+  if (
+    (freeAccessState.status === "free_access_exhausted" ||
+      freeAccessState.status === "empty_exam") &&
+    !guestLocked
+  ) {
+    return (
+      <FreeAccessExhaustedCard
+        pathwaySlug="nclex-rn"
+        pathwayLabel="NCLEX-RN"
+        examTitle={examSession.exam?.title}
+        hasZeroProvisionedQuestions={freeAccessState.status === "empty_exam"}
+      />
+    );
+  }
+
   if (flatTotal === 0)
     return <StatusBox>Neither Sections Nor Questions Are Available ⚓</StatusBox>;
 
@@ -1656,6 +1696,17 @@ export default function GenericLiveExamPage() {
             — Answering Any Question Will Start A New Attempt Automatically ⚓
           </span>
         </div>
+      )}
+
+      {freeAccessState.status === "free_access_active" && (
+        <FreeAccessBanner
+          pathwaySlug="nclex-rn"
+          pathwayLabel="NCLEX-RN"
+          visibleQuestions={flatTotal}
+          totalExamQuestions={examSession.exam?.questionsCount ?? rawFlat.length}
+          remainingQuestions={freeAccessState.remainingQuestions}
+          usedQuestions={freeAccessState.usedQuestions}
+        />
       )}
 
       {/* Section + question number + progress */}
