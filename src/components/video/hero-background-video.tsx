@@ -161,6 +161,8 @@ export function HeroBackgroundVideo({
   }, [sourceKey, prefersReducedMotion, hasError]);
 
   const shouldRenderVideoElement = !prefersReducedMotion && !hasError;
+  const resolvedPosterSrc =
+    video.posterSrc?.trim() || "/images/videos/prepford-platform-tour-poster.png";
 
   return (
     <div
@@ -173,7 +175,7 @@ export function HeroBackgroundVideo({
     >
       {/* Layer 1: Static poster background (prevents CLS & powers reduced-motion / fallback) */}
       <Image
-        src={video.posterSrc}
+        src={resolvedPosterSrc}
         alt={video.posterAlt}
         fill
         sizes="100vw"
@@ -196,7 +198,7 @@ export function HeroBackgroundVideo({
           playsInline
           autoPlay
           preload="auto"
-          poster={video.posterSrc}
+          poster={resolvedPosterSrc}
           tabIndex={-1}
           aria-label={video.accessibleLabel}
           className={cn(
