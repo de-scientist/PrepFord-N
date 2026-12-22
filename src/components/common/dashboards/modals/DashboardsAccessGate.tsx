@@ -23,7 +23,7 @@ type PkgWithCluster = DiscreteSubscriptionPackage & {
   terminalClusterGuidId?: string;
 };
 
-function PanelGate({ slug }: { slug: string }) {
+function PanelGate({ slug, currentPath }: { slug: string; currentPath: string }) {
   const segment = slug.toUpperCase().replace(/-/g, "_");
   const { user, loading: isUserLoading } = useCurrentSystemUser();
   const { programs } = useRelativeStrataPrograms();
@@ -86,7 +86,7 @@ function PanelGate({ slug }: { slug: string }) {
       otherSubscriptions={otherSubscriptions}
       panelName={PANELS[slug]}
       badge={segment.replace(/_/g, " ")}
-      loginHref={`/dashboards/${slug}/auth/login`}
+      loginHref={`/auth/login?next=${encodeURIComponent(currentPath || `/dashboards/${slug}`)}&pathway=${segment}`}
       verifyHref="/auth/verify-email"
       packagesHref={`/dashboards/${slug}/vista/subscriptions/items`}
       homeHref="/"
@@ -108,5 +108,5 @@ export default function DashboardsAccessGate() {
   // Exams list is gated on "Start Exam" click instead
   if (parts[2] === "vista" && parts[3] === "assessment" && parts[4] === "exams") return null;
 
-  return <PanelGate key={parts[1]} slug={parts[1]} />;
+  return <PanelGate key={parts[1]} slug={parts[1]} currentPath={pathname} />;
 }

@@ -34,6 +34,7 @@ import {
   LogIn,
   UserRoundPlus,
   MessageCircle,
+  Headset,
   Search,
   LayoutDashboard,
   type LucideIcon,
@@ -465,6 +466,16 @@ export default function Navbar() {
 
           <div className="flex items-center gap-1.5 sm:gap-2">
             <ThemeToggleButton />
+
+            <Link
+              href="/auth/support"
+              aria-label="Message Support"
+              title="Message Support"
+              data-testid="homepage-navbar-support-link"
+              className="p-2 rounded-md text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              <Headset className="h-4 w-4 text-secondary" aria-hidden="true" />
+            </Link>
 
             <button
               type="button"

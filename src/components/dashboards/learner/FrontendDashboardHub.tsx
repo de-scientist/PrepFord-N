@@ -244,21 +244,24 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
       <DevSimulationBanner onReset={handleReset} />
 
       {/* Personalized Pathway Hero */}
-      <section className="rounded-3xl bg-gradient-to-br from-[#193B42] via-[#124E52] to-[#0A6265] p-6 text-white shadow-lg sm:p-8">
+      <section
+        aria-label={`${profile.displayName} workspace overview`}
+        className="rounded-3xl border border-[#D6E9E3] bg-gradient-to-br from-white via-[#F1F6F4] to-[#D6E9E3]/45 p-6 text-[#193B42] shadow-sm sm:p-8 dark:border-teal-800/60 dark:from-[#193B42] dark:via-[#124E52] dark:to-[#0A6265] dark:text-white dark:shadow-lg"
+      >
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-[#D6E9E3]/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#D6E9E3]">
+              <span className="rounded-full border border-[#D6E9E3] bg-[#D6E9E3]/70 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#0A6265] dark:border-transparent dark:bg-[#D6E9E3]/20 dark:text-[#D6E9E3]">
                 {profile.displayName} Pathway
               </span>
-              <span className="rounded-full bg-[#C58B43]/25 px-3 py-1 text-xs font-semibold text-[#F5EDE2]">
+              <span className="rounded-full border border-[#C58B43]/35 bg-[#F5EDE2] px-3 py-1 text-xs font-semibold text-[#8A5A1E] dark:border-transparent dark:bg-[#C58B43]/25 dark:text-[#F5EDE2]">
                 {profile.frameworkName}
               </span>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-[#193B42] sm:text-3xl dark:text-white">
               Welcome back, {user?.fullName?.split(",")[0] ?? `${profile.shortLabel} Candidate`}
             </h1>
-            <p className="max-w-2xl text-sm text-[#F1F6F4]/90">
+            <p className="max-w-2xl text-sm leading-relaxed text-[#193B42]/80 dark:text-[#F1F6F4]/90">
               {profile.scopeSummary} Track your CAT adaptive drills, Readiness Assessment Tests (RAT),
               StandAlone banks, and NCSBN Client Needs mastery in one workspace.
             </p>
@@ -267,23 +270,23 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
           <div className="flex flex-wrap gap-3">
             <Link
               href={`${base}/vista/assessment/cat`}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#F1F6F4] px-4 py-2.5 text-sm font-bold text-[#193B42] shadow hover:bg-white"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0A6265] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#193B42] dark:bg-[#F1F6F4] dark:text-[#193B42] dark:hover:bg-white"
             >
-              <Activity className="h-4 w-4 text-[#0A6265]" />
+              <Activity className="h-4 w-4 text-[#D6E9E3] dark:text-[#0A6265]" />
               Launch CAT
             </Link>
             <Link
               href={`${base}/vista/assessment/rat`}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-bold text-white hover:bg-white/20"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#D6E9E3] bg-white px-4 py-2.5 text-sm font-bold text-[#193B42] shadow-2xs transition hover:border-[#C58B43]/50 hover:bg-[#F5EDE2]/70 dark:border-white/30 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
             >
-              <Award className="h-4 w-4 text-[#F5EDE2]" />
+              <Award className="h-4 w-4 text-[#C58B43] dark:text-[#F5EDE2]" />
               Start RAT
             </Link>
             <Link
               href={`${base}/vista/assessment/standalone`}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-bold text-white hover:bg-white/20"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#D6E9E3] bg-white px-4 py-2.5 text-sm font-bold text-[#193B42] shadow-2xs transition hover:border-[#0A6265]/40 hover:bg-[#F1F6F4] dark:border-white/30 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
             >
-              <Target className="h-4 w-4 text-[#D6E9E3]" />
+              <Target className="h-4 w-4 text-[#0A6265] dark:text-[#D6E9E3]" />
               StandAlone Test
             </Link>
           </div>
@@ -298,12 +301,12 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
           {profile.judgmentSteps.map((s) => (
             <div
               key={s.step}
-              className="rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 backdrop-blur-xs"
+              className="rounded-xl border border-[#D6E9E3] bg-white/90 px-3.5 py-2.5 shadow-2xs dark:border-white/15 dark:bg-white/10 dark:backdrop-blur-xs"
             >
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#D6E9E3]">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#0A6265] dark:text-[#D6E9E3]">
                 Step {s.step} — {s.title}
               </p>
-              <p className="mt-0.5 text-xs text-[#F1F6F4]/85">{s.description}</p>
+              <p className="mt-0.5 text-xs text-[#193B42]/80 dark:text-[#F1F6F4]/85">{s.description}</p>
             </div>
           ))}
         </div>

@@ -7,7 +7,6 @@ import { PrepFordDashboardSidebar } from "@/components/dashboards/learner/PrepFo
 import { DashboardSidebarProvider } from "@/components/dashboards/learner/DashboardSidebarContext";
 import { PrepFordAiProvider } from "@/components/ai/PrepFordAiContext";
 import { PrepFordAiDrawer } from "@/components/ai/PrepFordAiDrawer";
-import { FloatingSupportWidget } from "@/components/support/FloatingSupportWidget";
 import type { Metadata } from "next";
 import { APP_TITLE } from "@/lib/config/config";
 
@@ -43,7 +42,6 @@ export default function DashboardLayout({
             </div>
 
             <PrepFordAiDrawer />
-            <FloatingSupportWidget pathway="NCLEX_PN" />
           </div>
         </DashboardSidebarProvider>
       </PrepFordAiProvider>
