@@ -255,12 +255,11 @@ test("Phase E (PARITY-01): RN and PN dashboards and sidebars expose full structu
   assert.ok(rnPage.includes('pathway="NCLEX_RN"'));
   assert.ok(pnPage.includes('pathway="NCLEX_PN"'));
 
-  const rnSidebar = fs.readFileSync(path.join(root, "src/app/dashboards/nclex-rn/includes/sidebar/left/LeftSidebar.tsx"), "utf8");
-  const pnSidebar = fs.readFileSync(path.join(root, "src/app/dashboards/nclex-pn/includes/sidebar/left/LeftSidebar.tsx"), "utf8");
-  assert.ok(rnSidebar.includes("/vista/study/hub"));
-  assert.ok(rnSidebar.includes("/vista/study/flashcards"));
-  assert.ok(pnSidebar.includes("/vista/study/hub"));
-  assert.ok(pnSidebar.includes("/vista/study/flashcards"));
+  const navConfig = fs.readFileSync(path.join(root, "src/components/dashboards/learner/dashboardNavigation.ts"), "utf8");
+  const sidebar = fs.readFileSync(path.join(root, "src/components/dashboards/learner/PrepFordDashboardSidebar.tsx"), "utf8");
+  assert.ok(navConfig.includes("/vista/study/hub"));
+  assert.ok(navConfig.includes("/vista/study/flashcards"));
+  assert.ok(sidebar.includes("dashboardNavigation"));
 
   assert.ok(fs.existsSync(path.join(root, "src/app/dashboards/nclex-rn/vista/study/hub/page.tsx")));
   assert.ok(fs.existsSync(path.join(root, "src/app/dashboards/nclex-pn/vista/study/hub/page.tsx")));
