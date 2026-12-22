@@ -690,7 +690,7 @@ export function QuestionToolbar({ q, mode, examId, examGuidId, sectionId, sectio
                 )}
                 {/* ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── */}
                 {/* Show Correct Answer */}
-                {canShowCorrectAnswer && correctAnswers.length > 0 && (
+                {canShowCorrectAnswer && (correctAnswers.length > 0 || q.questionCorrectAnswers?.some((ca) => Boolean(ca.description) || (ca.explanationImage && ca.explanationImage !== "NULL"))) && (
                     <button
                         onClick={() => { setShowCorrect((v) => !v); setShowHint(false); }}
                         className="px-3 py-1.5 text-xs font-semibold rounded-md bg-emerald-600 hover:bg-purple-700 text-white transition"
@@ -799,11 +799,12 @@ export function QuestionToolbar({ q, mode, examId, examGuidId, sectionId, sectio
 
             {/* ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── */}
             {/*  CORRECT ANSWER ACCORDION  */}
-            {showCorrect && correctAnswers.length > 0 && (
+            {showCorrect && (correctAnswers.length > 0 || q.questionCorrectAnswers?.some((ca) => Boolean(ca.description) || (ca.explanationImage && ca.explanationImage !== "NULL"))) && (
                 <div className="rounded-md bg-emerald-50 border border-emerald-200 px-4 py-3 text-emerald-900 space-y-3"
                     style={{ fontSize: "var(--exam-content-font-base)" }}>
 
                     {/* Label */}
+                    {correctAnswers.length > 0 && (
                     <div className="font-bold">
                         {{
                             matching: "Correct Pairs",
@@ -821,8 +822,10 @@ export function QuestionToolbar({ q, mode, examId, examGuidId, sectionId, sectio
                             matrixmultipleselect: "Correct Cells",
                         }[qType] ?? "Correct Answer"}
                     </div>
+                    )}
 
                     {/* Correct answer values */}
+                    {correctAnswers.length > 0 && (
                     <ul className="list-disc list-inside space-y-1">
                         {correctAnswers.map((item, i) => (
                             <li key={i}>
@@ -854,6 +857,7 @@ export function QuestionToolbar({ q, mode, examId, examGuidId, sectionId, sectio
                             </li>
                         ))}
                     </ul>
+                    )}
 
                     {/* Seperator border line  */}
                     <div className="h-px w-full bg-gradient-to-r from-green-500 via-purple-500 to-green-500 opacity-20" />

@@ -33,7 +33,7 @@ export const MultipleImageQuestion = ({
 }: Props) => {
 
   const m = (mode ?? "").toLowerCase().trim();
-  const showFeedback = m === "review" || m === "tutor";
+  const showFeedback = m === "review" || m === "tutor" || m === "practice";
 
   const correctMediaIds = q.questionCorrectAnswers
     ?.filter((ca) => ca.isCorrect)

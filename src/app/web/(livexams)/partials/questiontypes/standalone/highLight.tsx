@@ -40,7 +40,7 @@ export const HighLightQuestion = ({
 }: Props) => {
 
   const m = (mode ?? "").toLowerCase().trim();
-  const showFeedback = m === "review" || m === "tutor";
+  const showFeedback = m === "review" || m === "tutor" || m === "practice";
 
   // Passage lives in the content tagged "HighLightData" (case-based questions also carry "CaseBasedData" entries first)
   const passage =

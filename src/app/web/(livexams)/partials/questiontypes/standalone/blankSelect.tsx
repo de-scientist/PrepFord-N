@@ -30,7 +30,7 @@ export const BlankSelectQuestion = ({
 }: Props) => {
 
   const m = (mode ?? "").toLowerCase().trim();
-  const showFeedback = m === "review" || m === "tutor";
+  const showFeedback = m === "review" || m === "tutor" || m === "practice";
 
   // The sentence template is the content tagged "BlankSelectData". In a
   // case-based question, [0] is a case, so never rely on position.

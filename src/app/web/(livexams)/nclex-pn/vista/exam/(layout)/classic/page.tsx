@@ -1384,7 +1384,7 @@ export default function GenericLiveExamPage() {
     !userLoading &&
     !subscriptionLoading &&
     !subscriptionAccess.hasFullAccess &&
-    (restrictedFlat.length < rawFlat.length || freeAccessState.status === "free_access_active");
+    (restrictedFlat.length < rawFlat.length || freeAccessState.status === "free_access_exhausted");
 
   const handleUnlock = useCallback(() => {
     if (!isLoggedIn) { openAuthFlow(); return; }

@@ -34,7 +34,7 @@ export const OrderingDragDropQuestion = ({
 }: Props) => {
 
   const m = (mode ?? "").toLowerCase().trim();
-  const showFeedback = m === "review" || m === "tutor";
+  const showFeedback = m === "review" || m === "tutor" || m === "practice";
 
   const correctOrderIds: number[] = (() => {
     const raw = q.questionCorrectAnswers?.[0]?.correctOrder ?? "";

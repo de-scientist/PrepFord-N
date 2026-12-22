@@ -32,7 +32,7 @@ export const OpenEndedQuestion = ({
 }: Props) => {
 
   const m = (mode ?? "").toLowerCase().trim();
-  const showFeedback = m === "review" || m === "tutor";
+  const showFeedback = m === "review" || m === "tutor" || m === "practice";
 
   // Model answer lives on the correct-answer row's OpenEndedAnswer field — there is no
   // "option" to mark correct/wrong against, so feedback here just surfaces the model answer.
