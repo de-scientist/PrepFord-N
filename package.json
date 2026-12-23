@@ -9,7 +9,9 @@
     "lint": "next lint",
     "test": "npx tsx --import ./tests/register-server-only.mjs --test tests/*.test.ts",
     "test:parity": "npx tsx --test tests/preform-parity.test.ts",
-    "qa:browser": "npx tsx tests/browser-qa.spec.ts"
+    "qa:browser": "npx tsx tests/browser-qa.spec.ts",
+    "qa:preflight": "npx tsx tests/qa/qa-preflight.ts",
+    "qa:auth": "npx tsx tests/qa/authenticated-acceptance.spec.ts"
   },
   "dependencies": {
     "@lexical/code": "^0.39.0",
