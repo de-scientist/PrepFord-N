@@ -35,7 +35,7 @@ export const SingleChoiceQuestion = ({
 }: Props) => {
 
   const m = (mode ?? "").toLowerCase().trim();
-  const showFeedback = m === "review" || m === "tutor";
+  const showFeedback = m === "review" || m === "tutor" || m === "practice";
 
   const correctIds = q.questionCorrectAnswers
     ?.filter((ca) => ca.isCorrect)

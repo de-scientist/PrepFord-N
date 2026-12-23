@@ -1,4 +1,6 @@
 import { SEEK_GROUPS, type SeekItem, type SeekScope } from "@/lib/services/seek/seekService";
+import { resolveNclexPathway } from "@/lib/config/nclexProgramIdentity";
+import { EXCLUDED_NON_NCLEX_TRACKS } from "@/lib/config/nclexRouteBoundary";
 
 export const SEEK_DEBOUNCE_MS = 250;
 export const SEEK_SUGGEST_DEBOUNCE_MS = 120;
@@ -54,15 +56,58 @@ export const QUIZNURSE_SEEK_THEME: SeekBrandTheme = {
 };
 
 export function resolveSeekDashboard(item: SeekItem): "nclex-rn" | "nclex-pn" {
+  const fromSegment = resolveNclexPathway(item.segment, "program");
+  if (fromSegment === "NCLEX_PN") return "nclex-pn";
+  if (fromSegment === "NCLEX_RN") return "nclex-rn";
+
+  const fromProgram = resolveNclexPathway(item.programName, "program");
+  if (fromProgram === "NCLEX_PN") return "nclex-pn";
+  if (fromProgram === "NCLEX_RN") return "nclex-rn";
+
   const candidate = `${item.programName ?? ""} ${item.segment ?? ""} ${item.name ?? ""}`.toLowerCase();
   if (
     candidate.includes("nclex-pn") ||
     candidate.includes("nclex_pn") ||
-    candidate.includes("nclex pn")
+    candidate.includes("nclex pn") ||
+    candidate.includes("practical nurse") ||
+    candidate.includes("lpn")
   ) {
     return "nclex-pn";
   }
   return "nclex-rn";
+}
+
+export function filterSeekItemsForActiveScope(
+  items: SeekItem[],
+  activePathway?: "NCLEX_RN" | "NCLEX_PN" | null
+): SeekItem[] {
+  return items.filter((item) => {
+    const rawCandidate = `${item.segment ?? ""} ${item.programName ?? ""}`.toLowerCase();
+    for (const track of EXCLUDED_NON_NCLEX_TRACKS) {
+      const normalizedTrack = track.replace(/-/g, " ");
+      if (rawCandidate.includes(track) || rawCandidate.includes(normalizedTrack)) {
+        return false;
+      }
+    }
+
+    if (!activePathway) return true;
+    const itemPathway =
+      resolveNclexPathway(item.segment, "program") ??
+      resolveNclexPathway(item.programName, "program");
+    if (itemPathway && itemPathway !== activePathway) {
+      return false;
+    }
+    if (!itemPathway) {
+      const dash = resolveSeekDashboard(item);
+      if (activePathway === "NCLEX_PN" && dash !== "nclex-pn" && rawCandidate.includes("nclex")) {
+        return false;
+      }
+      if (activePathway === "NCLEX_RN" && dash === "nclex-pn") {
+        return false;
+      }
+    }
+    return true;
+  });
 }
 
 export function buildSeekHref(
@@ -79,8 +124,12 @@ export function buildSeekHref(
       return `/dashboards/${dash}/vista/learning/subjects/distinct/overview?identifier=${id}`;
     case "subject":
       return `/dashboards/${dash}/vista/assessment/exams/distinct/overview?level=subject&identifier=${id}`;
+    case "assessment":
+      return `/dashboards/${dash}/vista/assessment/exams/distinct/overview?identifier=${id}`;
     case "exam":
       return `/web/${dash}/vista/exam/generic?mode=${encodeURIComponent(mode)}&identifier=${id}`;
+    case "diy_exam":
+      return `/web/${dash}/vista/exam/generic?mode=${encodeURIComponent(mode)}&diyidentifier=${id}`;
     case "question":
       return item.examGuidId
         ? `/web/${dash}/vista/exam/generic?mode=${encodeURIComponent(mode)}&identifier=${encodeURIComponent(item.examGuidId)}&target=${id}`

@@ -3,6 +3,10 @@
 import { useEffect, useState } from "react";
 import { devLog } from "@/lib/utils/devLog";
 import { strataService } from "@/lib/services/nexus/strata/strataService";
+import {
+  filterNclexCatalogueRecords,
+  reconcileFilteredPagination,
+} from "@/lib/config/nclexProgramIdentity";
 
 export interface StrataItem {
   id: number;
@@ -57,11 +61,13 @@ export const useAbsoluteStrataSubjects = ({
   perPage = 20,
   sortColumn = null,
   sortDirection = "asc",
+  pathway,
 }: {
   page?: number;
   perPage?: number;
   sortColumn?: keyof StrataItem | null;
   sortDirection?: "asc" | "desc";
+  pathway?: "NCLEX_RN" | "NCLEX_PN";
 }) => {
   const [subjects, setSubjects] = useState<StrataItem[]>([]);
   const [filteredSubjects, setFilteredSubjects] = useState<StrataItem[]>([]);
@@ -100,6 +106,7 @@ export const useAbsoluteStrataSubjects = ({
             dynamicSearch: subjectSearch || "",
             dynamicSortColumn: sortColumn,
             dynamicSortDirection: sortDirection,
+            ...(pathway ? { pathway } : {}),
           }
         );
 
@@ -110,14 +117,22 @@ export const useAbsoluteStrataSubjects = ({
           throw new Error(result.error);
         }
 
-        const items = result?.data?.items ?? [];
-        const totalItems = result?.data?.skewTotal ?? 0;
-        const totalPages = result?.data?.skewTotalPages ?? 1;
+        const rawItems = result?.data?.items ?? [];
+        const items = pathway
+          ? filterNclexCatalogueRecords(rawItems, { pathway, kind: "subject" })
+          : rawItems;
+        const reconciled = reconcileFilteredPagination({
+          beforeCount: rawItems.length,
+          afterCount: items.length,
+          skewTotal: result?.data?.skewTotal ?? items.length,
+          skewTotalPages: result?.data?.skewTotalPages ?? 1,
+          perPage,
+        });
 
         setSubjects(items);
         setFilteredSubjects(items);
-        setSkewTotal(totalItems);
-        setSkewTotalPages(totalPages);
+        setSkewTotal(reconciled.skewTotal);
+        setSkewTotalPages(reconciled.skewTotalPages);
 
       } catch (err) {
         console.error(
@@ -128,7 +143,7 @@ export const useAbsoluteStrataSubjects = ({
     };
 
     fetchSubjects();
-  }, [subjectSearch, page, perPage, sortColumn, sortDirection]);
+  }, [subjectSearch, page, perPage, sortColumn, sortDirection, pathway]);
 
   // Pass Subjects when search changes [ Frontend is just to display !]
   useEffect(() => {

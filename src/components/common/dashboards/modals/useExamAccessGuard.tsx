@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useCurrentSystemUser } from "@/lib/hooks/users/account/current/useCurrentSystemUser";
 import { useRelativeStrataPrograms } from "@/lib/hooks/nexus/strata/learning/programs/relative/useRelativeStrataPrograms";
 import {
@@ -8,6 +9,11 @@ import {
   DiscreteSubscriptionPackage,
 } from "@/lib/hooks/nexus/subscription/packages/dicreate/useDiscreteDominionSubscriptionPackages";
 import { ReminderModal } from "@/components/common/dashboards/modals/AccessReminderModals";
+import {
+  normalizeLearnerKey,
+  readClientFreeAllowance,
+  type FreeAccessPathway,
+} from "@/lib/learner/freeAccessEntitlement";
 
 type PkgWithCluster = DiscreteSubscriptionPackage & {
   terminalClusterTableName?: string;
@@ -16,20 +22,29 @@ type PkgWithCluster = DiscreteSubscriptionPackage & {
 
 type Reason = null | "login" | "verify" | "subscribe";
 
+const isPaidValue = (v: string | null | undefined) => v === "Paid" || v === "Yes";
+
 export function useExamAccessGuard(slug: string, panelName: string) {
+  const pathname = usePathname();
   const segment = slug.toUpperCase().replace(/-/g, "_");
+  const pathway: FreeAccessPathway = segment === "NCLEX_PN" ? "NCLEX_PN" : "NCLEX_RN";
   const badge = segment.replace(/_/g, " ");
-  const loginHref = `/dashboards/${slug}/auth/login`;
+  const loginHref = `/auth/login?next=${encodeURIComponent(pathname || `/dashboards/${slug}`)}&pathway=${pathway}`;
   const verifyHref = "/auth/verify-email";
   const packagesHref = `/dashboards/${slug}/vista/subscriptions/items`;
 
   const { user, loading } = useCurrentSystemUser();
   const { programs } = useRelativeStrataPrograms();
-  const { filteredSubscriptionPackages } = useDiscreteDominionSubscriptionPackages({
+  const {
+    filteredSubscriptionPackages,
+    loading: subscriptionLoading,
+    error: subscriptionError,
+  } = useDiscreteDominionSubscriptionPackages({
     page: 1,
     perPage: 100,
     sortColumn: null,
     sortDirection: "asc",
+    enabled: !loading && Boolean(user),
   });
 
   const [reason, setReason] = useState<Reason>(null);
@@ -47,6 +62,44 @@ export function useExamAccessGuard(slug: string, panelName: string) {
     return true;
   }, [user]);
 
+  const isActiveUserSub = useCallback(
+    (s: {
+      subscriptionStatus?: string;
+      subscriptionHasPaid?: string;
+      validFrom?: string;
+      validUntil?: string | null;
+      userId?: number | string;
+      userGuidId?: string;
+    }) => {
+      if (s.subscriptionStatus !== "Active") return false;
+      if (s.subscriptionHasPaid !== undefined && !isPaidValue(s.subscriptionHasPaid)) {
+        return false;
+      }
+      const now = new Date();
+      if (s.validFrom && new Date(s.validFrom) > now) return false;
+      if (s.validUntil && new Date(s.validUntil) < now) return false;
+      const u = user as unknown as { id?: number | string; guidId?: string } | null;
+      if (s.userId !== undefined && u?.id !== undefined && String(s.userId) !== String(u.id)) {
+        return false;
+      }
+      if (s.userGuidId && u?.guidId && s.userGuidId.toLowerCase() !== u.guidId.toLowerCase()) {
+        return false;
+      }
+      return true;
+    },
+    [user]
+  );
+
+  const learnerKey = useMemo(
+    () => normalizeLearnerKey(user as { guidId?: string | null; id?: number | string | null } | null),
+    [user]
+  );
+
+  const freeAllowance = useMemo(
+    () => readClientFreeAllowance(pathway, learnerKey),
+    [pathway, learnerKey]
+  );
+
   const hasActiveSubscription = useMemo(() => {
     const ids = new Set(programs.filter((p) => p.segment === segment).map((p) => p.guidId));
     return filteredSubscriptionPackages.some((pkg) => {
@@ -55,10 +108,10 @@ export function useExamAccessGuard(slug: string, panelName: string) {
         p.terminalClusterTableName === "strata_programs" &&
         !!p.terminalClusterGuidId &&
         ids.has(p.terminalClusterGuidId) &&
-        !!p.userSubscriptions?.some((s) => s.subscriptionStatus === "Active")
+        !!p.userSubscriptions?.some((s) => isActiveUserSub(s as { subscriptionStatus?: string; userId?: number | string; userGuidId?: string }))
       );
     });
-  }, [filteredSubscriptionPackages, programs, segment]);
+  }, [filteredSubscriptionPackages, programs, segment, isActiveUserSub]);
 
   const otherSubscriptions = useMemo(() => {
     const out: { name: string; href: string }[] = [];
@@ -66,29 +119,37 @@ export function useExamAccessGuard(slug: string, panelName: string) {
     filteredSubscriptionPackages.forEach((pkg) => {
       const p = pkg as PkgWithCluster;
       if (p.terminalClusterTableName !== "strata_programs" || !p.terminalClusterGuidId) return;
-      if (!p.userSubscriptions?.some((s) => s.subscriptionStatus === "Active")) return;
+      if (!p.userSubscriptions?.some((s) => isActiveUserSub(s as { subscriptionStatus?: string; userId?: number | string; userGuidId?: string }))) return;
       const program = programs.find((x) => x.guidId === p.terminalClusterGuidId);
       if (!program || program.segment === segment) return;
-      const otherSlug = (program.segment ?? "").toLowerCase().replace(/_/g, "-");
-      if (!otherSlug || seen.has(otherSlug)) return;
+      if (program.segment !== "NCLEX_RN" && program.segment !== "NCLEX_PN") return;
+      const otherSlug = program.segment.toLowerCase().replace(/_/g, "-");
+      if (seen.has(otherSlug)) return;
       seen.add(otherSlug);
       out.push({ name: program.name ?? otherSlug, href: `/dashboards/${otherSlug}` });
     });
     return out;
-  }, [filteredSubscriptionPackages, programs, segment]);
+  }, [filteredSubscriptionPackages, programs, segment, isActiveUserSub]);
 
   const close = useCallback(() => setReason(null), []);
 
   /** Runs all checks. Calls onPass only if everything is valid. */
   const guard = useCallback(
     (needsSubscription: boolean, onPass: () => void) => {
-      if (loading) return;
+      if (loading || subscriptionLoading) return;
       if (!user) return setReason("login");
       if (!isEmailVerified) return setReason("verify");
-      if (needsSubscription && !hasActiveSubscription) return setReason("subscribe");
+      if (needsSubscription && !hasActiveSubscription) {
+        const latestAllowance = readClientFreeAllowance(pathway, learnerKey);
+        if (!latestAllowance.exhausted && latestAllowance.remaining > 0) {
+          onPass();
+          return;
+        }
+        return setReason("subscribe");
+      }
       onPass();
     },
-    [loading, user, isEmailVerified, hasActiveSubscription]
+    [loading, subscriptionLoading, user, isEmailVerified, hasActiveSubscription, pathway, learnerKey]
   );
 
   let modal: React.ReactNode = null;
@@ -158,7 +219,11 @@ export function useExamAccessGuard(slug: string, panelName: string) {
         tone="emerald"
         badge={badge}
         title={`Unlock full access to ${panelName}`}
-        description="You need an active subscription to start this exam."
+        description={
+          freeAllowance.exhausted
+            ? `You have used all 10 free questions for ${badge}. Subscribe to continue taking ${panelName} exams.`
+            : "You need an active subscription to start this exam."
+        }
         points={["Full exam library", "Detailed explanations", "Progress tracking"]}
         primaryLabel="View Subscription Packages"
         primaryHref={packagesHref}
@@ -168,5 +233,12 @@ export function useExamAccessGuard(slug: string, panelName: string) {
     );
   }
 
-  return { guard, modal };
+  return {
+    guard,
+    modal,
+    hasActiveSubscription,
+    subscriptionLoading,
+    subscriptionError,
+    freeAllowance,
+  };
 }

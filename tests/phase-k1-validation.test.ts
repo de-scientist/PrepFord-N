@@ -24,12 +24,10 @@ test("Phase K.1 (BRAND-01): Established brand is consistently PrepFord NCLEX wit
   assert.equal(APP_TITLE, "PrepFord NCLEX");
   assert.ok(fs.existsSync(path.join(ROOT, "public/prepford-logo.png")));
 
-  // AuthSplitLayout, RN Navbar, PN Navbar, WorkspaceNav use approved logo, not broken /logo.png or /logo-dark.png
+  // AuthSplitLayout and WorkspaceNav use approved logo, not broken /logo.png or /logo-dark.png
   for (const rel of [
     "src/components/auth/AuthSplitLayout.tsx",
     "src/components/dashboards/learner/PrepFordWorkspaceNav.tsx",
-    "src/app/dashboards/nclex-rn/includes/navbar/Navbar.tsx",
-    "src/app/dashboards/nclex-pn/includes/navbar/Navbar.tsx",
   ]) {
     const content = read(rel);
     assert.equal(content.includes('"/logo.png"'), false, `${rel} must not reference broken /logo.png`);

@@ -28,6 +28,11 @@ import SubscriptionAlertModal, {
   shouldSuppressSubscriptionAlert,
   suppressSubscriptionAlertForever,
 } from "../../../../../partials/subscription/AlertModal";
+import { usePathwayFreeAccessExam } from "@/components/assessments/usePathwayFreeAccessExam";
+import {
+  FreeAccessBanner,
+  FreeAccessExhaustedCard,
+} from "@/components/assessments/FreeAccessStatusBanner";
 
 // ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // TYPES
@@ -913,7 +918,7 @@ export default function GlacialLiveExamPage() {
   const [loginInitialMessage, setLoginInitialMessage] = useState("");
   const [attemptsBlocked, setAttemptsBlocked] = useState(false);
 
-  const { submitExam, answeredCount: sessionAnsweredCount, setSecondsLeft, submitTool } = useLiveExamActionContext();
+  const { submitExam, answeredCount: sessionAnsweredCount, setSecondsLeft, submitTool, answers } = useLiveExamActionContext();
 
   // ── Prior Attempt Preview Banner ──────────────────────────────────────
   // Populated from the results page's "Open Attempt" flow — present only
@@ -935,8 +940,10 @@ export default function GlacialLiveExamPage() {
     }
   }, [sessionAnsweredCount]);
 
-  const { filteredSubscriptionPackages: subscriptionPackages } =
-    useDiscreteDominionSubscriptionPackages({ page: 1, perPage: 300 });
+  const {
+    filteredSubscriptionPackages: subscriptionPackages,
+    loading: subscriptionLoading,
+  } = useDiscreteDominionSubscriptionPackages({ page: 1, perPage: 300 });
 
   const [showAccessDeniedModal, setShowAccessDeniedModal] = useState(false);
   const [durationSecondsLeft, setDurationSecondsLeft] = useState<number | null>(null);
@@ -1124,13 +1131,31 @@ export default function GlacialLiveExamPage() {
   const guestIds = useMemo(() => parseTargetQuestionIds(examAccess?.targetQuestions), [examAccess?.targetQuestions]);
   const guestLocked = !isPublicAccess && !userLoading && !isLoggedIn && guestIds.length > 0;
 
-  const restrictedFlat = isPublicAccess
+  const { capQuestions, evaluateState } = usePathwayFreeAccessExam({
+    pathwaySlug: "nclex-pn",
+    examSession,
+    hasFullAccess: subscriptionAccess.hasFullAccess,
+    subscriptionLoading,
+    user,
+    userLoading,
+    guestLocked,
+    answers,
+  });
+
+  const accessGroupFlat = isPublicAccess
     ? rawFlat
     : guestLocked
       ? rawFlat.filter((f) => guestIds.includes(Number((f.question as { id?: number }).id)))
       : subscriptionAccess.hasFullAccess
         ? rawFlat
         : applyAccessGroupRestriction(rawFlat, examAccess?.accessGroup, examAccess?.accessValue);
+
+  const restrictedFlat = guestLocked ? accessGroupFlat : capQuestions(accessGroupFlat);
+
+  const freeAccessState = useMemo(
+    () => evaluateState(rawFlat.length, restrictedFlat.length),
+    [evaluateState, rawFlat.length, restrictedFlat.length]
+  );
 
   const flat = restrictedFlat.map((item, i) => ({ ...item, globalIndex: i + 1, total: restrictedFlat.length }));
   const flatTotal = flat.length;
@@ -1141,8 +1166,9 @@ export default function GlacialLiveExamPage() {
     !isPublicAccess &&
     !guestLocked &&
     !userLoading &&
+    !subscriptionLoading &&
     !subscriptionAccess.hasFullAccess &&
-    restrictedFlat.length < rawFlat.length;
+    (restrictedFlat.length < rawFlat.length || freeAccessState.status === "free_access_exhausted");
 
   const handleUnlock = useCallback(() => {
     if (!isLoggedIn) { openAuthFlow(); return; }
@@ -1437,6 +1463,20 @@ export default function GlacialLiveExamPage() {
   }
 
   if (!examSession) return <StatusBox>No Exam Data Found ⚓</StatusBox>;
+  if (
+    (freeAccessState.status === "free_access_exhausted" ||
+      freeAccessState.status === "empty_exam") &&
+    !guestLocked
+  ) {
+    return (
+      <FreeAccessExhaustedCard
+        pathwaySlug="nclex-pn"
+        pathwayLabel="NCLEX-PN"
+        examTitle={examSession.exam?.title}
+        hasZeroProvisionedQuestions={freeAccessState.status === "empty_exam"}
+      />
+    );
+  }
   if (flatTotal === 0) return <StatusBox>Neither Sections Nor Questions Are Available ⚓</StatusBox>;
 
   const safeIndex = Math.min(currentIndex, flatTotal - 1);
@@ -1470,6 +1510,17 @@ export default function GlacialLiveExamPage() {
             — Answering Any Question Will Start A New Attempt Automatically ⚓
           </span>
         </div>
+      )}
+
+      {freeAccessState.status === "free_access_active" && (
+        <FreeAccessBanner
+          pathwaySlug="nclex-pn"
+          pathwayLabel="NCLEX-PN"
+          visibleQuestions={flatTotal}
+          totalExamQuestions={examSession.exam?.questionsCount ?? rawFlat.length}
+          remainingQuestions={freeAccessState.remainingQuestions}
+          usedQuestions={freeAccessState.usedQuestions}
+        />
       )}
 
       {/* Sticky progress header — offsets below all sticky navbars */}

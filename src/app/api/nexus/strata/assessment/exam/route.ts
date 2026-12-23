@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
+import {
+  BackendTransportUnavailableError,
+  fetchWithBackendRetry,
+  isRedirectResponse,
+} from "@/lib/config/backendTransport";
 import { verifyCatalogueMutationAuthorization } from "@/lib/auth/catalogueAuthorization";
 import {
   verifyLearnerSession,
@@ -18,6 +23,8 @@ import {
   isAllowedNclexIdentifier,
   ALLOWED_ASSESSMENT_IDS,
   ALLOWED_ASSESSMENT_GUIDS,
+  filterNclexCatalogueRecords,
+  reconcileFilteredPagination,
 } from "@/lib/config/nclexProgramIdentity";
 
 export interface DynamicStrataResponse<T = unknown> {
@@ -74,21 +81,21 @@ async function forwardToBackend(
     if (castoLine) headers["x-casto-line"] = castoLine;
     if (castoBadge) headers["x-casto-badge"] = castoBadge;
 
-    const backendResponse = await fetch(url, {
-      method,
-      headers,
-      body: method !== "GET" ? JSON.stringify(body) : undefined,
-      redirect: "manual",
-    });
+    const backendResponse =
+      method === "GET"
+        ? await fetchWithBackendRetry(url, {
+            method,
+            headers,
+            redirect: "manual",
+          })
+        : await fetch(url, {
+            method,
+            headers,
+            body: JSON.stringify(body),
+            redirect: "manual",
+          });
 
-    if (
-      backendResponse.status === 301 ||
-      backendResponse.status === 302 ||
-      backendResponse.status === 303 ||
-      backendResponse.status === 307 ||
-      backendResponse.status === 308 ||
-      backendResponse.type === "opaqueredirect"
-    ) {
+    if (isRedirectResponse(backendResponse)) {
       return NextResponse.json(
         {
           success: false,
@@ -177,6 +184,12 @@ async function forwardToBackend(
 
     return NextResponse.json(responseBody, { status: backendResponse.status });
   } catch (err: unknown) {
+    if (err instanceof BackendTransportUnavailableError) {
+      return NextResponse.json(
+        { error: "Assessment exam service temporarily unavailable" },
+        { status: 503 }
+      );
+    }
     const errorMsg = err instanceof Error ? err.message : `Unknown ${method} error`;
     return NextResponse.json({ error: errorMsg }, { status: 500 });
   }
@@ -236,13 +249,34 @@ export async function GET(req: NextRequest) {
       },
       (data: unknown) => {
         if (!data || typeof data !== "object") return data;
-        const d = data as { items?: Array<{ assessmentGuidId?: string; assessmentId?: number }> };
+        const d = data as {
+          items?: Array<{
+            assessmentGuidId?: string;
+            assessmentId?: number;
+            title?: string;
+            name?: string;
+            segment?: string;
+          }>;
+        };
         if (Array.isArray(d.items)) {
           const resolvedPathway = resolveNclexPathway(rawIdentifier, "assessment");
           const expectedAssessmentId = resolvedPathway
             ? NCLEX_CONFIGS[resolvedPathway].assessmentId
             : null;
           d.items = d.items.filter((item) => {
+            const label = `${item.title ?? ""} ${item.name ?? ""} ${item.segment ?? ""}`.toUpperCase();
+            if (
+              resolvedPathway === "NCLEX_RN" &&
+              /\bNCLEX[\s_-]*PN\b/.test(label)
+            ) {
+              return false;
+            }
+            if (
+              resolvedPathway === "NCLEX_PN" &&
+              /\bNCLEX[\s_-]*RN\b/.test(label)
+            ) {
+              return false;
+            }
             if (item.assessmentGuidId) {
               return item.assessmentGuidId.toLowerCase() === resolvedAssessmentGuid.toLowerCase();
             }
@@ -269,17 +303,41 @@ export async function GET(req: NextRequest) {
     const scopedAssessmentGuid = requestedPathway
       ? resolveNclexAssessmentGuid(requestedPathway)
       : null;
+    const resolvedPathway = requestedPathway
+      ? resolveNclexPathway(requestedPathway, "assessment")
+      : null;
 
     return forwardToBackend(
       req,
       "GET",
       `${BASE_ROUTE}/list/absolute`,
-      undefined,
+      (params) => {
+        params.delete("pathway");
+      },
       (data: unknown) => {
         if (!data || typeof data !== "object") return data;
-        const d = data as { items?: Array<{ assessmentGuidId?: string; assessmentId?: number }> };
+        const d = data as {
+          items?: Array<{
+            assessmentGuidId?: string;
+            assessmentId?: number;
+            title?: string;
+            name?: string;
+            segment?: string;
+          }>;
+          skewTotal?: number;
+          skewTotalPages?: number;
+          skewPerPage?: number;
+        };
         if (Array.isArray(d.items)) {
+          const beforeCount = d.items.length;
           d.items = d.items.filter((item) => {
+            const label = `${item.title ?? ""} ${item.name ?? ""} ${item.segment ?? ""}`.toUpperCase();
+            if (resolvedPathway === "NCLEX_RN" && /\bNCLEX[\s_-]*PN\b/.test(label)) {
+              return false;
+            }
+            if (resolvedPathway === "NCLEX_PN" && /\bNCLEX[\s_-]*RN\b/.test(label)) {
+              return false;
+            }
             if (scopedAssessmentGuid) {
               if (item.assessmentGuidId) {
                 return item.assessmentGuidId.toLowerCase() === scopedAssessmentGuid.toLowerCase();
@@ -294,6 +352,12 @@ export async function GET(req: NextRequest) {
             }
             return false;
           });
+          if (d.items.length !== beforeCount && typeof d.skewTotal === "number") {
+            const removed = beforeCount - d.items.length;
+            d.skewTotal = Math.max(d.items.length, d.skewTotal - removed);
+            const perPage = typeof d.skewPerPage === "number" && d.skewPerPage > 0 ? d.skewPerPage : 12;
+            d.skewTotalPages = d.skewTotal === 0 ? 1 : Math.max(1, Math.ceil(d.skewTotal / perPage));
+          }
         }
         return d;
       }
@@ -305,7 +369,61 @@ export async function GET(req: NextRequest) {
   }
 
   if (fetchtype === "nominal") {
-    return forwardToBackend(req, "GET", `${BASE_ROUTE}/list/nominal`);
+    const requestedPathway = url.searchParams.get("pathway") ?? rawIdentifier;
+    if (requestedPathway && !isAllowedNclexIdentifier(requestedPathway)) {
+      return NextResponse.json(
+        { error: "Unsupported or unauthorized programme identifier. Only NCLEX-RN and NCLEX-PN are supported." },
+        { status: 400 }
+      );
+    }
+    const resolvedPathway = requestedPathway
+      ? resolveNclexPathway(requestedPathway, "assessment")
+      : null;
+
+    return forwardToBackend(
+      req,
+      "GET",
+      `${BASE_ROUTE}/list/nominal`,
+      (params) => {
+        params.delete("pathway");
+      },
+      (data: unknown) => {
+        if (!data || typeof data !== "object") return data;
+        const d = data as {
+          items?: Array<{
+            assessmentGuidId?: string;
+            assessmentId?: number;
+            programGuidId?: string;
+            programId?: number;
+            title?: string;
+            name?: string;
+            segment?: string;
+          }>;
+          skewTotal?: number;
+          skewTotalPages?: number;
+          skewPerPage?: number;
+        };
+        if (Array.isArray(d.items)) {
+          const beforeCount = d.items.length;
+          d.items = filterNclexCatalogueRecords(d.items, {
+            pathway: resolvedPathway,
+            kind: "exam",
+          });
+          if (typeof d.skewTotal === "number") {
+            const reconciled = reconcileFilteredPagination({
+              beforeCount,
+              afterCount: d.items.length,
+              skewTotal: d.skewTotal,
+              skewTotalPages: typeof d.skewTotalPages === "number" ? d.skewTotalPages : 1,
+              perPage: typeof d.skewPerPage === "number" ? d.skewPerPage : 12,
+            });
+            d.skewTotal = reconciled.skewTotal;
+            d.skewTotalPages = reconciled.skewTotalPages;
+          }
+        }
+        return d;
+      }
+    );
   }
 
   if (fetchtype === "live") {

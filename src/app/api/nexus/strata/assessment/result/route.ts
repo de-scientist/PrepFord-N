@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
+import {
+  BackendTransportUnavailableError,
+  fetchWithBackendRetry,
+  isRedirectResponse,
+} from "@/lib/config/backendTransport";
 import { verifyCatalogueMutationAuthorization } from "@/lib/auth/catalogueAuthorization";
 import {
   verifyLearnerSession,
@@ -72,6 +77,11 @@ function filterResultPayload(
     if (typeof obj.totalUsers === "number") {
       cloned.totalUsers = filteredUsers.length;
     }
+    const perPage = typeof obj.perPage === "number" && obj.perPage > 0 ? obj.perPage : 20;
+    const totalOwnedResults = filteredUsers.reduce((acc, g) => acc + (Array.isArray(g.results) ? g.results.length : 0), 0);
+    if (typeof obj.totalPages === "number") {
+      cloned.totalPages = totalOwnedResults === 0 ? 1 : Math.max(1, Math.ceil(filteredUsers.length / perPage));
+    }
   } else if (Array.isArray(obj.results)) {
     const filtered = filterRecordsByLearnerPathway(
       obj.results as Record<string, unknown>[],
@@ -80,6 +90,10 @@ function filterResultPayload(
     );
     cloned.results = filtered;
     cloned.totalResults = filtered.length;
+    if (typeof obj.totalPages === "number") {
+      const perPage = typeof obj.perPage === "number" && obj.perPage > 0 ? obj.perPage : 20;
+      cloned.totalPages = filtered.length === 0 ? 1 : Math.max(1, Math.ceil(filtered.length / perPage));
+    }
   } else if (Array.isArray(obj.items)) {
     const filtered = filterRecordsByLearnerPathway(
       obj.items as Record<string, unknown>[],
@@ -92,6 +106,10 @@ function filterResultPayload(
     }
     if (typeof obj.totalItems === "number") {
       cloned.totalItems = filtered.length;
+    }
+    if (typeof obj.totalPages === "number") {
+      const perPage = typeof obj.perPage === "number" && obj.perPage > 0 ? obj.perPage : 20;
+      cloned.totalPages = filtered.length === 0 ? 1 : Math.max(1, Math.ceil(filtered.length / perPage));
     }
   }
 
@@ -136,21 +154,21 @@ async function forwardToBackend(
     if (castoLine) headers["x-casto-line"] = castoLine;
     if (castoBadge) headers["x-casto-badge"] = castoBadge;
 
-    const backendResponse = await fetch(url, {
-      method,
-      headers,
-      body: method !== "GET" ? JSON.stringify(body) : undefined,
-      redirect: "manual",
-    });
+    const backendResponse =
+      method === "GET"
+        ? await fetchWithBackendRetry(url, {
+            method,
+            headers,
+            redirect: "manual",
+          })
+        : await fetch(url, {
+            method,
+            headers,
+            body: JSON.stringify(body),
+            redirect: "manual",
+          });
 
-    if (
-      backendResponse.status === 301 ||
-      backendResponse.status === 302 ||
-      backendResponse.status === 303 ||
-      backendResponse.status === 307 ||
-      backendResponse.status === 308 ||
-      backendResponse.type === "opaqueredirect"
-    ) {
+    if (isRedirectResponse(backendResponse)) {
       return NextResponse.json(
         {
           success: false,
@@ -180,6 +198,12 @@ async function forwardToBackend(
 
     return NextResponse.json(responseBody, { status: backendResponse.status });
   } catch (err: unknown) {
+    if (err instanceof BackendTransportUnavailableError) {
+      return NextResponse.json(
+        { error: "Assessment result service temporarily unavailable" },
+        { status: 503 }
+      );
+    }
     const errorMsg = err instanceof Error ? err.message : `Unknown ${method} error`;
     return NextResponse.json({ error: errorMsg }, { status: 500 });
   }

@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
+import {
+  BackendTransportUnavailableError,
+  fetchWithBackendRetry,
+} from "@/lib/config/backendTransport";
 
 export async function GET(request: Request) {
   try {
@@ -17,7 +21,7 @@ export async function GET(request: Request) {
       hasCastoBadge: Boolean(castoBadge),
     });
 
-    const response = await fetch(backendUrl, {
+    const response = await fetchWithBackendRetry(backendUrl, {
       method: "GET",
       headers: {
         ...(await getSiteHeaders()),
@@ -97,6 +101,13 @@ export async function GET(request: Request) {
     }
 
   } catch (error) {
+    if (error instanceof BackendTransportUnavailableError) {
+      console.error("➡️ Session Route Transport Error :", error.message);
+      return NextResponse.json(
+        { logged_in: false, error: "Backend service temporarily unavailable" },
+        { status: 503 }
+      );
+    }
     const message = error instanceof Error ? error.message : "Session verification failed";
     console.error("➡️ Session Route Error :", message);
     return NextResponse.json({ logged_in: false, error: "Internal server error" }, { status: 500 });

@@ -168,3 +168,46 @@ export function isRedirectResponse(response: Pick<Response, "status" | "type">):
     (response.status >= 300 && response.status < 400)
   );
 }
+
+/**
+ * Error thrown when an upstream backend request fails at the TCP/TLS/DNS transport layer
+ * (e.g. ETIMEDOUT, ECONNRESET) rather than returning an HTTP response.
+ */
+export class BackendTransportUnavailableError extends Error {
+  public readonly status = 503;
+
+  constructor(message: string, public readonly causeError?: unknown) {
+    super(message);
+    this.name = "BackendTransportUnavailableError";
+  }
+}
+
+/**
+ * Executes a backend fetch with a single transient transport retry for idempotent GET requests.
+ * Genuine HTTP responses (including 4xx/5xx) are returned immediately without retry.
+ */
+export async function fetchWithBackendRetry(
+  url: string,
+  init: RequestInit,
+  options: { retryDelayMs?: number } = {}
+): Promise<Response> {
+  const method = (init.method ?? "GET").toUpperCase();
+  const maxAttempts = method === "GET" ? 2 : 1;
+  const retryDelayMs = options.retryDelayMs ?? 200;
+
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      return await fetch(url, init);
+    } catch (err: unknown) {
+      lastError = err;
+      if (attempt < maxAttempts) {
+        await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+      }
+    }
+  }
+
+  const message =
+    lastError instanceof Error ? lastError.message : "Upstream backend connection failed";
+  throw new BackendTransportUnavailableError(message, lastError);
+}

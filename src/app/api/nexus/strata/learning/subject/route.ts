@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
+import {
+  BackendTransportUnavailableError,
+  fetchWithBackendRetry,
+  isRedirectResponse,
+} from "@/lib/config/backendTransport";
 import { verifyCatalogueMutationAuthorization } from "@/lib/auth/catalogueAuthorization";
 import {
   resolveNclexCourseGuid,
@@ -63,11 +68,29 @@ async function forwardToBackend(
     if (castoLine) headers["x-casto-line"] = castoLine;
     if (castoBadge) headers["x-casto-badge"] = castoBadge;
 
-    const backendResponse = await fetch(url, {
-      method,
-      headers,
-      body: method !== "GET" ? JSON.stringify(body) : undefined,
-    });
+    const backendResponse =
+      method === "GET"
+        ? await fetchWithBackendRetry(url, {
+            method,
+            headers,
+            redirect: "manual",
+          })
+        : await fetch(url, {
+            method,
+            headers,
+            body: JSON.stringify(body),
+            redirect: "manual",
+          });
+
+    if (isRedirectResponse(backendResponse)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Unauthorized: Backend session redirect rejected.",
+        },
+        { status: 401 }
+      );
+    }
 
     const responseBody: DynamicStrataResponse = await backendResponse.json().catch(() => ({
       error: "Failed to Parse Backend Response ⚓",
@@ -85,6 +108,12 @@ async function forwardToBackend(
 
     return NextResponse.json(responseBody, { status: backendResponse.status });
   } catch (err: unknown) {
+    if (err instanceof BackendTransportUnavailableError) {
+      return NextResponse.json(
+        { error: "Learning subject service temporarily unavailable" },
+        { status: 503 }
+      );
+    }
     const errorMsg = err instanceof Error ? err.message : `Unknown ${method} error`;
     return NextResponse.json({ error: errorMsg }, { status: 500 });
   }
@@ -167,16 +196,57 @@ export async function GET(req: NextRequest) {
 
   // STRICT NCLEX SCOPE FILTERING FOR ABSOLUTE FETCH
   if (fetchtype === "absolute") {
+    const requestedPathway = url.searchParams.get("pathway");
+    if (requestedPathway && !isAllowedNclexIdentifier(requestedPathway)) {
+      return NextResponse.json(
+        { error: "Unsupported or unauthorized programme identifier. Only NCLEX-RN and NCLEX-PN are supported." },
+        { status: 400 }
+      );
+    }
+    const resolvedPathway = requestedPathway
+      ? resolveNclexPathway(requestedPathway, "course")
+      : null;
+    const scopedCourseGuid = requestedPathway
+      ? resolveNclexCourseGuid(requestedPathway)
+      : null;
+
     return forwardToBackend(
       req,
       "GET",
       `${BASE_ROUTE}/list/absolute`,
-      undefined,
+      (params) => {
+        params.delete("pathway");
+      },
       (data: unknown) => {
         if (!data || typeof data !== "object") return data;
-        const d = data as { items?: Array<{ courseGuidId?: string; courseId?: number }> };
+        const d = data as {
+          items?: Array<{
+            courseGuidId?: string;
+            courseId?: number;
+            name?: string;
+            title?: string;
+            segment?: string;
+          }>;
+          skewTotal?: number;
+          skewTotalPages?: number;
+          skewPerPage?: number;
+        };
         if (Array.isArray(d.items)) {
+          const beforeCount = d.items.length;
           d.items = d.items.filter((item) => {
+            const label = `${item.name ?? ""} ${item.title ?? ""} ${item.segment ?? ""}`.toUpperCase();
+            if (resolvedPathway === "NCLEX_RN" && /\bNCLEX[\s_-]*PN\b/.test(label)) {
+              return false;
+            }
+            if (resolvedPathway === "NCLEX_PN" && /\bNCLEX[\s_-]*RN\b/.test(label)) {
+              return false;
+            }
+            if (scopedCourseGuid) {
+              if (item.courseGuidId) {
+                return item.courseGuidId.toLowerCase() === scopedCourseGuid.toLowerCase();
+              }
+              return false;
+            }
             if (item.courseGuidId) {
               return ALLOWED_COURSE_GUIDS.has(item.courseGuidId.toLowerCase());
             }
@@ -185,6 +255,12 @@ export async function GET(req: NextRequest) {
             }
             return false;
           });
+          if (d.items.length !== beforeCount && typeof d.skewTotal === "number") {
+            const removed = beforeCount - d.items.length;
+            d.skewTotal = Math.max(d.items.length, d.skewTotal - removed);
+            const perPage = typeof d.skewPerPage === "number" && d.skewPerPage > 0 ? d.skewPerPage : 12;
+            d.skewTotalPages = d.skewTotal === 0 ? 1 : Math.max(1, Math.ceil(d.skewTotal / perPage));
+          }
         }
         return d;
       }

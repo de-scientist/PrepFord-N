@@ -3,6 +3,11 @@
 import { useEffect, useState } from "react";
 import { devLog } from "@/lib/utils/devLog";
 import { strataService } from "@/lib/services/nexus/strata/strataService";
+import {
+  filterNclexCatalogueRecords,
+  reconcileFilteredPagination,
+  resolveNclexPathway,
+} from "@/lib/config/nclexProgramIdentity";
 
 export interface StrataItem {
   id: number;
@@ -160,14 +165,23 @@ export const useNominalStrataExams = ({
           throw new Error(result.error);
         }
 
-        const items = result?.data?.items ?? [];
-        const totalItems = result?.data?.skewTotal ?? 0;
-        const totalPages = result?.data?.skewTotalPages ?? 1;
+        const rawItems = result?.data?.items ?? [];
+        const resolvedPathway = resolveNclexPathway(parentIdentifier, "assessment");
+        const items = resolvedPathway
+          ? filterNclexCatalogueRecords(rawItems, { pathway: resolvedPathway, kind: "exam" })
+          : rawItems;
+        const reconciled = reconcileFilteredPagination({
+          beforeCount: rawItems.length,
+          afterCount: items.length,
+          skewTotal: result?.data?.skewTotal ?? items.length,
+          skewTotalPages: result?.data?.skewTotalPages ?? 1,
+          perPage,
+        });
 
         setExams(items);
         setFilteredExams(items);
-        setSkewTotal(totalItems);
-        setSkewTotalPages(totalPages);
+        setSkewTotal(reconciled.skewTotal);
+        setSkewTotalPages(reconciled.skewTotalPages);
 
       } catch (err) {
         console.error(

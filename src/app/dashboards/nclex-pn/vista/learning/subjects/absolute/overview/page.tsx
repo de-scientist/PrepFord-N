@@ -58,6 +58,7 @@ export default function SubCategoriesPage() {
     perPage,
     sortColumn,
     sortDirection,
+    pathway: "NCLEX_PN",
   });
 
   // Pagination Logic based on Backend 

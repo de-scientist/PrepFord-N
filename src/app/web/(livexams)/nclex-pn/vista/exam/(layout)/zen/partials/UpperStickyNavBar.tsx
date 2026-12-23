@@ -63,7 +63,11 @@ export default function UpperStickyNavBar() {
     // Seed secondsLeft from backend residual on mount / exam change
     useEffect(() => {
         if (totalSeconds <= 0) return;
-        const startFrom = backendResidualSeconds ?? totalSeconds;
+        const timerKey = examSession?.exam?.guidId ? `exam_timer_remaining_${examSession.exam.guidId}_${examSession?.examActions?.[0]?.attemptCount ?? 0}` : null;
+        const storedRaw = timerKey ? sessionStorage.getItem(timerKey) : null;
+        const storedSec = storedRaw !== null ? Number(storedRaw) : NaN;
+        const validStored = Number.isFinite(storedSec) && storedSec > 0 && storedSec <= totalSeconds ? storedSec : null;
+        const startFrom = Math.min(backendResidualSeconds ?? totalSeconds, validStored ?? totalSeconds);
         setSecondsLeft(startFrom);
         setTimeWarning(false);
         setTimeUp(false);
@@ -137,8 +141,13 @@ export default function UpperStickyNavBar() {
         };
     }, [isCancelled]);
 
+    const timerStorageKey = examSession?.exam?.guidId
+        ? `exam_timer_remaining_${examSession.exam.guidId}_${examSession?.examActions?.[0]?.attemptCount ?? 0}`
+        : null;
+
     useEffect(() => {
         if (totalSeconds <= 0) return;
+        if (examMode === "review") return;
         if (timeUp) return;
         if (examPaused || isCancelled) return; // ← frozen while paused or cancelled
 
@@ -147,6 +156,7 @@ export default function UpperStickyNavBar() {
         const interval = setInterval(() => {
             setSecondsLeft((prev) => {
                 const next = prev - 1;
+                if (timerStorageKey) { try { sessionStorage.setItem(timerStorageKey, String(Math.max(0, next))); } catch {} }
                 if (next <= warningThreshold) setTimeWarning(true);
                 if (next <= 0) {
                     clearInterval(interval);
@@ -158,7 +168,7 @@ export default function UpperStickyNavBar() {
         }, 1000);
 
         return () => clearInterval(interval);
-    }, [totalSeconds, timeUp, timeWarning, setSecondsLeft, examPaused, isCancelled]);
+    }, [totalSeconds, examMode, timerStorageKey, timeUp, timeWarning, setSecondsLeft, examPaused, isCancelled]);
 
     // Auto-submit on time up (strict modes only)
     useEffect(() => {
@@ -256,7 +266,7 @@ export default function UpperStickyNavBar() {
                         >
                             {/* Light logo */}
                             <Image
-                                src={isLightLogoBroken ? "/logo/logo-dark.png" : "/logo/logo.png"}
+                                src={isLightLogoBroken ? "/prepford-logo.png" : "/prepford-logo.png"}
                                 alt="Logo"
                                 width={0}
                                 height={0}
@@ -273,7 +283,7 @@ export default function UpperStickyNavBar() {
 
                             {/* Dark logo */}
                             <Image
-                                src={isDarkLogoBroken ? "/logo/logo.png" : "/logo/logo-dark.png"}
+                                src={isDarkLogoBroken ? "/prepford-logo.png" : "/prepford-logo.png"}
                                 alt="Logo Dark"
                                 width={0}
                                 height={0}

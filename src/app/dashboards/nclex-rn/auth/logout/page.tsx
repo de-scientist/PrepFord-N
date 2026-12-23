@@ -57,16 +57,16 @@ export default function WebLogoutPage() {
       <div className="max-w-md w-full bg-white rounded-2xl shadow-2xl overflow-hidden text-center">
 
         {/* Top image / brand strip */}
-        <div className="relative w-full h-40 bg-gradient-to-br from-indigo-100 via-purple-100 to-cyan-100 flex items-center justify-center">
+        <div className="relative w-full h-40 bg-gradient-to-br from-[#F1F6F4] via-[#D6E9E3] to-[#0A6265]/20 flex items-center justify-center">
           <Image
-            src="/web/auth/login/loginFoto.jpg"
+            src="/images/illustrations/prepford-landing-hero.png"
             alt="See you soon"
             fill
             style={{ objectFit: 'cover' }}
-            className="opacity-80"
+            className="opacity-85"
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#193B42]/75 via-[#193B42]/25 to-transparent" />
           <FiHeart className="absolute text-white text-4xl drop-shadow-lg animate-pulse" />
         </div>
 
@@ -91,18 +91,18 @@ export default function WebLogoutPage() {
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
             <Link
               href="/"
-              className="flex-1 inline-flex items-center justify-center gap-2 bg-white border border-indigo-600 text-indigo-600 font-semibold py-2.5 px-4 rounded-lg hover:bg-indigo-50 hover:scale-[1.02] transition-all duration-300"
+              className="flex-1 inline-flex items-center justify-center gap-2 bg-white border border-[#0A6265] text-[#0A6265] font-semibold py-2.5 px-4 rounded-lg hover:bg-[#F1F6F4] transition-all duration-300"
             >
               <FiHome />
               Go Home
             </Link>
 
             <Link
-              href={`/dashboards/${TARGET_DASHBOARD}/auth/login`}
-              className="flex-1 inline-flex items-center justify-center gap-2 bg-blue-600 text-white font-semibold py-2.5 px-4 rounded-lg hover:bg-blue-700 hover:scale-[1.02] transition-all duration-300"
+              href={`/auth/login?pathway=NCLEX_RN&next=${encodeURIComponent(`/dashboards/${TARGET_DASHBOARD}`)}`}
+              className="flex-1 inline-flex items-center justify-center gap-2 bg-[#0A6265] text-white font-semibold py-2.5 px-4 rounded-lg hover:bg-[#193B42] transition-all duration-300"
             >
               <FiLogIn />
-              Login Again
+              Sign In Again
             </Link>
           </div>
 

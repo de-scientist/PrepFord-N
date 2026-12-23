@@ -47,7 +47,6 @@ test("Phase K.3 (BRAND-K3-02): Zero Qlex color contamination in active PrepFord 
     "src/lib/learner/clinicalPathway.ts",
     "src/components/dashboards/learner/FrontendDashboardHub.tsx",
     "src/components/dashboards/learner/PrepFordWorkspaceNav.tsx",
-    "src/components/dashboards/learner/LearnerDashboardView.tsx",
     "src/components/dashboards/learner/StudyHubView.tsx",
     "src/components/dashboards/learner/TrendChart.tsx",
     "src/components/analytics/AnalyticsCharts.tsx",

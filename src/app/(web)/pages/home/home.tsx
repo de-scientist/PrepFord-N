@@ -7,6 +7,7 @@ import { StudyGuidePreview } from "@/components/home/study-guide-preview";
 import { TestimonialsPreview } from "@/components/home/testimonials-preview";
 import { GeoAeoFaqSection } from "@/components/home/geo-aeo-faq";
 import { FinalCTA } from "@/components/home/final-cta";
+import { FloatingSupportWidget } from "@/components/support/FloatingSupportWidget";
 
 export default function HomePageContent() {
   return (
@@ -18,6 +19,7 @@ export default function HomePageContent() {
       <TestimonialsPreview />
       <GeoAeoFaqSection />
       <FinalCTA />
+      <FloatingSupportWidget pathway="NCLEX_RN" />
     </>
   );
 }

@@ -6,7 +6,6 @@ import { useRouter, usePathname } from "next/navigation";
 import { useFlexPageClasp } from "@/lib/contexts/panel/layout/utils/FlexPageClasp";
 import { useCurrentSystemUser } from "@/lib/hooks/users/account/current/useCurrentSystemUser";
 import { useAbsoluteStrataAssessmentResults, StrataExamResultItem } from "@/lib/hooks/nexus/strata/assessment/results/absolute/useAbsoluteStrataAssessmentResults";
-import { VISTA_QUOTES } from "@/lib/constants/dashboards/nexus/vista/quotes";
 import PerPageSelect from "@/lib/utils/data/PerPageSelect";
 import SearchBar from "@/lib/utils/data/SearchBar";
 import ImpelModal from "@/app/(web)/auth/modals/Impel";
@@ -536,15 +535,15 @@ export default function ExamsReportsAbsolutePage() {
 
   if (userLoading) {
     return (
-      <main style={{ marginLeft: leftWidth, marginRight: rightWidth, minHeight: `calc(100vh - ${navHeight}px)` }} className="flex items-center justify-center">
+      <div style={{ marginLeft: leftWidth, marginRight: rightWidth, minHeight: `calc(100vh - ${navHeight}px)` }} className="flex items-center justify-center">
         <p className="font-bold animate-pulse text-slate-500">Loading Your Reports . . . ⚓</p>
-      </main>
+      </div>
     );
   }
 
   if (!user) {
     return (
-      <main
+      <div
         className="pt-16 flex items-center justify-center"
         style={{ marginLeft: leftWidth, marginRight: rightWidth, minHeight: `calc(100vh - ${navHeight}px)`, backgroundColor: "var(--content-bg)", color: "var(--content-text)" }}
       >
@@ -586,15 +585,13 @@ export default function ExamsReportsAbsolutePage() {
             setAuthModalStep("login");
           }}
         />
-      </main>
+      </div>
     );
   }
 
-  const randomQuote = VISTA_QUOTES[Math.floor(Math.random() * VISTA_QUOTES.length)];
-
   return (
-    <main
-      className="py-16 px-4 pb-28 print:py-4 print:pb-4 transition-all duration-300 ease-in-out overflow-x-hidden select-none"
+    <div
+      className="py-16 px-4 pb-32 print:py-4 print:pb-4 transition-all duration-300 ease-in-out overflow-x-hidden select-none"
       style={{
         marginLeft: leftWidth,
         marginRight: rightWidth,
@@ -711,35 +708,25 @@ export default function ExamsReportsAbsolutePage() {
         )}
 
         {/* PAGINATION */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-center gap-2 print:hidden">
+        {myAttempts.length > 0 && totalPages > 1 && (
+          <div className="relative z-10 flex items-center justify-center gap-2 py-2 print:hidden">
             <button
               disabled={page === 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="px-3 py-1 rounded-md border text-xs font-bold disabled:opacity-40 bg-white text-slate-600"
+              className="px-3 py-1.5 rounded-md border text-xs font-bold disabled:opacity-40 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700"
             >
               Prior
             </button>
-            <span className="text-xs font-bold text-slate-500">Page {page} of {totalPages}</span>
+            <span className="text-xs font-bold text-slate-600 dark:text-slate-300">Page {page} of {totalPages}</span>
             <button
               disabled={page === totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="px-3 py-1 rounded-md border text-xs font-bold disabled:opacity-40 bg-white text-slate-600"
+              className="px-3 py-1.5 rounded-md border text-xs font-bold disabled:opacity-40 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700"
             >
               Next
             </button>
           </div>
         )}
-
-        {/* QUOTE */}
-        <div className="w-full flex justify-center items-center py-4 print:hidden">
-          <div className="max-w-5xl w-full text-center px-6 py-4 rounded-2xl border backdrop-blur-xl bg-gradient-to-r from-purple-500/10 via-pink-500/10 to-cyan-500/10 shadow-lg">
-            <div className="flex flex-col md:flex-row justify-center items-center gap-2 text-sm">
-              <span className="font-bold tracking-wide text-[var(--text-color)]">{randomQuote.quoteTitle}</span>
-              <span className="opacity-70 text-[var(--text-color)]">— {randomQuote.quoteDescription}</span>
-            </div>
-          </div>
-        </div>
       </div>
 
       {/* STICKY ACTION BAR */}
@@ -843,7 +830,7 @@ export default function ExamsReportsAbsolutePage() {
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }
 

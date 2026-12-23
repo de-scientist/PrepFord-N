@@ -12,6 +12,7 @@ import { PlusCircle } from "lucide-react";
 import { VISTA_QUOTES } from "@/lib/constants/dashboards/nexus/vista/quotes";
 import { useRelativeStrataAssessmentResults } from "@/lib/hooks/nexus/strata/assessment/results/relative/useRelativeStrataAssessmentResults";
 import { useMemo } from "react";   // For Random Quote Memoization
+import { NCLEX_RN_CONFIG } from "@/lib/config/nclexProgramIdentity";
 
 // ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -48,7 +49,7 @@ export default function StrataSubjectsPage() {
 
   // Extract Parent ParentIdentifier from URL Search Params
   const searchParams = useSearchParams();
-  const parentStrataIdentifier = searchParams.get("identifier");
+  const parentStrataIdentifier = searchParams.get("identifier") || NCLEX_RN_CONFIG.primaryCourseGuidId;
   const safeParentStrataIdentifier = parentStrataIdentifier ?? "";
   const isMissingParentStrataIdentifier = !parentStrataIdentifier;
 
@@ -149,7 +150,7 @@ export default function StrataSubjectsPage() {
   // ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
   // Render 
   return (
-    <main
+    <div
       className="pt-16 transition-all duration-300 ease-in-out overflow-x-hidden"
       style={{
         marginLeft: leftWidth,
@@ -471,7 +472,7 @@ export default function StrataSubjectsPage() {
 
       {/* ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── */}
 
-    </main>
+    </div>
   );
 }
 

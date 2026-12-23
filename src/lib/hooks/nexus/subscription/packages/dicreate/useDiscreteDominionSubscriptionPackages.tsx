@@ -215,21 +215,36 @@ export const useDiscreteDominionSubscriptionPackages = ({
   perPage = 20,
   sortColumn = null,
   sortDirection = "asc",
+  enabled = true,
 }: {
   page?: number;
   perPage?: number;
   sortColumn?: keyof DiscreteSubscriptionPackage | null;
   sortDirection?: "asc" | "desc";
+  enabled?: boolean;
 }) => {
   const [subscriptionPackages, setSubscriptionPackages] = useState<DiscreteSubscriptionPackage[]>([]);
   const [filteredSubscriptionPackages, setFilteredSubscriptionPackages] = useState<DiscreteSubscriptionPackage[]>([]);
   const [subscriptionPackageSearch, setSubscriptionPackageSearch] = useState("");
   const [skewTotal, setSkewTotal] = useState<number>(0);
   const [skewTotalPages, setSkewTotalPages] = useState<number>(1);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
   const FETCH_TYPE = 'DiscreteFetch';
 
   useEffect(() => {
+    if (!enabled) {
+      setSubscriptionPackages([]);
+      setFilteredSubscriptionPackages([]);
+      setSkewTotal(0);
+      setSkewTotalPages(1);
+      setError(null);
+      setLoading(false);
+      return;
+    }
     const fetchSubscriptionPackages = async () => {
+      setLoading(true);
+      setError(null);
       try {
         devLog("Ã°Å¸Å¡â‚¬ [useDiscreteDominionSubscriptionPackages] Fetching SubscriptionPackages ... Ã°Å¸ÂªÂ");
         devLog("Ã°Å¸Â§Âª [Hook Params]", {
@@ -278,15 +293,18 @@ export const useDiscreteDominionSubscriptionPackages = ({
         setSkewTotalPages(totalPages);
 
       } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to load subscription packages.");
         console.error(
           "Ã¢ÂÅ’ [useDiscreteDominionSubscriptionPackages] Failed to fetch SubscriptionPackages:",
           err
         );
+      } finally {
+        setLoading(false);
       }
     };
 
     fetchSubscriptionPackages();
-  }, [subscriptionPackageSearch, page, perPage, sortColumn, sortDirection]);
+  }, [enabled, subscriptionPackageSearch, page, perPage, sortColumn, sortDirection]);
 
   // Pass SubscriptionPackages when search changes [ Frontend is just to display !]
   useEffect(() => {
@@ -300,6 +318,8 @@ export const useDiscreteDominionSubscriptionPackages = ({
     filteredSubscriptionPackages,
     subscriptionPackageSearch,
     setSubscriptionPackageSearch,
+    loading,
+    error,
   };
 };
 

@@ -136,7 +136,7 @@ test("Phase F (DEF-F-04): Exam upserts route requires authenticated learner sess
 test("Phase F (DEF-F-05): Learner dashboard views do not emit duplicate nested <main> landmarks", () => {
   const root = process.cwd();
   for (const rel of [
-    "src/components/dashboards/learner/LearnerDashboardView.tsx",
+    "src/components/dashboards/learner/FrontendDashboardHub.tsx",
     "src/components/dashboards/learner/StudyHubView.tsx",
     "src/components/dashboards/learner/FlashcardsView.tsx",
   ]) {

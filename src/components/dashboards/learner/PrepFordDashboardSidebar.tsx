@@ -159,7 +159,7 @@ export function PrepFordDashboardSidebar({
 
   useEffect(() => {
     loadLearnerContext();
-  }, [loadLearnerContext]);
+  }, [loadLearnerContext, pathname]);
 
   // Close mobile drawer on route change
   useEffect(() => {
@@ -236,8 +236,10 @@ export function PrepFordDashboardSidebar({
                   Sign in with an authorized RN or PN learner account to load your pathway navigation.
                 </p>
                 <Link
-                  href="/auth/login"
-                  className="mt-2.5 inline-flex w-full items-center justify-center rounded-lg bg-[#142B4A] px-3 py-1.5 font-semibold text-white hover:bg-[#1e3d68]"
+                  href={`/auth/login?next=${encodeURIComponent(pathname || baseHref)}&pathway=${
+                    pathwaySlug === "nclex-pn" ? "NCLEX_PN" : "NCLEX_RN"
+                  }`}
+                  className="mt-2.5 inline-flex w-full items-center justify-center rounded-lg bg-[#0A6265] px-3 py-1.5 font-semibold text-white hover:bg-[#193B42]"
                 >
                   Candidate Sign In
                 </Link>

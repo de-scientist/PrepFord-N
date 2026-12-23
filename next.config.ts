@@ -18,6 +18,12 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "lh3.googleusercontent.com" },
     ],
   },
+  async redirects() {
+    return [
+      { source: "/pages/study-guide", destination: "/study-guide", permanent: true },
+      { source: "/pages/study-guide/:path*", destination: "/study-guide/:path*", permanent: true },
+    ];
+  },
   async rewrites() {
     return [
       { source: "/subscriptions", destination: "/pages/subscriptions" },

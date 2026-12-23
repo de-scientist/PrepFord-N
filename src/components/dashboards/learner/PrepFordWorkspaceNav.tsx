@@ -8,6 +8,8 @@ import {
   Bell,
   CheckCheck,
   FlaskConical,
+  Headset,
+  LogIn,
   Menu,
   Search,
   Sparkles,
@@ -43,6 +45,7 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
   const isRn = pathwaySlug === "nclex-rn";
 
   const [accountUser, setAccountUser] = useState<AccountIdentityUser | null>(null);
+  const [authResolved, setAuthResolved] = useState(false);
   const [notifications, setNotifications] = useState<FrontendNotification[]>([]);
   const [notifOpen, setNotifOpen] = useState(false);
   const [seekOpen, setSeekOpen] = useState(false);
@@ -106,6 +109,8 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
       setNotifications(notifs);
     } catch {
       // Fail gracefully when live notification provider is unavailable
+    } finally {
+      setAuthResolved(true);
     }
   }, [isRn]);
 
@@ -114,6 +119,10 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
   }, [loadHeaderState, pathname]);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
+
+  const signInHref = `/auth/login?next=${encodeURIComponent(pathname || base)}&pathway=${
+    isRn ? "NCLEX_RN" : "NCLEX_PN"
+  }`;
 
   const handleSignOut = async () => {
     try {
@@ -227,6 +236,15 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
               <span className="hidden sm:inline">PrepFord AI</span>
             </button>
           )}
+          <Link
+            href={`${base}/vista/support`}
+            aria-label="Message Support"
+            title="Message Support"
+            data-testid="workspace-support-link"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <Headset className="h-4 w-4 text-[#0A6265] dark:text-teal-400" aria-hidden="true" />
+          </Link>
           <ThemeToggleButton />
 
           {/* Notifications Bell */}
@@ -298,11 +316,22 @@ export function PrepFordWorkspaceNav({ pathwaySlug }: { pathwaySlug: PathwaySlug
             )}
           </div>
 
-          <AccountIdentityMenu
-            user={accountUser}
-            items={accountMenuItems}
-            onSignOut={handleSignOut}
-          />
+          {authResolved && !accountUser ? (
+            <Link
+              href={signInHref}
+              data-testid="workspace-signin-link"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0A6265] px-3 py-1.5 text-xs font-bold text-white shadow-2xs transition hover:bg-[#193B42]"
+            >
+              <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Sign In</span>
+            </Link>
+          ) : (
+            <AccountIdentityMenu
+              user={accountUser}
+              items={accountMenuItems}
+              onSignOut={handleSignOut}
+            />
+          )}
         </div>
       </div>
 
