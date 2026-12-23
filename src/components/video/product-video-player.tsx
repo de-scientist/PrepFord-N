@@ -66,7 +66,11 @@ export function ProductVideoPlayer({
 
   const [isLoading, setIsLoading] = React.useState(false);
   const [hasError, setHasError] = React.useState(false);
+  const [posterError, setPosterError] = React.useState(false);
   const videoRef = React.useRef<HTMLVideoElement | null>(null);
+  const fallbackPosterSrc = "/images/videos/prepford-platform-tour-poster.png";
+  const resolvedPosterSrc =
+    (!posterError && video.posterSrc?.trim()) || fallbackPosterSrc;
 
   const prefersReducedMotion = React.useSyncExternalStore(
     (callback) => {
@@ -140,11 +144,16 @@ export function ProductVideoPlayer({
 
           <div className="relative aspect-video w-full bg-slate-950 overflow-hidden group">
             <Image
-              src={video.posterSrc}
+              src={resolvedPosterSrc}
               alt={video.posterAlt}
               fill
               priority={priorityPoster}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 640px"
+              onError={() => {
+                if (resolvedPosterSrc !== fallbackPosterSrc) {
+                  setPosterError(true);
+                }
+              }}
               className="object-cover object-center transition-transform duration-500 motion-reduce:transition-none group-hover:scale-[1.02] motion-reduce:group-hover:scale-100"
             />
 

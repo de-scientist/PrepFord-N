@@ -8,7 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useLiveStrataExamContext } from "@/lib/contexts/panel/assessment/LiveStrataExamContext";
 import { FiX } from "react-icons/fi";
 
-const VISTA_STRATA_PANEL = "nalex-pn";
+const VISTA_STRATA_PANEL = "nclex-pn";
 const VISTA_STRATA = "assessment/exams";
 const BASE_TOGGLE_ROUTE = `/dashboards/${VISTA_STRATA_PANEL}/vista/${VISTA_STRATA}`;
 

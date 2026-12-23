@@ -50,6 +50,7 @@ export function HeroBackgroundVideo({
 
   const [isPlaying, setIsPlaying] = React.useState(false);
   const [hasError, setHasError] = React.useState(false);
+  const [posterError, setPosterError] = React.useState(false);
   const [autoplayBlocked, setAutoplayBlocked] = React.useState(false);
 
   const prefersReducedMotion = React.useSyncExternalStore(
@@ -58,10 +59,11 @@ export function HeroBackgroundVideo({
     () => false
   );
 
-  const sourceKey = `${video.mp4Src}|${video.webmSrc}`;
+  const sourceKey = `${video.mp4Src}|${video.webmSrc}|${video.posterSrc}`;
 
   React.useEffect(() => {
     setHasError(false);
+    setPosterError(false);
     setAutoplayBlocked(false);
     setIsPlaying(false);
   }, [sourceKey]);
@@ -161,8 +163,9 @@ export function HeroBackgroundVideo({
   }, [sourceKey, prefersReducedMotion, hasError]);
 
   const shouldRenderVideoElement = !prefersReducedMotion && !hasError;
+  const fallbackPosterSrc = "/images/videos/prepford-platform-tour-poster.png";
   const resolvedPosterSrc =
-    video.posterSrc?.trim() || "/images/videos/prepford-platform-tour-poster.png";
+    (!posterError && video.posterSrc?.trim()) || fallbackPosterSrc;
 
   return (
     <div
@@ -181,6 +184,11 @@ export function HeroBackgroundVideo({
         sizes="100vw"
         priority
         data-testid={`${testId}-poster`}
+        onError={() => {
+          if (resolvedPosterSrc !== fallbackPosterSrc) {
+            setPosterError(true);
+          }
+        }}
         className={cn(
           "object-cover transition-opacity duration-700 motion-reduce:transition-none",
           videoPositionClassName,

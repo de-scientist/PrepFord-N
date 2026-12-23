@@ -1888,7 +1888,7 @@ export default function GenericLiveExamPage() {
         message={submitResult.message}
         onViewResults={() => {
           if (examSession?.exam?.guidId) {
-            router.push(`/dashboards/nalex-pn/vista/assessment/exams/results/distinct?identifier=${examSession.exam.guidId}`);
+            router.push(`/dashboards/nclex-pn/vista/assessment/exams/results/distinct?identifier=${examSession.exam.guidId}`);
           }
         }}
         onClose={(startFresh: boolean) => {
