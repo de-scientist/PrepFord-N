@@ -18,12 +18,17 @@ export const dynamicLogoutService = async (
   let backendResponse: LogoutApiResponse = { success: false };
 
   try {
+    const sessionHeaders = renderSystemSessionHeaders();
+    if (!sessionHeaders["x-casto-line"] || !sessionHeaders["x-casto-badge"]) {
+      return { success: true, redirect_to: "/signin", message: "Session cleared locally" };
+    }
+
     // Call backend to destroy server session
     backendResponse = (await apiFetch("/api/auth/logout", {
       method: "POST",
       credentials: "include",
       headers: {
-        ...renderSystemSessionHeaders(),
+        ...sessionHeaders,
       },
       body: JSON.stringify({
         targetDashboard, // SENT TO BACKEND

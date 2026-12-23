@@ -2,6 +2,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
+import {
+  BackendTransportUnavailableError,
+  fetchWithBackendRetry,
+  isRedirectResponse,
+} from "@/lib/config/backendTransport";
 
 export interface DynamicSeekResponse<T = unknown> {
   success?: boolean;
@@ -64,7 +69,27 @@ async function forwardToBackend(
     // Diagnostic: which headers actually leave this route
     console.log("🔐 [seek Route] Sending headers:", Object.keys(headers).join(", "));
 
-    const backendResponse = await fetch(url, { method, headers, cache: "no-store" });
+    const backendResponse =
+      method === "GET"
+        ? await fetchWithBackendRetry(url, {
+            method,
+            headers,
+            cache: "no-store",
+            redirect: "manual",
+          })
+        : await fetch(url, {
+            method,
+            headers,
+            cache: "no-store",
+            redirect: "manual",
+          });
+
+    if (isRedirectResponse(backendResponse)) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized: Backend redirect rejected." },
+        { status: 401 }
+      );
+    }
 
     const rawText = await backendResponse.text();
     let responseBody: DynamicSeekResponse;
@@ -97,6 +122,12 @@ async function forwardToBackend(
 
     return NextResponse.json(responseBody, { status: backendResponse.status });
   } catch (err: unknown) {
+    if (err instanceof BackendTransportUnavailableError) {
+      return NextResponse.json(
+        { error: "Search service temporarily unavailable" },
+        { status: 503 }
+      );
+    }
     const errorMsg = err instanceof Error ? err.message : `Unknown ${method} error`;
     return NextResponse.json({ error: errorMsg }, { status: 500 });
   }

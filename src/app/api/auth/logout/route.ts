@@ -31,19 +31,37 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const castoLine = req.headers.get("x-casto-line")?.trim();
+    const castoBadge = req.headers.get("x-casto-badge")?.trim();
+    const cookieHeader = req.headers.get("cookie")?.trim();
+
+    if (!castoLine || !castoBadge) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Unauthorized: Active session headers are required for logout.",
+        },
+        { status: 401 }
+      );
+    }
+
     const backendUrl = `${backendBaseUrl}${logoutPath}`;
 
     console.log("🚪 Making POST request to:", backendUrl);
 
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      ...(await getSiteHeaders()),
+      "x-casto-line": castoLine,
+      "x-casto-badge": castoBadge,
+    };
+    if (cookieHeader) {
+      headers.cookie = cookieHeader;
+    }
+
     const backendResponse = await fetch(backendUrl, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(await getSiteHeaders()),
-        cookie: req.headers.get("cookie") ?? "",
-        "x-casto-line": req.headers.get("x-casto-line") ?? "",
-        "x-casto-badge": req.headers.get("x-casto-badge") ?? "",
-      },
+      headers,
       body: JSON.stringify({ target_dashboard: targetDashboard }),
       redirect: "manual",
     });

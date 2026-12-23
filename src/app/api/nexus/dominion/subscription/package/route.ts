@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getBackendBaseUrl } from "@/lib/api/api/api";
 import { getSiteHeaders } from "@/lib/config/siteHeaders";
+import {
+  BackendTransportUnavailableError,
+  fetchWithBackendRetry,
+  isRedirectResponse,
+} from "@/lib/config/backendTransport";
+import { ALLOWED_PARENT_TABLE_NAMES } from "@/lib/config/nclexProgramIdentity";
 import { verifyCatalogueMutationAuthorization } from "@/lib/auth/catalogueAuthorization";
 import {
   verifyLearnerSession,
@@ -194,6 +200,23 @@ async function forwardToBackend(
       const outgoingParams = new URLSearchParams(new URL(req.url).searchParams);
       outgoingParams.delete("pathway");
       stripClientIdentityParams(outgoingParams);
+      const rawParentTable = outgoingParams.get("parentTableName");
+      if (
+        rawParentTable !== null &&
+        rawParentTable !== "" &&
+        !ALLOWED_PARENT_TABLE_NAMES.has(rawParentTable.toLowerCase())
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "Invalid parentTableName parameter. Supported value for programme subscription plans is 'program'.",
+          },
+          { status: 400 }
+        );
+      }
+      if (!rawParentTable) {
+        outgoingParams.set("parentTableName", "program");
+      }
       queryParams = outgoingParams.toString();
     }
     const url = `${backendBaseUrl}${backendPath}${queryParams ? `?${queryParams}` : ""}`;
@@ -209,21 +232,21 @@ async function forwardToBackend(
     if (castoLine) headers["x-casto-line"] = castoLine;
     if (castoBadge) headers["x-casto-badge"] = castoBadge;
 
-    const backendResponse = await fetch(url, {
-      method,
-      headers,
-      body: method !== "GET" ? JSON.stringify(body) : undefined,
-      redirect: "manual",
-    });
+    const backendResponse =
+      method === "GET"
+        ? await fetchWithBackendRetry(url, {
+            method,
+            headers,
+            redirect: "manual",
+          })
+        : await fetch(url, {
+            method,
+            headers,
+            body: JSON.stringify(body),
+            redirect: "manual",
+          });
 
-    if (
-      backendResponse.status === 301 ||
-      backendResponse.status === 302 ||
-      backendResponse.status === 303 ||
-      backendResponse.status === 307 ||
-      backendResponse.status === 308 ||
-      backendResponse.type === "opaqueredirect"
-    ) {
+    if (isRedirectResponse(backendResponse)) {
       return NextResponse.json(
         {
           success: false,
@@ -259,6 +282,12 @@ async function forwardToBackend(
 
     return NextResponse.json(responseBody, { status: backendResponse.status });
   } catch (err: unknown) {
+    if (err instanceof BackendTransportUnavailableError) {
+      return NextResponse.json(
+        { error: "Subscription package service temporarily unavailable" },
+        { status: 503 }
+      );
+    }
     const errorMsg = err instanceof Error ? err.message : `Unknown ${method} error`;
     return NextResponse.json({ error: errorMsg }, { status: 500 });
   }
