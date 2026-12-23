@@ -249,13 +249,15 @@ export function evaluateFreeAccessExamState(params: {
 const FREE_ACCESS_STORAGE_PREFIX = "prepford_free_access_v1";
 
 export function normalizeLearnerKey(
-  user?: { guidId?: string | null; id?: number | string | null } | null
+  user?: { guidId?: string | null; id?: number | string | null; email?: string | null } | null
 ): string {
   const guid = typeof user?.guidId === "string" ? user.guidId.trim() : "";
   if (guid) return guid.toLowerCase();
   if (user?.id !== undefined && user?.id !== null && String(user.id).trim() !== "") {
     return `id_${String(user.id).trim()}`;
   }
+  const email = typeof user?.email === "string" ? user.email.trim().toLowerCase() : "";
+  if (email) return `email_${email}`;
   return "guest";
 }
 

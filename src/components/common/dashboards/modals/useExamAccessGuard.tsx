@@ -44,6 +44,7 @@ export function useExamAccessGuard(slug: string, panelName: string) {
     perPage: 100,
     sortColumn: null,
     sortDirection: "asc",
+    enabled: !loading && Boolean(user),
   });
 
   const [reason, setReason] = useState<Reason>(null);
@@ -218,7 +219,11 @@ export function useExamAccessGuard(slug: string, panelName: string) {
         tone="emerald"
         badge={badge}
         title={`Unlock full access to ${panelName}`}
-        description="You need an active subscription to start this exam."
+        description={
+          freeAllowance.exhausted
+            ? `You have used all 10 free questions for ${badge}. Subscribe to continue taking ${panelName} exams.`
+            : "You need an active subscription to start this exam."
+        }
         points={["Full exam library", "Detailed explanations", "Progress tracking"]}
         primaryLabel="View Subscription Packages"
         primaryHref={packagesHref}

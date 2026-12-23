@@ -215,11 +215,13 @@ export const useDiscreteDominionSubscriptionPackages = ({
   perPage = 20,
   sortColumn = null,
   sortDirection = "asc",
+  enabled = true,
 }: {
   page?: number;
   perPage?: number;
   sortColumn?: keyof DiscreteSubscriptionPackage | null;
   sortDirection?: "asc" | "desc";
+  enabled?: boolean;
 }) => {
   const [subscriptionPackages, setSubscriptionPackages] = useState<DiscreteSubscriptionPackage[]>([]);
   const [filteredSubscriptionPackages, setFilteredSubscriptionPackages] = useState<DiscreteSubscriptionPackage[]>([]);
@@ -231,6 +233,15 @@ export const useDiscreteDominionSubscriptionPackages = ({
   const FETCH_TYPE = 'DiscreteFetch';
 
   useEffect(() => {
+    if (!enabled) {
+      setSubscriptionPackages([]);
+      setFilteredSubscriptionPackages([]);
+      setSkewTotal(0);
+      setSkewTotalPages(1);
+      setError(null);
+      setLoading(false);
+      return;
+    }
     const fetchSubscriptionPackages = async () => {
       setLoading(true);
       setError(null);
@@ -293,7 +304,7 @@ export const useDiscreteDominionSubscriptionPackages = ({
     };
 
     fetchSubscriptionPackages();
-  }, [subscriptionPackageSearch, page, perPage, sortColumn, sortDirection]);
+  }, [enabled, subscriptionPackageSearch, page, perPage, sortColumn, sortDirection]);
 
   // Pass SubscriptionPackages when search changes [ Frontend is just to display !]
   useEffect(() => {

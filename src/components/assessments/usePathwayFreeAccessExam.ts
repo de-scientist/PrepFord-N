@@ -31,7 +31,7 @@ export function usePathwayFreeAccessExam(params: {
   } | null | undefined;
   hasFullAccess: boolean;
   subscriptionLoading: boolean;
-  user: { guidId?: string | null; id?: number | string | null } | null | undefined;
+  user: { guidId?: string | null; id?: number | string | null; email?: string | null } | null | undefined;
   userLoading: boolean;
   guestLocked: boolean;
   answers: Record<number, AnswerEntryLike>;
