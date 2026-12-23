@@ -346,11 +346,11 @@ export default function Navbar() {
                           href={item.href}
                           onClick={closeDesktopMenu}
                           data-active={active ? 'true' : undefined}
-                          className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-l-lg text-sm font-medium transition-colors hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                            active ? 'text-secondary font-semibold' : 'text-foreground'
+                          className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-l-lg text-sm font-medium transition-colors hover:bg-muted/60 hover:text-secondary dark:hover:text-teal-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card ${
+                            active ? 'bg-secondary/10 text-secondary dark:text-teal-300 font-semibold' : 'text-foreground'
                           }`}
                         >
-                          {ItemIcon && <ItemIcon className="h-4 w-4 shrink-0 text-secondary" aria-hidden="true" />}
+                          {ItemIcon && <ItemIcon className="h-4 w-4 shrink-0 text-secondary dark:text-teal-300" aria-hidden="true" />}
                           <span>{item.label}</span>
                         </Link>
                         <button
@@ -362,9 +362,9 @@ export default function Navbar() {
                           data-state={isOpen ? 'open' : 'closed'}
                           data-active={active ? 'true' : undefined}
                           onClick={() => setOpenMenu(isOpen ? '' : item.id)}
-                          className={`group inline-flex items-center justify-center rounded-r-lg px-1.5 py-2 text-sm font-medium text-foreground transition-colors hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer ${
-                            active ? 'text-secondary font-semibold' : ''
-                          } ${isOpen ? 'text-secondary' : ''}`}
+                          className={`group inline-flex items-center justify-center rounded-r-lg px-1.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted/60 hover:text-secondary dark:hover:text-teal-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card cursor-pointer ${
+                            active ? 'bg-secondary/10 text-secondary dark:text-teal-300 font-semibold' : ''
+                          } ${isOpen ? 'text-secondary dark:text-teal-300' : ''}`}
                         >
                           <ChevronDown
                             className={`h-3.5 w-3.5 opacity-70 transition-transform ${
@@ -383,11 +383,11 @@ export default function Navbar() {
                         data-state={isOpen ? 'open' : 'closed'}
                         data-active={active ? 'true' : undefined}
                         onClick={() => setOpenMenu(isOpen ? '' : item.id)}
-                        className={`group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors hover:text-secondary hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer ${
-                          active ? 'text-secondary font-semibold bg-secondary/10' : 'text-foreground'
-                        } ${isOpen ? 'text-secondary' : ''}`}
+                        className={`group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors hover:text-secondary dark:hover:text-teal-300 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card cursor-pointer ${
+                          active ? 'text-secondary dark:text-teal-300 font-semibold bg-secondary/10' : 'text-foreground'
+                        } ${isOpen ? 'text-secondary dark:text-teal-300' : ''}`}
                       >
-                        {ItemIcon && <ItemIcon className="h-4 w-4 shrink-0 text-secondary" aria-hidden="true" />}
+                        {ItemIcon && <ItemIcon className="h-4 w-4 shrink-0 text-secondary dark:text-teal-300" aria-hidden="true" />}
                         <span>{item.label}</span>
                         <ChevronDown
                           className={`h-3.5 w-3.5 opacity-70 transition-transform ${
@@ -570,14 +570,14 @@ export default function Navbar() {
               <div className="hidden lg:flex items-center gap-2">
                 <Link
                   href="/auth/login"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted/60 hover:text-secondary dark:hover:text-teal-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card rounded-lg"
                 >
-                  <LogIn className="h-4 w-4 text-secondary shrink-0" aria-hidden="true" />
+                  <LogIn className="h-4 w-4 text-secondary dark:text-teal-300 shrink-0" aria-hidden="true" />
                   <span>Sign in</span>
                 </Link>
                 <Link
                   href="/auth/register"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shadow-sm"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card shadow-sm"
                 >
                   <UserRoundPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Create account</span>
