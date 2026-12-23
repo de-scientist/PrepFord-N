@@ -113,13 +113,15 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
     loadData();
   }, [loadData]);
 
+  const setAiPageContext = ai?.setPageContext;
+
   useEffect(() => {
-    if (!ai || loading) return;
+    if (!setAiPageContext || loading) return;
     const avgScore =
       attempts.length > 0
         ? Math.round(attempts.reduce((s, a) => s + a.scorePercent, 0) / attempts.length)
         : null;
-    ai.setPageContext({
+    setAiPageContext({
       route: base,
       pageType: "dashboard",
       pathway,
@@ -131,7 +133,7 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
         activeDeckTitle: decks[0]?.title,
       },
     });
-  }, [ai, loading, base, pathway, attempts, decks]);
+  }, [setAiPageContext, loading, base, pathway, attempts, decks]);
 
   const handleReset = async () => {
     await getFrontendDataService().resetDevState();

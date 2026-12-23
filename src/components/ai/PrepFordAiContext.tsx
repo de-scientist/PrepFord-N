@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useState } from "react";
+import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
 import type { NclexPathwayId } from "@/lib/frontend-data/types";
 import type { AiPageContext } from "@/lib/ai/types";
 
@@ -43,29 +43,38 @@ export function PrepFordAiProvider({
   const setPageContext = useCallback(
     (ctx: AiPageContext | null) => {
       if (!ctx) {
-        setPageContextState(null);
+        setPageContextState((prev) => (prev === null ? prev : null));
         return;
       }
-      // Enforce active pathway boundary
-      setPageContextState({ ...ctx, pathway });
+      // Enforce active pathway boundary and avoid redundant state updates
+      const nextCtx: AiPageContext = { ...ctx, pathway };
+      setPageContextState((prev) => {
+        if (prev && JSON.stringify(prev) === JSON.stringify(nextCtx)) {
+          return prev;
+        }
+        return nextCtx;
+      });
     },
     [pathway]
   );
 
+  const contextValue = useMemo<PrepFordAiContextValue>(
+    () => ({
+      pathway,
+      isOpen,
+      openAi,
+      closeAi,
+      toggleAi,
+      pageContext,
+      setPageContext,
+      pendingPrompt,
+      clearPendingPrompt,
+    }),
+    [pathway, isOpen, openAi, closeAi, toggleAi, pageContext, setPageContext, pendingPrompt, clearPendingPrompt]
+  );
+
   return (
-    <PrepFordAiContext.Provider
-      value={{
-        pathway,
-        isOpen,
-        openAi,
-        closeAi,
-        toggleAi,
-        pageContext,
-        setPageContext,
-        pendingPrompt,
-        clearPendingPrompt,
-      }}
-    >
+    <PrepFordAiContext.Provider value={contextValue}>
       {children}
     </PrepFordAiContext.Provider>
   );
