@@ -1,6 +1,7 @@
 import { chromium, type Browser, type Page } from "playwright-core";
 import fs from "node:fs";
 import path from "node:path";
+import { resolveQaIdentityCredentials } from "./qa/qa-config";
 
 const BASE_URL = (process.env.PREPFORD_QA_BASE_URL || "http://127.0.0.1:3000").replace(/\/+$/, "");
 
@@ -402,31 +403,35 @@ async function runBrowserQa() {
       );
     }
 
-    // ── 7. Authenticated Live-Account Scenarios (Env-Driven) ─────────────────
-    const hasRnCreds =
-      Boolean(process.env.PREPFORD_QA_RN_EMAIL) &&
-      Boolean(process.env.PREPFORD_QA_RN_PASSWORD) &&
-      !String(process.env.PREPFORD_QA_RN_EMAIL).startsWith("<");
-    const hasPnCreds =
-      Boolean(process.env.PREPFORD_QA_PN_EMAIL) &&
-      Boolean(process.env.PREPFORD_QA_PN_PASSWORD) &&
-      !String(process.env.PREPFORD_QA_PN_EMAIL).startsWith("<");
+    // ── 7. Authenticated Live-Account Scenarios (Four-Identity Env-Driven) ───
+    // Legacy aliases PREPFORD_QA_RN_EMAIL / PREPFORD_QA_RN_PASSWORD and
+    // PREPFORD_QA_PN_EMAIL / PREPFORD_QA_PN_PASSWORD are supported via qa-config.ts.
+    const rnFree = resolveQaIdentityCredentials("rn_free").resolution;
+    const rnSub = resolveQaIdentityCredentials("rn_subscribed").resolution;
+    const pnFree = resolveQaIdentityCredentials("pn_free").resolution;
+    const pnSub = resolveQaIdentityCredentials("pn_subscribed").resolution;
 
-    if (!hasRnCreds) {
-      record(
-        "AUTH-RN-01",
-        "Authenticated live NCLEX-RN learner journey",
-        "UNEXECUTED",
-        "PREPFORD_QA_RN_EMAIL / PREPFORD_QA_RN_PASSWORD not supplied in environment"
-      );
-    }
-    if (!hasPnCreds) {
-      record(
-        "AUTH-PN-01",
-        "Authenticated live NCLEX-PN learner journey",
-        "UNEXECUTED",
-        "PREPFORD_QA_PN_EMAIL / PREPFORD_QA_PN_PASSWORD not supplied in environment"
-      );
+    for (const [checkId, res] of [
+      ["AUTH-RN-FREE-01", rnFree],
+      ["AUTH-RN-SUB-01", rnSub],
+      ["AUTH-PN-FREE-01", pnFree],
+      ["AUTH-PN-SUB-01", pnSub],
+    ] as const) {
+      if (!res.configured) {
+        record(
+          checkId,
+          `Authenticated live ${res.label} (${res.pathway}) learner journey`,
+          "UNEXECUTED",
+          `Missing or invalid environment variable(s): ${res.missingVars.join(", ") || res.errors.join("; ")}`
+        );
+      } else {
+        record(
+          checkId,
+          `Authenticated live ${res.label} (${res.pathway}) learner journey`,
+          "UNEXECUTED",
+          "Credentials configured; execute `npm run qa:auth` for full authenticated E2E acceptance"
+        );
+      }
     }
 
     // ── 8. Runtime Error Summary ─────────────────────────────────────────────
