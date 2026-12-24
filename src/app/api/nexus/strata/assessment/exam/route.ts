@@ -369,16 +369,49 @@ export async function GET(req: NextRequest) {
   }
 
   if (fetchtype === "nominal") {
-    const requestedPathway = url.searchParams.get("pathway") ?? rawIdentifier;
-    if (requestedPathway && !isAllowedNclexIdentifier(requestedPathway)) {
+    const pathwayParam = url.searchParams.get("pathway");
+    const strataLevel = (url.searchParams.get("dynamicLearningStrataName") ?? "").trim().toLowerCase();
+    const isChildStrataLookup =
+      strataLevel === "course" ||
+      strataLevel === "subject" ||
+      strataLevel === "unit" ||
+      strataLevel === "lesson" ||
+      strataLevel === "topic" ||
+      strataLevel === "concept" ||
+      strataLevel === "fact";
+
+    if (pathwayParam && !isAllowedNclexIdentifier(pathwayParam)) {
       return NextResponse.json(
         { error: "Unsupported or unauthorized programme identifier. Only NCLEX-RN and NCLEX-PN are supported." },
         { status: 400 }
       );
     }
-    const resolvedPathway = requestedPathway
+
+    if (!pathwayParam && !isChildStrataLookup && rawIdentifier && !isAllowedNclexIdentifier(rawIdentifier)) {
+      return NextResponse.json(
+        { error: "Unsupported or unauthorized programme identifier. Only NCLEX-RN and NCLEX-PN are supported." },
+        { status: 400 }
+      );
+    }
+
+    if (isChildStrataLookup && (!rawIdentifier || !rawIdentifier.trim())) {
+      return NextResponse.json(
+        { error: "A valid learning strata identifier is required for nominal exam lookup." },
+        { status: 400 }
+      );
+    }
+
+    const requestedPathway = pathwayParam ?? (!isChildStrataLookup ? rawIdentifier : null);
+    let resolvedPathway = requestedPathway
       ? resolveNclexPathway(requestedPathway, "assessment")
       : null;
+
+    if (!resolvedPathway) {
+      const sessionCheck = await verifyLearnerSession(req).catch(() => null);
+      if (sessionCheck?.authenticated && sessionCheck.learner?.pathway) {
+        resolvedPathway = sessionCheck.learner.pathway;
+      }
+    }
 
     return forwardToBackend(
       req,

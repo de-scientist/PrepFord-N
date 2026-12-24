@@ -3,6 +3,7 @@
 import { sanitizeExamHtml } from "@/lib/security/sanitizeExamHtml";
 
 import { useState } from "react";
+import { devLog } from "@/lib/utils/devLog";
 import ImageViewer from "./ImageViewer";
 import Image from "next/image";
 import type {
@@ -249,7 +250,7 @@ const broadcastAction = (questionId: number, kind: "star" | "pin" | "bookmark" |
 export function QuestionToolbar({ q, mode, examId, examGuidId, sectionId, sectionGuidId }: Props) {
 
     const m = (mode ?? "").toLowerCase().trim();
-    console.log("🧪 QuestionToolbar mode received:", mode, "→ normalized:", m);
+    devLog("[QuestionToolbar] mode received:", mode, "normalized:", m);
 
     const canShowHint = m === "practice" || m === "test" || m === "tutor";
     const canShowCorrectAnswer = m === "practice" || m === "review" || m === "tutor";
