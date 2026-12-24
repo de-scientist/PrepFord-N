@@ -23,10 +23,20 @@ const VIEWPORTS = [
   { name: "Wide Desktop", width: 1920, height: 1080 },
 ] as const;
 
+export type BrowserFailureClass =
+  | "NONE"
+  | "APPLICATION_DEFECT"
+  | "AUTHENTICATION_FAILURE"
+  | "CONFIGURATION_FAILURE"
+  | "BACKEND_AVAILABILITY_FAILURE"
+  | "BROWSER_INFRASTRUCTURE_FAILURE"
+  | "TEST_ASSERTION_FAILURE";
+
 interface CheckResult {
   id: string;
   title: string;
   status: "PASS" | "FAIL" | "UNEXECUTED";
+  failureClass: BrowserFailureClass;
   detail: string;
 }
 
@@ -36,10 +46,88 @@ const pageErrors: string[] = [];
 const server5xxErrors: string[] = [];
 const phaseDHttpsGuardErrors: string[] = [];
 
-function record(id: string, title: string, status: CheckResult["status"], detail: string) {
-  results.push({ id, title, status, detail });
+function record(
+  id: string,
+  title: string,
+  status: CheckResult["status"],
+  detail: string,
+  failureClass: BrowserFailureClass = status === "PASS" ? "NONE" : "TEST_ASSERTION_FAILURE"
+) {
+  results.push({ id, title, status, failureClass, detail });
   const icon = status === "PASS" ? "PASS" : status === "FAIL" ? "FAIL" : "SKIP";
-  console.log(`[${icon}] ${id}: ${title} — ${detail}`);
+  const classTag = failureClass !== "NONE" ? ` [${failureClass}]` : "";
+  console.log(`[${icon}] ${id}${classTag}: ${title} — ${detail}`);
+}
+
+async function captureFailureScreenshot(page: Page, label: string): Promise<string | null> {
+  try {
+    const dir = path.join(process.cwd(), ".tmp-qa", "screenshots");
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    const safeName = label.replace(/[^a-z0-9_-]+/gi, "_");
+    const filePath = path.join(dir, `${safeName}.png`);
+    await page.screenshot({ path: filePath, fullPage: false });
+    return filePath;
+  } catch {
+    return null;
+  }
+}
+
+async function navigateAndWaitForPathway(
+  page: Page,
+  route: string,
+  expectedPathway: "NCLEX_RN" | "NCLEX_PN",
+  label: string
+): Promise<{ ok: boolean; failureClass: BrowserFailureClass; detail: string }> {
+  const res = await page.goto(`${BASE_URL}${route}`, {
+    waitUntil: "domcontentloaded",
+    timeout: 30000,
+  });
+  const status = res?.status() ?? 0;
+  const finalUrl = page.url();
+
+  if (finalUrl.includes("/auth/login")) {
+    await captureFailureScreenshot(page, `${label}-auth-redirect`);
+    return {
+      ok: false,
+      failureClass: "AUTHENTICATION_FAILURE",
+      detail: `Redirected to login (${finalUrl}) instead of rendering ${route}`,
+    };
+  }
+
+  if (status >= 500) {
+    await captureFailureScreenshot(page, `${label}-http-${status}`);
+    return {
+      ok: false,
+      failureClass: "APPLICATION_DEFECT",
+      detail: `Route ${route} returned HTTP ${status}`,
+    };
+  }
+
+  if (status >= 400) {
+    await captureFailureScreenshot(page, `${label}-http-${status}`);
+    return {
+      ok: false,
+      failureClass: "CONFIGURATION_FAILURE",
+      detail: `Route ${route} returned HTTP ${status}`,
+    };
+  }
+
+  try {
+    await page.waitForSelector(`[data-pathway="${expectedPathway}"]`, { timeout: 15000 });
+    return { ok: true, failureClass: "NONE", detail: `HTTP ${status} at ${finalUrl}` };
+  } catch (err) {
+    const shot = await captureFailureScreenshot(page, `${label}-timeout`);
+    const h1Text = await page
+      .locator("h1")
+      .first()
+      .innerText()
+      .catch(() => "(no h1)");
+    return {
+      ok: false,
+      failureClass: "APPLICATION_DEFECT",
+      detail: `Timed out waiting for [data-pathway="${expectedPathway}"] on ${finalUrl} (HTTP ${status}, h1="${h1Text}"${shot ? `, screenshot=${shot}` : ""}): ${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
 }
 
 function findBrowserExecutable(): string {
@@ -176,66 +264,109 @@ async function runBrowserQa() {
       );
     }
 
-    // ── 2. NCLEX-RN Dashboard Clinical Differentiation & Modals ──────────────
+    // ── 2. NCLEX-RN Dashboard Clinical Differentiation & Modes ───────────────
     {
       const page = await context.newPage();
       attachListeners(page, "nclex-rn");
-      await page.goto(`${BASE_URL}/dashboards/nclex-rn`, { waitUntil: "domcontentloaded" });
-      await page.waitForSelector('[data-pathway="NCLEX_RN"]', { timeout: 15000 });
+      const nav = await navigateAndWaitForPathway(page, "/dashboards/nclex-rn", "NCLEX_RN", "nclex-rn");
+      if (!nav.ok) {
+        record(
+          "RN-DASH-01",
+          "RN Dashboard renders distinct RN clinical identity, 6-step NCJMM & RN Client Needs",
+          "FAIL",
+          nav.detail,
+          nav.failureClass
+        );
+        record(
+          "RN-DASH-02",
+          "RN Dashboard distinguishes unavailable data from 0%",
+          "FAIL",
+          "Skipped due to RN dashboard navigation failure",
+          nav.failureClass
+        );
+        record(
+          "RN-CAT-01",
+          "RN Dashboard exposes CAT, RAT & StandAlone assessment mode launchers",
+          "FAIL",
+          "Skipped due to RN dashboard navigation failure",
+          nav.failureClass
+        );
+        record(
+          "RN-WEAK-01",
+          "RN Dashboard renders Priority Study Focus and Client Needs exploration link",
+          "FAIL",
+          "Skipped due to RN dashboard navigation failure",
+          nav.failureClass
+        );
+      } else {
+        const bodyText = (await page.locator('[data-pathway="NCLEX_RN"]').textContent()) ?? "";
+        const hasRnIdentity =
+          bodyText.includes("NCLEX-RN") &&
+          bodyText.includes("Recognize Cues") &&
+          bodyText.includes("MOC") &&
+          bodyText.includes("PHA") &&
+          !bodyText.includes("Coordinated Care") &&
+          !bodyText.includes("Focused Data Collection");
 
-      const bodyText = await page.locator('[data-pathway="NCLEX_RN"]').innerText();
-      const hasRnIdentity =
-        bodyText.includes("NCLEX-RN") &&
-        bodyText.includes("Management of Care") &&
-        bodyText.includes("Pharmacological and Parenteral Therapies") &&
-        bodyText.includes("Recognize Cues") &&
-        !bodyText.includes("Coordinated Care");
+        record(
+          "RN-DASH-01",
+          "RN Dashboard renders distinct RN clinical identity, 6-step NCJMM & RN Client Needs",
+          hasRnIdentity ? "PASS" : "FAIL",
+          hasRnIdentity
+            ? "Verified NCLEX-RN pathway, 6-step NCJMM (Recognize Cues), MOC/PHA Client Needs, zero PN leakage"
+            : "Missing expected RN clinical markers or detected PN leakage"
+        );
 
-      record(
-        "RN-DASH-01",
-        "RN Dashboard renders distinct RN clinical identity, 6-step NCJMM & RN Client Needs",
-        hasRnIdentity ? "PASS" : "FAIL",
-        hasRnIdentity
-          ? "Verified NCLEX-RN badge, MOC, PHA, NCJMM steps, zero PN leakage"
-          : "Missing expected RN clinical markers or detected PN marker"
-      );
+        const hasHonestReadiness =
+          bodyText.includes("Not Assessed") &&
+          bodyText.includes("Not yet assessed") &&
+          bodyText.includes("Complete a RAT to compute tier");
+        record(
+          "RN-DASH-02",
+          "RN Dashboard distinguishes unavailable data from 0%",
+          hasHonestReadiness ? "PASS" : "FAIL",
+          hasHonestReadiness
+            ? "Shows 'Not Assessed', 'Not yet assessed', and 'Complete a RAT to compute tier'"
+            : "Expected unavailable-state labels not found"
+        );
 
-      const hasHonestReadiness =
-        bodyText.includes("No Readiness Data Yet") && bodyText.includes("Not yet assessed");
-      record(
-        "RN-DASH-02",
-        "RN Dashboard distinguishes unavailable data from 0%",
-        hasHonestReadiness ? "PASS" : "FAIL",
-        hasHonestReadiness
-          ? "Shows 'No Readiness Data Yet' and 'Not yet assessed'"
-          : "Expected unavailable-state labels not found"
-      );
+        const catHref = await page
+          .getByRole("link", { name: /Launch CAT/i })
+          .getAttribute("href");
+        const ratHref = await page
+          .getByRole("link", { name: /Start RAT/i })
+          .getAttribute("href");
+        const standaloneHref = await page
+          .getByRole("link", { name: /StandAlone Test/i })
+          .getAttribute("href");
+        const modesOk =
+          catHref === "/dashboards/nclex-rn/vista/assessment/cat" &&
+          ratHref === "/dashboards/nclex-rn/vista/assessment/rat" &&
+          standaloneHref === "/dashboards/nclex-rn/vista/assessment/standalone";
+        record(
+          "RN-CAT-01",
+          "RN Dashboard exposes CAT, RAT & StandAlone assessment mode launchers",
+          modesOk ? "PASS" : "FAIL",
+          modesOk
+            ? "Verified CAT, RAT, and StandAlone RN workspace links"
+            : `Unexpected launcher hrefs: cat=${catHref}, rat=${ratHref}, standalone=${standaloneHref}`
+        );
 
-      // Test CAT modal honest pending-backend state & Escape/Close
-      await page.getByRole("button", { name: /CAT Simulation/i }).click();
-      const catDialog = page.getByRole("dialog", { name: /CAT Simulation Status/i });
-      const catVisible = await catDialog.isVisible();
-      const catText = catVisible ? await catDialog.innerText() : "";
-      const catHonest = catVisible && catText.includes("Backend Pending");
-      await page.getByRole("button", { name: /^Close$/i }).click();
-      record(
-        "RN-CAT-01",
-        "RN CAT launcher displays honest Backend Pending status and closes cleanly",
-        catHonest ? "PASS" : "FAIL",
-        catHonest ? "Verified pending-backend CAT dialog" : "CAT dialog missing or inaccurate"
-      );
-
-      // Test Weak Areas modal
-      await page.getByRole("button", { name: /Weak Areas/i }).click();
-      const weakDialog = page.getByRole("dialog", { name: /NCLEX-RN Weak Subjects/i });
-      const weakVisible = await weakDialog.isVisible();
-      await page.getByRole("button", { name: /Close weak subjects dialog/i }).click();
-      record(
-        "RN-WEAK-01",
-        "RN Weak Areas modal opens and closes with accessible label",
-        weakVisible ? "PASS" : "FAIL",
-        weakVisible ? "Verified Weak Subjects dialog" : "Dialog did not open"
-      );
+        const hasFocusHeading = bodyText.includes("Priority Study Focus");
+        const clientNeedsHref = await page
+          .getByRole("link", { name: /Explore All 8/i })
+          .getAttribute("href");
+        const focusOk =
+          hasFocusHeading && clientNeedsHref === "/dashboards/nclex-rn/vista/client-needs";
+        record(
+          "RN-WEAK-01",
+          "RN Dashboard renders Priority Study Focus and Client Needs exploration link",
+          focusOk ? "PASS" : "FAIL",
+          focusOk
+            ? "Verified Priority Study Focus section and Explore All 8 Client Needs link"
+            : `Priority Study Focus or Client Needs link mismatch (href=${clientNeedsHref})`
+        );
+      }
 
       await page.close();
     }
@@ -244,34 +375,64 @@ async function runBrowserQa() {
     {
       const page = await context.newPage();
       attachListeners(page, "nclex-pn");
-      await page.goto(`${BASE_URL}/dashboards/nclex-pn`, { waitUntil: "domcontentloaded" });
-      await page.waitForSelector('[data-pathway="NCLEX_PN"]', { timeout: 15000 });
+      const nav = await navigateAndWaitForPathway(page, "/dashboards/nclex-pn", "NCLEX_PN", "nclex-pn");
+      if (!nav.ok) {
+        record(
+          "PN-DASH-01",
+          "PN Dashboard renders distinct PN clinical identity, 4-step PN cycle & PN Client Needs",
+          "FAIL",
+          nav.detail,
+          nav.failureClass
+        );
+        record(
+          "PN-PARITY-01",
+          "PN Dashboard exposes CAT, RAT & StandAlone launcher parity",
+          "FAIL",
+          "Skipped due to PN dashboard navigation failure",
+          nav.failureClass
+        );
+      } else {
+        const bodyText = (await page.locator('[data-pathway="NCLEX_PN"]').textContent()) ?? "";
+        const hasPnIdentity =
+          bodyText.includes("NCLEX-PN") &&
+          bodyText.includes("Focused Data Collection") &&
+          bodyText.includes("COC") &&
+          bodyText.includes("PHT") &&
+          !bodyText.includes("Recognize Cues") &&
+          !bodyText.includes("Management of Care") &&
+          !bodyText.includes("Pharmacological and Parenteral Therapies");
 
-      const bodyText = await page.locator('[data-pathway="NCLEX_PN"]').innerText();
-      const hasPnIdentity =
-        bodyText.includes("NCLEX-PN") &&
-        bodyText.includes("Coordinated Care") &&
-        bodyText.includes("Pharmacological Therapies") &&
-        bodyText.includes("Focused Data Collection") &&
-        !bodyText.includes("Management of Care") &&
-        !bodyText.includes("Pharmacological and Parenteral Therapies");
+        record(
+          "PN-DASH-01",
+          "PN Dashboard renders distinct PN clinical identity, 4-step PN cycle & PN Client Needs",
+          hasPnIdentity ? "PASS" : "FAIL",
+          hasPnIdentity
+            ? "Verified NCLEX-PN pathway, 4-step PN cycle (Focused Data Collection), COC/PHT, zero RN leakage"
+            : "Missing expected PN clinical markers or detected RN leakage"
+        );
 
-      record(
-        "PN-DASH-01",
-        "PN Dashboard renders distinct PN clinical identity, 4-step PN cycle & PN Client Needs",
-        hasPnIdentity ? "PASS" : "FAIL",
-        hasPnIdentity
-          ? "Verified NCLEX-PN badge, COC, PHT, 4-step PN cycle, zero RN leakage"
-          : "Missing expected PN clinical markers or detected RN leakage"
-      );
-
-      const hasDiyButton = await page.getByRole("button", { name: /DIY Custom Test/i }).isVisible();
-      record(
-        "PN-PARITY-01",
-        "PN Dashboard exposes DIY Custom Test launcher parity",
-        hasDiyButton ? "PASS" : "FAIL",
-        hasDiyButton ? "DIY Custom Test launcher visible on PN" : "DIY button missing on PN"
-      );
+        const catHref = await page
+          .getByRole("link", { name: /Launch CAT/i })
+          .getAttribute("href");
+        const ratHref = await page
+          .getByRole("link", { name: /Start RAT/i })
+          .getAttribute("href");
+        const standaloneHref = await page
+          .getByRole("link", { name: /StandAlone Test/i })
+          .getAttribute("href");
+        const pnParityOk =
+          catHref === "/dashboards/nclex-pn/vista/assessment/cat" &&
+          ratHref === "/dashboards/nclex-pn/vista/assessment/rat" &&
+          standaloneHref === "/dashboards/nclex-pn/vista/assessment/standalone";
+        record(
+          "PN-PARITY-01",
+          "PN Dashboard exposes CAT, RAT & StandAlone launcher parity",
+          pnParityOk ? "PASS" : "FAIL",
+          pnParityOk
+            ? "Verified CAT, RAT, and StandAlone PN workspace links"
+            : `Unexpected PN launcher hrefs: cat=${catHref}, rat=${ratHref}, standalone=${standaloneHref}`
+        );
+      }
 
       await page.close();
     }
@@ -280,66 +441,114 @@ async function runBrowserQa() {
     for (const slug of ["nclex-rn", "nclex-pn"] as const) {
       const page = await context.newPage();
       attachListeners(page, `${slug}-study-hub`);
-      await page.goto(`${BASE_URL}/dashboards/${slug}/vista/study/hub`, {
-        waitUntil: "domcontentloaded",
-      });
-      const expectedPathway = slug === "nclex-rn" ? "NCLEX_RN" : "NCLEX_PN";
-      await page.waitForSelector(`[data-pathway="${expectedPathway}"]`, { timeout: 15000 });
+      try {
+        const res = await page.goto(`${BASE_URL}/dashboards/${slug}/vista/study/hub`, {
+          waitUntil: "domcontentloaded",
+          timeout: 30000,
+        });
+        const status = res?.status() ?? 0;
+        const expectedLabel = slug === "nclex-rn" ? "NCLEX-RN" : "NCLEX-PN";
+        const otherLabel = slug === "nclex-rn" ? "NCLEX-PN" : "NCLEX-RN";
 
-      const text = await page.locator(`[data-pathway="${expectedPathway}"]`).innerText();
-      const lowerText = text.toLowerCase();
-      const hasGuides =
-        lowerText.includes("curated study guides") &&
-        lowerText.includes("clinical key takeaways");
+        await page.getByRole("heading", { name: /Study Library & Clinical Guides/i }).waitFor({
+          state: "visible",
+          timeout: 15000,
+        });
 
-      // Switch to Protected Documents tab and confirm honest unauth message
-      await page.getByRole("button", { name: /Protected Documents/i }).click();
-      const docTabText = await page.locator(`[data-pathway="${expectedPathway}"]`).innerText();
-      const hasProtectedMsg =
-        docTabText.includes("Protected Documents Unavailable") ||
-        docTabText.includes("No backend documents published");
+        const text = (await page.locator("main").textContent()) ?? "";
+        const hasPathwayHeader = text.includes(`${expectedLabel} Curriculum Hierarchy`);
+        const hasNoPathwayLeakage = !text.includes(`${otherLabel} Curriculum Hierarchy`);
+        const hasFilterControls =
+          text.includes("All Courses") && text.includes("All Subjects") && text.includes("High-Yield Only");
+        const hasHonestUnauthEmptyOrGuides =
+          text.includes("No matching study resources") || text.includes("Learning Objectives");
 
-      record(
-        `${slug.toUpperCase()}-HUB-01`,
-        `${slug.toUpperCase()} Study Hub renders curated guides and protected document tab`,
-        hasGuides && hasProtectedMsg ? "PASS" : "FAIL",
-        `guides=${hasGuides}, protectedTabHonest=${hasProtectedMsg}`
-      );
-      await page.close();
+        const ok =
+          status === 200 &&
+          hasPathwayHeader &&
+          hasNoPathwayLeakage &&
+          hasFilterControls &&
+          hasHonestUnauthEmptyOrGuides;
+
+        record(
+          `${slug.toUpperCase()}-HUB-01`,
+          `${slug.toUpperCase()} Study Hub renders pathway-scoped library and honest unauth state`,
+          ok ? "PASS" : "FAIL",
+          `status=${status}, pathwayHeader=${hasPathwayHeader}, noLeak=${hasNoPathwayLeakage}, filters=${hasFilterControls}, state=${hasHonestUnauthEmptyOrGuides}`,
+          ok ? "NONE" : "TEST_ASSERTION_FAILURE"
+        );
+      } catch (err) {
+        await captureFailureScreenshot(page, `${slug}-study-hub-error`);
+        record(
+          `${slug.toUpperCase()}-HUB-01`,
+          `${slug.toUpperCase()} Study Hub renders pathway-scoped library and honest unauth state`,
+          "FAIL",
+          err instanceof Error ? err.message : String(err),
+          "APPLICATION_DEFECT"
+        );
+      } finally {
+        await page.close();
+      }
     }
 
-    // ── 5. SM-2 Flashcards Interactive Flow (RN & PN) ────────────────────────
+    // ── 5. SM-2 Flashcards Interactive / Unauth Fail-Closed Flow (RN & PN) ────
     for (const slug of ["nclex-rn", "nclex-pn"] as const) {
       const page = await context.newPage();
       attachListeners(page, `${slug}-flashcards`);
-      await page.goto(`${BASE_URL}/dashboards/${slug}/vista/study/flashcards`, {
-        waitUntil: "domcontentloaded",
-      });
-      const expectedPathway = slug === "nclex-rn" ? "NCLEX_RN" : "NCLEX_PN";
-      await page.waitForSelector(`[data-pathway="${expectedPathway}"]`, { timeout: 15000 });
+      try {
+        const res = await page.goto(`${BASE_URL}/dashboards/${slug}/vista/study/flashcards`, {
+          waitUntil: "domcontentloaded",
+          timeout: 30000,
+        });
+        const status = res?.status() ?? 0;
+        const expectedLabel = slug === "nclex-rn" ? "NCLEX-RN" : "NCLEX-PN";
 
-      const goodBtn = page.getByRole("button", { name: /Good/i });
-      const disabledBeforeReveal = await goodBtn.isDisabled();
+        await page.getByRole("heading", { name: new RegExp(`${expectedLabel} Flashcard Studio`, "i") }).waitFor({
+          state: "visible",
+          timeout: 15000,
+        });
 
-      await page.getByRole("button", { name: /Reveal Answer/i }).click();
-      const enabledAfterReveal = !(await goodBtn.isDisabled());
+        const mainText = (await page.locator("main").textContent()) ?? "";
+        const isUnauthEmpty = mainText.includes("No Flashcard Decks Available");
 
-      await goodBtn.click();
-      const afterText = await page.locator(`[data-pathway="${expectedPathway}"]`).innerText();
-      const hasReviewedCount = afterText.includes("Reviewed: 1");
-      const hasHonestNotice =
-        afterText.includes("In-Session SM-2 Mode") &&
-        afterText.includes("Session-only until backend persistence is enabled");
+        if (isUnauthEmpty) {
+          const hasHonestScope = mainText.includes(`No ${expectedLabel} flashcard decks were returned`);
+          record(
+            `${slug.toUpperCase()}-FC-01`,
+            `${slug.toUpperCase()} SM-2 Flashcards fail closed with honest empty state when unauthenticated`,
+            status === 200 && hasHonestScope ? "PASS" : "FAIL",
+            `status=${status}, honestEmpty=${hasHonestScope}`,
+            status === 200 && hasHonestScope ? "NONE" : "TEST_ASSERTION_FAILURE"
+          );
+        } else {
+          const goodBtn = page.getByRole("button", { name: /^Good$/i });
+          const hiddenBeforeReveal = !(await goodBtn.isVisible().catch(() => false));
+          await page.getByRole("button", { name: /Reveal Answer/i }).click();
+          const visibleAfterReveal = await goodBtn.isVisible().catch(() => false);
+          await goodBtn.click();
+          const afterText = (await page.locator("main").textContent()) ?? "";
+          const hasReviewedCount = afterText.includes("Reviewed this session: 1");
 
-      record(
-        `${slug.toUpperCase()}-FC-01`,
-        `${slug.toUpperCase()} SM-2 Flashcards enforce reveal-before-rate and honest persistence disclosure`,
-        disabledBeforeReveal && enabledAfterReveal && hasReviewedCount && hasHonestNotice
-          ? "PASS"
-          : "FAIL",
-        `disabledBefore=${disabledBeforeReveal}, enabledAfter=${enabledAfterReveal}, reviewedUpdated=${hasReviewedCount}, honestNotice=${hasHonestNotice}`
-      );
-      await page.close();
+          record(
+            `${slug.toUpperCase()}-FC-01`,
+            `${slug.toUpperCase()} SM-2 Flashcards enforce reveal-before-rate and session counter`,
+            hiddenBeforeReveal && visibleAfterReveal && hasReviewedCount ? "PASS" : "FAIL",
+            `hiddenBefore=${hiddenBeforeReveal}, visibleAfter=${visibleAfterReveal}, reviewedUpdated=${hasReviewedCount}`,
+            hiddenBeforeReveal && visibleAfterReveal && hasReviewedCount ? "NONE" : "TEST_ASSERTION_FAILURE"
+          );
+        }
+      } catch (err) {
+        await captureFailureScreenshot(page, `${slug}-flashcards-error`);
+        record(
+          `${slug.toUpperCase()}-FC-01`,
+          `${slug.toUpperCase()} SM-2 Flashcards flow`,
+          "FAIL",
+          err instanceof Error ? err.message : String(err),
+          "APPLICATION_DEFECT"
+        );
+      } finally {
+        await page.close();
+      }
     }
 
     // ── 6. Responsive Viewport & Accessibility Checks (All 5 Viewports) ──────
@@ -360,35 +569,43 @@ async function runBrowserQa() {
       for (const route of qaRoutes) {
         const page = await vpContext.newPage();
         attachListeners(page, `${vp.name}:${route}`);
-        await page.goto(`${BASE_URL}${route}`, { waitUntil: "domcontentloaded" });
-        await page.waitForSelector("[data-pathway]", { timeout: 15000 });
-        await page.waitForTimeout(300);
+        try {
+          await page.goto(`${BASE_URL}${route}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+          await page.waitForSelector("main h1", { timeout: 15000 });
+          await page.evaluate(
+            () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+          );
 
-        const metrics = await page.evaluate(() => {
-          const docOverflow = document.documentElement.scrollWidth - window.innerWidth;
-          const h1Count = document.querySelectorAll("h1").length;
-          const mainCount = document.querySelectorAll("main").length;
-          const unlabeledButtons = Array.from(document.querySelectorAll("button")).filter((btn) => {
-            const text = (btn.textContent || "").trim();
-            const aria = btn.getAttribute("aria-label") || btn.getAttribute("title") || "";
-            return !text && !aria;
-          }).length;
-          return { docOverflow, h1Count, mainCount, unlabeledButtons };
-        });
+          const metrics = await page.evaluate(() => {
+            const docOverflow = document.documentElement.scrollWidth - window.innerWidth;
+            const h1Count = document.querySelectorAll("h1").length;
+            const mainCount = document.querySelectorAll("main").length;
+            const unlabeledButtons = Array.from(document.querySelectorAll("button")).filter((btn) => {
+              const text = (btn.textContent || "").trim();
+              const aria = btn.getAttribute("aria-label") || btn.getAttribute("title") || "";
+              return !text && !aria;
+            }).length;
+            return { docOverflow, h1Count, mainCount, unlabeledButtons };
+          });
 
-        if (metrics.docOverflow > 2) {
-          overflowIssues.push(`${route} (+${metrics.docOverflow}px)`);
+          if (metrics.docOverflow > 2) {
+            overflowIssues.push(`${route} (+${metrics.docOverflow}px)`);
+          }
+          if (metrics.h1Count < 1) {
+            a11yIssues.push(`${route} missing <h1>`);
+          }
+          if (metrics.mainCount !== 1) {
+            a11yIssues.push(`${route} has ${metrics.mainCount} <main> landmarks (expected 1)`);
+          }
+          if (metrics.unlabeledButtons > 0) {
+            a11yIssues.push(`${route} has ${metrics.unlabeledButtons} unlabeled button(s)`);
+          }
+        } catch (err) {
+          await captureFailureScreenshot(page, `${vp.name}-${route}`);
+          a11yIssues.push(`${route} failed to render: ${err instanceof Error ? err.message : String(err)}`);
+        } finally {
+          await page.close();
         }
-        if (metrics.h1Count < 1) {
-          a11yIssues.push(`${route} missing <h1>`);
-        }
-        if (metrics.mainCount !== 1) {
-          a11yIssues.push(`${route} has ${metrics.mainCount} <main> landmarks (expected 1)`);
-        }
-        if (metrics.unlabeledButtons > 0) {
-          a11yIssues.push(`${route} has ${metrics.unlabeledButtons} unlabeled button(s)`);
-        }
-        await page.close();
       }
 
       await vpContext.close();
@@ -422,14 +639,16 @@ async function runBrowserQa() {
           checkId,
           `Authenticated live ${res.label} (${res.pathway}) learner journey`,
           "UNEXECUTED",
-          `Missing or invalid environment variable(s): ${res.missingVars.join(", ") || res.errors.join("; ")}`
+          `Missing or invalid environment variable(s): ${res.missingVars.join(", ") || res.errors.join("; ")}`,
+          "CONFIGURATION_FAILURE"
         );
       } else {
         record(
           checkId,
           `Authenticated live ${res.label} (${res.pathway}) learner journey`,
           "UNEXECUTED",
-          "Credentials configured; execute `npm run qa:auth` for full authenticated E2E acceptance"
+          "Credentials configured; execute `npm run qa:auth` for full authenticated E2E acceptance",
+          "NONE"
         );
       }
     }
