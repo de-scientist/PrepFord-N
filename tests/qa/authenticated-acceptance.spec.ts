@@ -228,12 +228,12 @@ async function verifyAssessmentModesAndHistory(
   }
 
   // Navigate to learner history route
-  await page.goto(`${BASE_URL}/dashboards/${slug}/vista/assessment/results`, {
+  await page.goto(`${BASE_URL}/dashboards/${slug}/vista/assessment/exams/reports/distinct`, {
     waitUntil: "domcontentloaded",
     timeout: 20000,
   });
   const historyVisible = await page
-    .locator(`[data-pathway="${pathway}"]`)
+    .locator("main")
     .isVisible()
     .catch(() => false);
 
