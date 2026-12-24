@@ -57,6 +57,7 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
   const base = `/dashboards/${pathwaySlug}`;
 
   const [loading, setLoading] = useState(true);
+  const [catalogueLoading, setCatalogueLoading] = useState(true);
   const [providerError, setProviderError] = useState<string | null>(null);
   const [user, setUser] = useState<FrontendUserProfile | null>(null);
   const [attempts, setAttempts] = useState<FrontendAssessmentAttempt[]>([]);
@@ -68,15 +69,19 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
 
   const loadData = useCallback(async () => {
     setLoading(true);
+    setCatalogueLoading(true);
     setProviderError(null);
     setCatalogueError(null);
     try {
       const svc = getFrontendDataService();
-      const [u, a, d, r, subjRes, examRes] = await Promise.all([
+      const corePromise = Promise.all([
         svc.getActiveUser().catch(() => null),
         svc.listAttempts(pathway),
         svc.listFlashcardDecks(pathway),
         svc.listStudyResources(pathway),
+      ]);
+
+      const cataloguePromise = Promise.all([
         svc.listSubjects(pathway).then(
           (data) => ({ ok: true as const, data }),
           (err) => ({ ok: false as const, error: err instanceof Error ? err.message : "Unable to load subjects." })
@@ -88,10 +93,15 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
               (err) => ({ ok: false as const, error: err instanceof Error ? err.message : "Unable to load exams." })
             ),
       ]);
+
+      const [u, a, d, r] = await corePromise;
       setUser(u);
       setAttempts(a);
       setDecks(d);
       setResources(r);
+      setLoading(false);
+
+      const [subjRes, examRes] = await cataloguePromise;
       if (subjRes.ok) setSubjects(subjRes.data);
       if (examRes.ok) setBackendExams(examRes.data);
       if (!subjRes.ok || !examRes.ok) {
@@ -106,6 +116,7 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
       );
     } finally {
       setLoading(false);
+      setCatalogueLoading(false);
     }
   }, [pathway]);
 
@@ -227,7 +238,10 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 overflow-x-clip px-4 py-6 sm:px-6">
+    <div
+      data-pathway={pathway}
+      className="mx-auto max-w-7xl space-y-6 overflow-x-clip px-4 py-6 sm:px-6"
+    >
       {providerError && (
         <div
           role="alert"
@@ -354,6 +368,95 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
         />
       </section>
 
+      {/* Continue Learning & Daily Study Overview */}
+      <section aria-label="Continue learning and daily study" className="grid gap-4 lg:grid-cols-2">
+        <div className="flex flex-col justify-between rounded-2xl border border-[#D6E9E3] bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D6E9E3]/80 px-2.5 py-0.5 text-[11px] font-bold text-[#0A6265] dark:bg-teal-950/60 dark:text-teal-300">
+              <Clock className="h-3 w-3" aria-hidden="true" />
+              Continue Learning
+            </span>
+            {attempts[0] ? (
+              <>
+                <h2 className="mt-2.5 text-base font-bold text-[#193B42] dark:text-white">
+                  {attempts[0].title}
+                </h2>
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                  Last {attempts[0].mode.toUpperCase()} attempt · {attempts[0].scorePercent}% ({attempts[0].correctCount}/{attempts[0].totalQuestions} correct) · {new Date(attempts[0].completedAt).toLocaleDateString()}
+                </p>
+              </>
+            ) : subjects[0] ? (
+              <>
+                <h2 className="mt-2.5 text-base font-bold text-[#193B42] dark:text-white">
+                  Start with {subjects[0].title}
+                </h2>
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                  Begin your {profile.shortLabel} preparation by exploring subject topics or launching a focused StandAlone quiz.
+                </p>
+              </>
+            ) : (
+              <>
+                <h2 className="mt-2.5 text-base font-bold text-[#193B42] dark:text-white">
+                  Begin Your {profile.shortLabel} Study Journey
+                </h2>
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                  No completed assessments recorded yet. Start with a subject overview or a focused Tutor Mode session.
+                </p>
+              </>
+            )}
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link
+              href={
+                attempts[0]
+                  ? `${base}/vista/assessment/exams/reports/absolute`
+                  : `${base}/vista/learning/subjects/distinct/overview`
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0A6265] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#193B42]"
+            >
+              {attempts[0] ? "Review Previous Tests" : "Browse Subjects"}
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+            <Link
+              href={`${base}/vista/assessment/standalone`}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-[#F1F6F4] px-3.5 py-2 text-xs font-bold text-[#193B42] transition hover:bg-[#D6E9E3] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            >
+              Quick Practice
+            </Link>
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-between rounded-2xl border border-[#C58B43]/35 bg-[#F5EDE2]/50 p-5 shadow-2xs dark:border-amber-900/40 dark:bg-amber-950/20">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C58B43]/20 px-2.5 py-0.5 text-[11px] font-bold text-[#8A5A1E] dark:bg-amber-900/40 dark:text-amber-200">
+              <Calendar className="h-3 w-3" aria-hidden="true" />
+              Daily Study &amp; Question of the Day
+            </span>
+            <h2 className="mt-2.5 text-base font-bold text-[#193B42] dark:text-white">
+              Stay on Track with Today&apos;s {profile.shortLabel} Plan
+            </h2>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+              Answer today&apos;s deterministic clinical Question of the Day and organize your exam-date study schedule.
+            </p>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link
+              href={`${base}/vista/study/question-of-the-day`}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#193B42] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#0A6265]"
+            >
+              Question of the Day
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+            <Link
+              href={`${base}/vista/study/schedule`}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-[#193B42] transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            >
+              Study Schedule
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* Distinct Assessment Modes Row: CAT, RAT, StandAlone */}
       <section aria-label="Assessment modes" className="grid gap-4 lg:grid-cols-3">
         <div className="flex flex-col justify-between rounded-2xl border border-[#D6E9E3] bg-card p-5 shadow-xs dark:border-slate-800">
@@ -455,7 +558,11 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
               View All ({subjects.length})
             </Link>
           </div>
-          {catalogueError && subjects.length === 0 ? (
+          {catalogueLoading && subjects.length === 0 ? (
+            <p className="mt-3 rounded-xl border border-[#D6E9E3] bg-[#F1F6F4] p-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
+              Loading {profile.displayName} subjects…
+            </p>
+          ) : catalogueError && subjects.length === 0 ? (
             <p className="mt-3 rounded-xl border border-[#C58B43]/40 bg-[#F5EDE2]/70 p-3 text-xs text-[#193B42] dark:border-amber-800/50 dark:bg-amber-950/30 dark:text-amber-200">
               {catalogueError}
             </p>
@@ -767,6 +874,26 @@ export function FrontendDashboardHub({ pathway }: { pathway: NclexPathwayId }) {
               <span className="inline-flex items-center gap-2">
                 <PlaySquare className="h-4 w-4 text-emerald-600" />
                 Clinical Video Lectures
+              </span>
+              <ArrowRight className="h-4 w-4 text-slate-400" />
+            </Link>
+            <Link
+              href={`${base}/vista/study/cheat-sheets`}
+              className="flex items-center justify-between rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
+            >
+              <span className="inline-flex items-center gap-2">
+                <GraduationCap className="h-4 w-4 text-[#0A6265]" />
+                Clinical Cheat Sheets
+              </span>
+              <ArrowRight className="h-4 w-4 text-slate-400" />
+            </Link>
+            <Link
+              href={`${base}/vista/study/case-studies`}
+              className="flex items-center justify-between rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
+            >
+              <span className="inline-flex items-center gap-2">
+                <CreditCard className="h-4 w-4 text-[#C58B43]" />
+                NGN Case Studies &amp; Question Types
               </span>
               <ArrowRight className="h-4 w-4 text-slate-400" />
             </Link>
