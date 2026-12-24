@@ -1,5 +1,6 @@
 // src/app/dashboards/nclex-pn/layout.tsx
 
+import { Suspense } from "react";
 import Footer from "./includes/footer/Footer";
 import DashboardPreloader from "@/components/common/dashboards/elements/DashboardPreloader";
 import { PrepFordWorkspaceNav } from "@/components/dashboards/learner/PrepFordWorkspaceNav";
@@ -35,7 +36,7 @@ export default function DashboardLayout({
               <PrepFordDashboardSidebar pathwaySlug="nclex-pn" />
               <div className="flex min-w-0 flex-1 flex-col">
                 <main className="flex-1 bg-background text-foreground transition-colors duration-300">
-                  {children}
+                  <Suspense fallback={null}>{children}</Suspense>
                 </main>
                 <Footer />
               </div>

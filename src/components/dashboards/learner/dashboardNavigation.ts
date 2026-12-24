@@ -18,6 +18,11 @@ export type DashboardNavIconKey =
   | "notes"
   | "bookmarks"
   | "videos"
+  | "cheat-sheets"
+  | "schedule"
+  | "qotd"
+  | "case-studies"
+  | "question-types"
   | "ai"
   | "community"
   | "support"
@@ -218,6 +223,36 @@ export function getDashboardNavGroups(
           href: `${base}/vista/learning/subjects/distinct/overview`,
           activeMatchPrefixes: [`${base}/vista/learning/subjects`],
           icon: "subjects",
+        },
+        {
+          id: "question-types",
+          label: "Question Types",
+          href: `${base}/vista/study/question-types`,
+          icon: "question-types",
+        },
+        {
+          id: "case-studies",
+          label: "Case Studies",
+          href: `${base}/vista/study/case-studies`,
+          icon: "case-studies",
+        },
+        {
+          id: "qotd",
+          label: "Question of the Day",
+          href: `${base}/vista/study/question-of-the-day`,
+          icon: "qotd",
+        },
+        {
+          id: "schedule",
+          label: "Study Schedule",
+          href: `${base}/vista/study/schedule`,
+          icon: "schedule",
+        },
+        {
+          id: "cheat-sheets",
+          label: "Cheat Sheets",
+          href: `${base}/vista/study/cheat-sheets`,
+          icon: "cheat-sheets",
         },
         {
           id: "flashcards",

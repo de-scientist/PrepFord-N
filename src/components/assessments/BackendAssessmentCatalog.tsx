@@ -3,25 +3,31 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Clock, FileQuestion, Lock, Play, Search, Sparkles } from "lucide-react";
+import { Search } from "lucide-react";
 import type { BackendExamSummary } from "@/lib/learner/backendAssessments";
-import type { PathwaySlug } from "@/lib/frontend-data/types";
+import type { FrontendAssessmentAttempt, PathwaySlug } from "@/lib/frontend-data/types";
 import { EmptyState } from "@/components/ui/state-views";
 import { useExamAccessGuard } from "@/components/common/dashboards/modals/useExamAccessGuard";
 import { FreeAccessBanner } from "@/components/assessments/FreeAccessStatusBanner";
+import { PrepFordAssessmentCard } from "@/components/assessments/PrepFordAssessmentCard";
+import type { AssessmentKind, CanonicalAssessmentMode } from "@/lib/learner/assessmentModes";
 
 export function BackendAssessmentCatalog({
   pathwaySlug,
   pathwayLabel,
   modeLabel,
   launchMode,
+  assessmentKind = "generic",
   exams,
+  attempts = [],
 }: {
   pathwaySlug: PathwaySlug;
   pathwayLabel: string;
   modeLabel: string;
   launchMode: "Exam" | "Practice" | "Tutor";
+  assessmentKind?: AssessmentKind;
   exams: BackendExamSummary[];
+  attempts?: FrontendAssessmentAttempt[];
 }) {
   const router = useRouter();
   const {
@@ -33,6 +39,17 @@ export function BackendAssessmentCatalog({
   } = useExamAccessGuard(pathwaySlug, pathwayLabel);
   const [searchQuery, setSearchQuery] = useState("");
   const [accessFilter, setAccessFilter] = useState<"all" | "free" | "paid">("all");
+
+  const attemptByTitle = useMemo(() => {
+    const map = new Map<string, FrontendAssessmentAttempt>();
+    for (const a of attempts) {
+      const key = a.title.trim().toLowerCase();
+      if (key && !map.has(key)) {
+        map.set(key, a);
+      }
+    }
+    return map;
+  }, [attempts]);
 
   const filteredExams = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -48,6 +65,9 @@ export function BackendAssessmentCatalog({
       );
     });
   }, [exams, searchQuery, accessFilter]);
+
+  const defaultMode: CanonicalAssessmentMode =
+    launchMode === "Exam" ? "Exam" : "Tutor";
 
   if (exams.length === 0) {
     return (
@@ -81,7 +101,10 @@ export function BackendAssessmentCatalog({
       )}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D6E9E3] bg-[#F1F6F4]/70 p-3 dark:border-slate-800 dark:bg-slate-900/60">
         <div className="relative min-w-[220px] flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            aria-hidden="true"
+          />
           <input
             type="search"
             value={searchQuery}
@@ -124,76 +147,41 @@ export function BackendAssessmentCatalog({
           description="Try clearing your search query or switching the access filter."
         />
       ) : (
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {filteredExams.map((exam) => {
-          const isPaid = exam.accessType !== "Free";
-          return (
-            <div
-              key={exam.guidId}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs transition hover:border-[#0A6265]/40 dark:border-slate-800 dark:bg-slate-900"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                      isPaid
-                        ? "bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200"
-                        : "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200"
-                    }`}
-                  >
-                    {isPaid ? <Lock className="h-3 w-3" /> : <Sparkles className="h-3 w-3" />}
-                    {isPaid ? "Subscribed" : "Free Access"}
-                  </span>
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                    {exam.type}
-                  </span>
-                </div>
-
-                <h3 className="mt-3 text-base font-bold text-slate-900 dark:text-white">
-                  {exam.title}
-                </h3>
-                {exam.description && (
-                  <p className="mt-1.5 line-clamp-2 text-xs text-slate-600 dark:text-slate-400">
-                    {exam.description}
-                  </p>
-                )}
-
-                <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
-                  {exam.questionsCount !== null && (
-                    <span className="inline-flex items-center gap-1">
-                      <FileQuestion className="h-3.5 w-3.5" />
-                      {exam.questionsCount} Questions
-                    </span>
-                  )}
-                  {exam.durationMinutes !== null && (
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5" />
-                      {exam.durationMinutes} min
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() =>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredExams.map((exam) => {
+            const isPaid = exam.accessType !== "Free";
+            const matchedAttempt = attemptByTitle.get(exam.title.trim().toLowerCase());
+            return (
+              <PrepFordAssessmentCard
+                key={exam.guidId}
+                id={exam.guidId}
+                title={exam.title}
+                description={exam.description}
+                kind={assessmentKind}
+                typeLabel={exam.type}
+                isPaid={isPaid}
+                questionsCount={exam.questionsCount}
+                durationMinutes={exam.durationMinutes}
+                hasCompletedAttempt={Boolean(matchedAttempt)}
+                attemptSummary={
+                  matchedAttempt
+                    ? `Last attempt: ${matchedAttempt.scorePercent}% (${matchedAttempt.correctCount}/${matchedAttempt.totalQuestions})`
+                    : null
+                }
+                defaultMode={defaultMode}
+                onLaunch={(selectedMode) =>
                   guard(isPaid, () => {
                     router.push(
                       `/web/${pathwaySlug}/vista/exam/generic?mode=${encodeURIComponent(
-                        launchMode
+                        selectedMode
                       )}&identifier=${encodeURIComponent(exam.guidId)}`
                     );
                   })
                 }
-                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0A6265] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#193B42] cursor-pointer"
-              >
-                <Play className="h-3.5 w-3.5" />
-                Launch {modeLabel}
-              </button>
-            </div>
-          );
-        })}
-      </div>
+              />
+            );
+          })}
+        </div>
       )}
     </>
   );

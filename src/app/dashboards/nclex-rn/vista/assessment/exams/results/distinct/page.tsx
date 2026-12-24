@@ -293,7 +293,6 @@ export default function DistinctExamResultsPage() {
   const pathname = usePathname();
 
   const identifier = searchParams.get("identifier");
-  console.log("[LiveExamResultsPage] identifier:", identifier);
 
   const [resultsPage, setResultsPage] = useState(1);
   const [resultsPerPage, setResultsPerPage] = useState(20);

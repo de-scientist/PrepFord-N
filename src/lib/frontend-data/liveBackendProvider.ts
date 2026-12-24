@@ -416,16 +416,30 @@ export class LiveBackendProvider extends LiveBackendUnavailableProvider {
       throw new Error(`Flashcards service returned HTTP ${status}.`);
     }
     const decks = extractArray(data, ["decks", "data"]);
-    return decks.map((d, idx) => ({
-      id: String(d.id ?? `deck-${idx}`),
-      pathway: resolvedPathway,
-      title: String(d.title ?? "Flashcard Deck"),
-      description: String(d.description ?? ""),
-      clientNeedCode: String(d.clientNeedCode ?? "SAFE_CARE"),
-      cards: Array.isArray(d.cards)
-        ? (d.cards as FrontendFlashcardDeck["cards"])
-        : [],
-    }));
+    return decks.map((d, idx) => {
+      const categoryTitle = typeof d.categoryTitle === "string" ? d.categoryTitle : "";
+      const difficulty = typeof d.difficulty === "string" ? d.difficulty : "";
+      const fallbackDesc = [categoryTitle, difficulty].filter(Boolean).join(" · ");
+      const rawCards = Array.isArray(d.cards) ? (d.cards as Record<string, unknown>[]) : [];
+      return {
+        id: String(d.id ?? `deck-${idx}`),
+        pathway: resolvedPathway,
+        title: String(d.title ?? d.name ?? "Flashcard Deck"),
+        description: String(d.description ?? fallbackDesc),
+        clientNeedCode: String(d.clientNeedCode ?? d.categorySlug ?? "SAFE_CARE"),
+        cards: rawCards.map((c, cIdx) => ({
+          id: String(c.id ?? `card-${cIdx}`),
+          deckId: String(c.deckId ?? d.id ?? `deck-${idx}`),
+          front: String(c.front ?? ""),
+          back: String(c.back ?? ""),
+          clientNeedCode: String(c.clientNeedCode ?? d.clientNeedCode ?? d.categorySlug ?? "SAFE_CARE"),
+          easeFactor: Number(c.easeFactor ?? 2.5),
+          intervalDays: Number(c.intervalDays ?? 0),
+          repetitions: Number(c.repetitions ?? c.repetitionCount ?? 0),
+          dueAt: typeof c.dueAt === "string" ? c.dueAt : new Date().toISOString(),
+        })),
+      };
+    });
   }
 
   override async listNotes(): Promise<FrontendStudyNote[]> {

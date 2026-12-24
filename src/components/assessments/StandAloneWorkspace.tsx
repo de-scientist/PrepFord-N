@@ -164,7 +164,9 @@ export function StandAloneWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug 
           pathwayLabel={profile.displayName}
           modeLabel="Practice"
           launchMode="Tutor"
+          assessmentKind="standalone"
           exams={backendExams}
+          attempts={history}
         />
 
         {history.length > 0 && (
