@@ -134,7 +134,9 @@ export function CatWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
           pathwayLabel={profile.displayName}
           modeLabel="CAT"
           launchMode="Exam"
+          assessmentKind="cat"
           exams={backendExams}
+          attempts={history}
         />
 
         {history.length > 0 && (

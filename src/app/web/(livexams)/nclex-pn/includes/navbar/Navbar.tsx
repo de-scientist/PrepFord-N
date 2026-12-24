@@ -13,12 +13,22 @@ import React, { useState, useEffect, useRef } from "react";
 import { Menu, X } from "lucide-react";
 import { APP_NAME } from "@/lib/config/config";
 import { useThemeContext } from "@/lib/contexts/panel/layout/theme/PanelThemeContext";
+import { normalizeAssessmentMode, type CanonicalAssessmentMode } from "@/lib/learner/assessmentModes";
 
 const Navbar: React.FC = () => {
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const [isLightLogoBroken, setIsLightLogoBroken] = useState(false);
   const [isDarkLogoBroken, setIsDarkLogoBroken] = useState(false);
+  const [activeMode, setActiveMode] = useState<CanonicalAssessmentMode | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const raw = new URLSearchParams(window.location.search).get("mode");
+    if (raw) {
+      setActiveMode(normalizeAssessmentMode(raw));
+    }
+  }, []);
 
   const { theme } = useThemeContext();
   const effectiveNavbarTheme =
@@ -96,8 +106,18 @@ const Navbar: React.FC = () => {
               onError={() => setIsDarkLogoBroken(true)}
             />
 
-            {/* App Name */}
-            <span className="text-2xl font-semibold whitespace-nowrap">{APP_NAME}</span>
+            {/* App Name & Pathway/Mode Identity */}
+            <div className="flex items-center gap-2.5">
+              <span className="text-xl font-bold tracking-tight text-[#193B42] dark:text-white whitespace-nowrap">{APP_NAME}</span>
+              <span className="hidden sm:inline-flex items-center rounded-full bg-[#D6E9E3] px-2.5 py-0.5 text-[11px] font-bold text-[#0A6265] dark:bg-teal-950/70 dark:text-teal-300">
+                NCLEX-PN
+              </span>
+              {activeMode && (
+                <span className="hidden md:inline-flex items-center rounded-full bg-[#F5EDE2] px-2.5 py-0.5 text-[11px] font-bold text-[#8A5A1E] dark:bg-amber-900/50 dark:text-amber-200">
+                  {activeMode} Mode
+                </span>
+              )}
+            </div>
           </Link>
 
             {/* LEFT SIDEBAR TOGGLE */}
@@ -138,7 +158,7 @@ const Navbar: React.FC = () => {
                 <input
                   ref={inputRef}
                   type="text"
-                  placeholder="Type and Search ... ?!"
+                  placeholder="Search exam items..."
                   className="h-11 w-full xl:w-[430px] rounded-lg border bg-transparent py-2.5 pl-12 pr-14 text-sm shadow-sm focus:outline-none focus:ring-2"
                 />
               </div>

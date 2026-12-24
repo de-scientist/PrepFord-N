@@ -150,7 +150,9 @@ export function RatWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
           pathwayLabel={profile.displayName}
           modeLabel="RAT"
           launchMode="Exam"
+          assessmentKind="rat"
           exams={backendExams}
+          attempts={history}
         />
 
         {history.length > 0 && (
