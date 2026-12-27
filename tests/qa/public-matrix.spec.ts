@@ -2,6 +2,7 @@ import { chromium, type Browser } from "playwright-core";
 import fs from "node:fs";
 import path from "node:path";
 import { detectBrowserExecutable } from "./qa-preflight";
+import { auditPageImages, type ImageDiagnostic } from "./image-readiness";
 
 const BASE_URL = (
   process.env.PREPFORD_QA_BASE_URL || "http://127.0.0.1:3000"
@@ -34,6 +35,9 @@ interface MatrixCheckResult {
   httpStatus: number;
   overflowPx: number;
   brokenImages: number;
+  brokenImageDetails: ImageDiagnostic[];
+  navigationRetries: number;
+  navigationFailureHistory: string[];
   legacyBrandHits: string[];
   pageErrors: string[];
   detail: string;
@@ -70,20 +74,40 @@ async function runPublicMatrix(): Promise<void> {
           const page = await context.newPage();
           const pageErrors: string[] = [];
           const server5xx: string[] = [];
+          const imageHttpStatuses = new Map<string, number>();
 
           page.on("pageerror", (err) => pageErrors.push(err.message));
           page.on("response", (res) => {
+            if (res.request().resourceType() === "image") {
+              imageHttpStatuses.set(res.url(), res.status());
+            }
             if (res.status() >= 500 && !res.url().endsWith("/favicon.ico")) {
               server5xx.push(`${res.status()} ${res.url()}`);
             }
           });
 
           let httpStatus = 0;
+          let navigationRetries = 0;
+          const navigationFailureHistory: string[] = [];
           try {
-            const res = await page.goto(`${BASE_URL}${route}`, {
-              waitUntil: "domcontentloaded",
-              timeout: 30000,
-            });
+            let res = null;
+            for (let attempt = 0; attempt < 2; attempt++) {
+              try {
+                res = await page.goto(`${BASE_URL}${route}`, {
+                  waitUntil: "domcontentloaded",
+                  timeout: 30000,
+                });
+                break;
+              } catch (navErr) {
+                const navMsg = navErr instanceof Error ? navErr.message : String(navErr);
+                const isTimeout = /timeout/i.test(navMsg);
+                navigationFailureHistory.push(`attempt ${attempt + 1}: ${navMsg}`);
+                if (!isTimeout || attempt === 1) {
+                  throw navErr;
+                }
+                navigationRetries += 1;
+              }
+            }
             httpStatus = res?.status() ?? 0;
 
             await page.evaluate((targetTheme) => {
@@ -92,42 +116,7 @@ async function runPublicMatrix(): Promise<void> {
             }, theme);
 
             await page.waitForSelector("main, h1", { timeout: 15000 }).catch(() => {});
-            // Trigger lazy-loaded images and allow image requests to settle
-            await page.evaluate(async () => {
-              const step = Math.max(window.innerHeight, 600);
-              for (let y = 0; y <= document.body.scrollHeight; y += step) {
-                window.scrollTo(0, y);
-                await new Promise((r) => setTimeout(r, 50));
-              }
-              window.scrollTo(0, 0);
-              const imgs = Array.from(document.querySelectorAll("img"));
-              await Promise.all(
-                imgs.map(
-                  (img) =>
-                    img.complete
-                      ? Promise.resolve()
-                      : new Promise<void>((resolve) => {
-                          const timer = setTimeout(resolve, 3000);
-                          img.addEventListener(
-                            "load",
-                            () => {
-                              clearTimeout(timer);
-                              resolve();
-                            },
-                            { once: true }
-                          );
-                          img.addEventListener(
-                            "error",
-                            () => {
-                              clearTimeout(timer);
-                              resolve();
-                            },
-                            { once: true }
-                          );
-                        })
-                )
-              );
-            });
+            const imageReport = await auditPageImages(page, imageHttpStatuses, 8000);
             await page.evaluate(
               () =>
                 new Promise<void>((resolve) =>
@@ -140,18 +129,6 @@ async function runPublicMatrix(): Promise<void> {
                 0,
                 document.documentElement.scrollWidth - window.innerWidth
               );
-              const imgs = Array.from(document.querySelectorAll("img"));
-              const brokenImages = imgs.filter((img) => {
-                const style = window.getComputedStyle(img);
-                const rect = img.getBoundingClientRect();
-                const visible =
-                  style.display !== "none" &&
-                  style.visibility !== "hidden" &&
-                  rect.width > 0 &&
-                  rect.height > 0;
-                if (!visible) return false;
-                return !img.complete || img.naturalWidth === 0;
-              }).length;
 
               const text = (document.body?.innerText || "").toLowerCase();
               const legacyBrandHits: string[] = [];
@@ -163,9 +140,10 @@ async function runPublicMatrix(): Promise<void> {
               const hasCanonical = Boolean(
                 document.querySelector('link[rel="canonical"]')?.getAttribute("href")
               );
-              return { overflowPx, brokenImages, legacyBrandHits, hasTitle, hasCanonical };
+              return { overflowPx, legacyBrandHits, hasTitle, hasCanonical };
             });
 
+            const brokenImagesCount = imageReport.brokenImages.length;
             const isPublicMarketing =
               !route.startsWith("/dashboards/") && !route.startsWith("/auth/");
             const ok =
@@ -174,14 +152,19 @@ async function runPublicMatrix(): Promise<void> {
               server5xx.length === 0 &&
               pageErrors.length === 0 &&
               audit.overflowPx <= 2 &&
-              audit.brokenImages === 0 &&
+              brokenImagesCount === 0 &&
               audit.legacyBrandHits.length === 0 &&
               audit.hasTitle &&
               (!isPublicMarketing || audit.hasCanonical);
 
+            const brokenSummary =
+              brokenImagesCount > 0
+                ? ` [${imageReport.brokenImages.map((b) => `${b.src} (http=${b.httpStatus}, complete=${b.complete}, w=${b.naturalWidth}, decode=${b.decodeOk})`).join("; ")}]`
+                : "";
+            const retryTag = navigationRetries > 0 ? `, navRetries=${navigationRetries}` : "";
             const detail = ok
-              ? `HTTP ${httpStatus}, overflow=${audit.overflowPx}px, brokenImgs=0, clean`
-              : `HTTP=${httpStatus}, 5xx=${server5xx.length}, pageErrors=${pageErrors.length}, overflow=${audit.overflowPx}px, brokenImgs=${audit.brokenImages}, legacy=${audit.legacyBrandHits.join(",")}, canonical=${audit.hasCanonical}`;
+              ? `HTTP ${httpStatus}, overflow=${audit.overflowPx}px, brokenImgs=0 (of ${imageReport.totalVisibleImages})${retryTag}, clean`
+              : `HTTP=${httpStatus}, 5xx=${server5xx.length}, pageErrors=${pageErrors.length}, overflow=${audit.overflowPx}px, brokenImgs=${brokenImagesCount}${brokenSummary}, legacy=${audit.legacyBrandHits.join(",")}, canonical=${audit.hasCanonical}${retryTag}`;
 
             results.push({
               route,
@@ -190,7 +173,10 @@ async function runPublicMatrix(): Promise<void> {
               status: ok ? "PASS" : "FAIL",
               httpStatus,
               overflowPx: audit.overflowPx,
-              brokenImages: audit.brokenImages,
+              brokenImages: brokenImagesCount,
+              brokenImageDetails: imageReport.brokenImages,
+              navigationRetries,
+              navigationFailureHistory,
               legacyBrandHits: audit.legacyBrandHits,
               pageErrors,
               detail,
@@ -206,6 +192,9 @@ async function runPublicMatrix(): Promise<void> {
               httpStatus,
               overflowPx: -1,
               brokenImages: -1,
+              brokenImageDetails: [],
+              navigationRetries,
+              navigationFailureHistory,
               legacyBrandHits: [],
               pageErrors: [msg],
               detail: msg,
