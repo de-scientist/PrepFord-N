@@ -92,7 +92,7 @@ function SemiGauge({
   value,
   label,
   sublabel,
-  color = "#4f46e5",
+  color = "#0F766E",
   trackColor = "#e5e7eb",
 }: {
   value: number; // 0-100
@@ -630,7 +630,7 @@ export default function ExamsProgressAbsolutePage() {
             <GaugeIcon size={14} /> Overall Performance
           </h2>
           <div className="flex flex-wrap justify-around gap-6">
-            <SemiGauge value={averageScore} label="Average Score" sublabel={`Across ${attempts.length} attempts`} color="#4f46e5" />
+            <SemiGauge value={averageScore} label="Average Score" sublabel={`Across ${attempts.length} attempts`} color="#0F766E" />
             <SemiGauge value={passRate} label="Pass Rate" sublabel={`${attempts.filter((a) => a.passed).length} of ${attempts.length} passed`} color="#16a34a" />
             <SemiGauge value={bestScore} label="Best Score" sublabel="Personal best" color="#d97706" />
           </div>
@@ -687,7 +687,7 @@ export default function ExamsProgressAbsolutePage() {
                 <Line
                   type="monotone"
                   dataKey="percentageScore"
-                  stroke="#4f46e5"
+                  stroke="#0F766E"
                   strokeWidth={2.5}
                   dot={<TrendDot />}
                   activeDot={{ r: 6 }}
@@ -726,7 +726,7 @@ export default function ExamsProgressAbsolutePage() {
                 <YAxis type="category" dataKey="name" width={140} tick={{ fontSize: 11 }} />
                 <Tooltip content={<SubjectTooltip />} />
                 <Legend />
-                <Bar dataKey="average" fill="#4f46e5" radius={[0, 6, 6, 0]} name="Average Score %" />
+                <Bar dataKey="average" fill="#0F766E" radius={[0, 6, 6, 0]} name="Average Score %" />
               </BarChart>
             </ResponsiveContainer>
           </div>
