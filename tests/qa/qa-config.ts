@@ -75,6 +75,11 @@ export const QA_IDENTITY_SPECS: readonly QaIdentitySpec[] = [
 export const QA_SUPPORT_DESTINATION_VAR = "PREPFORD_QA_SUPPORT_DESTINATION";
 export const QA_BASE_URL_VAR = "PREPFORD_QA_BASE_URL";
 export const QA_CHROME_PATH_VAR = "PREPFORD_QA_CHROME_PATH";
+export const QA_MODE_VAR = "PREPFORD_QA_MODE";
+export const QA_STORAGE_STATE_VAR = "PREPFORD_QA_STORAGE_STATE";
+export const DEFAULT_QA_STORAGE_STATE_PATH = ".tmp-qa/auth-session.json";
+
+export type QaStrategyMode = "single_account" | "four_identity";
 
 export interface QaIdentityResolution {
   id: QaIdentityId;
@@ -99,13 +104,17 @@ export interface QaResolvedCredentials {
 }
 
 export interface QaConfigAudit {
+  mode: QaStrategyMode;
   baseUrl: string;
   baseUrlValid: boolean;
+  storageStatePath: string;
   supportDestinationConfigured: boolean;
   supportDestinationErrors: string[];
   identities: QaIdentityResolution[];
   duplicateIdentityEmails: boolean;
   allIdentitiesConfigured: boolean;
+  hasAnyFreeIdentityConfigured: boolean;
+  hasAnySubscribedIdentityConfigured: boolean;
   errors: string[];
 }
 
@@ -227,8 +236,14 @@ export function resolveQaIdentityCredentials(
 }
 
 export function auditQaConfiguration(
-  env: Record<string, string | undefined> = process.env
+  env: Record<string, string | undefined> = process.env,
+  explicitMode?: QaStrategyMode
 ): QaConfigAudit {
+  const rawMode = readVar(env, QA_MODE_VAR)?.toLowerCase();
+  const mode: QaStrategyMode =
+    explicitMode ?? (rawMode === "four_identity" ? "four_identity" : "single_account");
+  const storageStatePath = readVar(env, QA_STORAGE_STATE_VAR) || DEFAULT_QA_STORAGE_STATE_PATH;
+
   const rawBaseUrl = readVar(env, QA_BASE_URL_VAR) || "http://127.0.0.1:3000";
   let baseUrlValid = false;
   try {
@@ -284,15 +299,25 @@ export function auditQaConfiguration(
 
   const allIdentitiesConfigured =
     resolutions.every((r) => r.configured) && !duplicateIdentityEmails;
+  const hasAnyFreeIdentityConfigured = resolutions.some(
+    (r) => r.tier === "free" && r.configured
+  );
+  const hasAnySubscribedIdentityConfigured = resolutions.some(
+    (r) => r.tier === "subscribed" && r.configured
+  );
 
   return {
+    mode,
     baseUrl,
     baseUrlValid,
+    storageStatePath,
     supportDestinationConfigured,
     supportDestinationErrors,
     identities: resolutions,
     duplicateIdentityEmails,
     allIdentitiesConfigured,
+    hasAnyFreeIdentityConfigured,
+    hasAnySubscribedIdentityConfigured,
     errors,
   };
 }

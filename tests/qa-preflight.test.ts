@@ -21,13 +21,51 @@ const VALID_ALL_ENV: Record<string, string> = {
   PREPFORD_QA_SUPPORT_DESTINATION: "qa-support@prepford.com",
 };
 
-test("QA-CONFIG-01: Missing environment returns EXTERNAL ADMINISTRATOR ACTION REQUIRED without exposing secrets", async () => {
+test("QA-CONFIG-01: Default single-account mode is CONFIGURATION READY without 4 accounts and classifies optional dependencies as NOT_VERIFIED", async () => {
   const result = await runPreflightChecks({
     env: {},
+    cwd: process.cwd(),
+    fileExists: (p) => {
+      if (p.endsWith("auth-session.json")) return false;
+      return p.includes("chrome.exe") || fs.existsSync(p);
+    },
+  });
+
+  assert.equal(result.mode, "single_account");
+  assert.equal(result.classification, "CONFIGURATION READY");
+  assert.equal(result.exitCode, 0);
+  const subCheck = result.checks.find((c) => c.id === "OPT-SUBSCRIBED-LIVE");
+  const supportCheck = result.checks.find((c) => c.id === "OPT-SUPPORT-DELIVERY");
+  assert.equal(subCheck?.status, "NOT_VERIFIED");
+  assert.equal(supportCheck?.status, "NOT_VERIFIED");
+});
+
+test("QA-CONFIG-01B: Expired stored browser session triggers SESSION EXPIRED - SIGN IN REQUIRED", async () => {
+  const expiredSession = JSON.stringify({
+    cookies: [{ name: "next-auth.session-token", expires: 1000 }],
+  });
+  const result = await runPreflightChecks({
+    env: {},
+    cwd: process.cwd(),
+    fileExists: (p) =>
+      p.endsWith("auth-session.json") || p.includes("chrome.exe") || fs.existsSync(p),
+    readFile: () => expiredSession,
+  });
+
+  assert.equal(result.sessionState, "expired");
+  assert.equal(result.classification, "SESSION EXPIRED - SIGN IN REQUIRED");
+  assert.equal(result.exitCode, 1);
+});
+
+test("QA-CONFIG-01C: Four-identity mode with missing environment returns EXTERNAL ADMINISTRATOR ACTION REQUIRED without exposing secrets", async () => {
+  const result = await runPreflightChecks({
+    env: {},
+    mode: "four_identity",
     cwd: process.cwd(),
     fileExists: (p) => p.includes("chrome.exe") || fs.existsSync(p),
   });
 
+  assert.equal(result.mode, "four_identity");
   assert.equal(result.classification, "EXTERNAL ADMINISTRATOR ACTION REQUIRED");
   assert.equal(result.exitCode, 1);
   assert.ok(result.missingEnvVars.includes("PREPFORD_QA_RN_FREE_EMAIL"));
@@ -98,6 +136,7 @@ test("QA-CONFIG-05: Missing browser executable returns INFRASTRUCTURE UNAVAILABL
 test("QA-CONFIG-06: Complete valid configuration returns CONFIGURATION READY and never leaks passwords", async () => {
   const result = await runPreflightChecks({
     env: VALID_ALL_ENV,
+    mode: "four_identity",
     cwd: process.cwd(),
     fileExists: (p) =>
       p.endsWith("chrome.exe") || fs.existsSync(path.resolve(p)),

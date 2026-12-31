@@ -1,7 +1,8 @@
 import { chromium, type Browser, type Page } from "playwright-core";
 import fs from "node:fs";
 import path from "node:path";
-import { resolveQaIdentityCredentials } from "./qa/qa-config";
+import { auditQaConfiguration, resolveQaIdentityCredentials } from "./qa/qa-config";
+import { inspectStorageStateSession } from "./qa/qa-preflight";
 
 const BASE_URL = (process.env.PREPFORD_QA_BASE_URL || "http://127.0.0.1:3000").replace(/\/+$/, "");
 
@@ -620,37 +621,66 @@ async function runBrowserQa() {
       );
     }
 
-    // ── 7. Authenticated Live-Account Scenarios (Four-Identity Env-Driven) ───
+    // ── 7. Authenticated Live-Account Scenarios (Single-Account Primary + Optional Dependencies) ───
     // Legacy aliases PREPFORD_QA_RN_EMAIL / PREPFORD_QA_RN_PASSWORD and
-    // PREPFORD_QA_PN_EMAIL / PREPFORD_QA_PN_PASSWORD are supported via qa-config.ts.
+    // PREPFORD_QA_PN_EMAIL / PREPFORD_QA_PN_PASSWORD remain supported via qa-config.ts for optional four-identity mode.
+    const qaAudit = auditQaConfiguration();
+    const sessionPath = path.isAbsolute(qaAudit.storageStatePath)
+      ? qaAudit.storageStatePath
+      : path.join(process.cwd(), qaAudit.storageStatePath);
+    const sessionState = inspectStorageStateSession(sessionPath);
     const rnFree = resolveQaIdentityCredentials("rn_free").resolution;
-    const rnSub = resolveQaIdentityCredentials("rn_subscribed").resolution;
     const pnFree = resolveQaIdentityCredentials("pn_free").resolution;
+    const rnSub = resolveQaIdentityCredentials("rn_subscribed").resolution;
     const pnSub = resolveQaIdentityCredentials("pn_subscribed").resolution;
 
+    if (sessionState === "valid") {
+      record(
+        "AUTH-SINGLE-FREE-01",
+        "Authenticated live single free QA account session",
+        "UNEXECUTED",
+        `Valid reusable browser session found at ${qaAudit.storageStatePath}; execute \`npm run qa:auth\` for full authenticated E2E acceptance`,
+        "NONE"
+      );
+    } else if (sessionState === "expired") {
+      record(
+        "AUTH-SINGLE-FREE-01",
+        "Authenticated live single free QA account session",
+        "UNEXECUTED",
+        `Stored browser session at ${qaAudit.storageStatePath} is expired; user must sign in again directly through the browser`,
+        "AUTHENTICATION_FAILURE"
+      );
+    } else if (rnFree.configured || pnFree.configured) {
+      record(
+        "AUTH-SINGLE-FREE-01",
+        "Authenticated live single free QA account session",
+        "UNEXECUTED",
+        "Free QA account configured; execute `npm run qa:auth` for full authenticated E2E acceptance",
+        "NONE"
+      );
+    } else {
+      record(
+        "AUTH-SINGLE-FREE-01",
+        "Authenticated live single free QA account session",
+        "UNEXECUTED",
+        "Interactive browser sign-in required via `npm run qa:auth -- --interactive-login` (credentials never enter chat, logs, or source)",
+        "NONE"
+      );
+    }
+
     for (const [checkId, res] of [
-      ["AUTH-RN-FREE-01", rnFree],
       ["AUTH-RN-SUB-01", rnSub],
-      ["AUTH-PN-FREE-01", pnFree],
       ["AUTH-PN-SUB-01", pnSub],
     ] as const) {
-      if (!res.configured) {
-        record(
-          checkId,
-          `Authenticated live ${res.label} (${res.pathway}) learner journey`,
-          "UNEXECUTED",
-          `Missing or invalid environment variable(s): ${res.missingVars.join(", ") || res.errors.join("; ")}`,
-          "CONFIGURATION_FAILURE"
-        );
-      } else {
-        record(
-          checkId,
-          `Authenticated live ${res.label} (${res.pathway}) learner journey`,
-          "UNEXECUTED",
-          "Credentials configured; execute `npm run qa:auth` for full authenticated E2E acceptance",
-          "NONE"
-        );
-      }
+      record(
+        checkId,
+        `Subscribed-user live acceptance (${res.label})`,
+        "UNEXECUTED",
+        res.configured
+          ? "Subscribed account configured; execute `npm run qa:auth -- --mode=four_identity` for live verification"
+          : "Not verified (no subscribed account exists; subscription enforcement covered via automated tests, source inspection, and backend authorization checks)",
+        "NONE"
+      );
     }
 
     // ── 8. Runtime Error Summary ─────────────────────────────────────────────

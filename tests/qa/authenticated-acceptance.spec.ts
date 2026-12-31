@@ -2,14 +2,16 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import fs from "node:fs";
 import path from "node:path";
 import {
+  auditQaConfiguration,
   resolveQaIdentityCredentials,
   QA_IDENTITY_SPECS,
   QA_SUPPORT_DESTINATION_VAR,
   type QaIdentityId,
   type QaPathway,
   type QaResolvedCredentials,
+  type QaStrategyMode,
 } from "./qa-config";
-import { detectBrowserExecutable } from "./qa-preflight";
+import { detectBrowserExecutable, inspectStorageStateSession } from "./qa-preflight";
 
 export type FailureClass =
   | "NONE"
@@ -20,12 +22,12 @@ export type FailureClass =
   | "APPLICATION_DEFECT"
   | "BLOCKED_EXTERNAL";
 
-export type ScenarioStatus = "PASS" | "FAIL" | "BLOCKED";
+export type ScenarioStatus = "PASS" | "FAIL" | "BLOCKED" | "NOT_VERIFIED";
 
 export interface AcceptanceScenarioResult {
   id: string;
   title: string;
-  identity: QaIdentityId | "cross_pathway" | "support";
+  identity: QaIdentityId | "single_free_account" | "cross_pathway" | "support" | "subscription";
   status: ScenarioStatus;
   failureClass: FailureClass;
   detail: string;
@@ -34,6 +36,14 @@ export interface AcceptanceScenarioResult {
 const BASE_URL = (
   process.env.PREPFORD_QA_BASE_URL || "http://127.0.0.1:3000"
 ).replace(/\/+$/, "");
+
+function parseSelectedMode(): QaStrategyMode {
+  const arg = process.argv.find((a) => a.startsWith("--mode="));
+  const val = arg?.split("=")[1]?.trim();
+  if (val === "four_identity") return "four_identity";
+  if (val === "single_account") return "single_account";
+  return auditQaConfiguration().mode;
+}
 
 function parseSelectedIdentity(): QaIdentityId | "all" {
   const arg = process.argv.find((a) => a.startsWith("--identity="));
@@ -300,7 +310,194 @@ async function verifyMessageSupport(
   };
 }
 
+async function runSingleAccountAcceptance(
+  browserPath: string,
+  results: AcceptanceScenarioResult[],
+  record: (r: AcceptanceScenarioResult) => void
+): Promise<void> {
+  const audit = auditQaConfiguration(process.env, "single_account");
+  const sessionPath = path.isAbsolute(audit.storageStatePath)
+    ? audit.storageStatePath
+    : path.join(process.cwd(), audit.storageStatePath);
+  const interactiveLogin = process.argv.includes("--interactive-login");
+  const sessionStatus = inspectStorageStateSession(sessionPath);
+
+  if (sessionStatus === "expired") {
+    record({
+      id: "SESSION-STATE",
+      title: "Authenticated browser session validity",
+      identity: "single_free_account",
+      status: "BLOCKED",
+      failureClass: "AUTHENTICATION_FAILURE",
+      detail: `Stored browser session at ${audit.storageStatePath} is expired; user must sign in again directly through the browser`,
+    });
+    if (!interactiveLogin) {
+      return;
+    }
+  }
+
+  let browser: Browser | null = null;
+  try {
+    const canReuseSession = sessionStatus === "valid";
+    const freeCreds =
+      resolveQaIdentityCredentials("rn_free").credentials ??
+      resolveQaIdentityCredentials("pn_free").credentials;
+
+    if (!canReuseSession && !freeCreds && !interactiveLogin) {
+      record({
+        id: "E-SINGLE-FREE",
+        title: "Single-account free QA browser session",
+        identity: "single_free_account",
+        status: "BLOCKED",
+        failureClass: "AUTHENTICATION_FAILURE",
+        detail:
+          "No valid browser session found. Ask the user to sign in directly through the browser (or run with --interactive-login) to establish a reusable session without sharing credentials.",
+      });
+      return;
+    }
+
+    const headless = !interactiveLogin || canReuseSession;
+    browser = await chromium.launch({
+      executablePath: browserPath,
+      headless,
+      args: ["--no-sandbox", "--disable-gpu"],
+    });
+
+    const context = await browser.newContext({
+      viewport: { width: 1366, height: 768 },
+      ...(canReuseSession ? { storageState: sessionPath } : {}),
+    });
+
+    try {
+      let page: Page;
+      let activePathway: QaPathway = freeCreds?.pathway ?? "NCLEX_RN";
+
+      if (canReuseSession) {
+        page = await context.newPage();
+        await page.goto(`${BASE_URL}/dashboards/nclex-rn`, {
+          waitUntil: "domcontentloaded",
+          timeout: 20000,
+        });
+      } else if (interactiveLogin) {
+        page = await context.newPage();
+        console.log(
+          "Interactive browser sign-in required. Please sign in directly in the opened browser window. Credentials must never enter chat, logs, or source files."
+        );
+        await page.goto(`${BASE_URL}/auth/login`, {
+          waitUntil: "domcontentloaded",
+          timeout: 20000,
+        });
+        await page.waitForURL(/\/dashboards\/nclex-(rn|pn)/, { timeout: 180000 });
+        if (page.url().includes("/dashboards/nclex-pn")) {
+          activePathway = "NCLEX_PN";
+        }
+        const sessionDir = path.dirname(sessionPath);
+        if (!fs.existsSync(sessionDir)) fs.mkdirSync(sessionDir, { recursive: true });
+        await context.storageState({ path: sessionPath });
+      } else if (freeCreds) {
+        const loginOutcome = await signInAsIdentity(context, freeCreds);
+        page = loginOutcome.page;
+        if (!loginOutcome.ok) {
+          record({
+            id: "E-SINGLE-FREE",
+            title: "Authenticated journey for single free QA account",
+            identity: "single_free_account",
+            status: "FAIL",
+            failureClass: loginOutcome.failureClass,
+            detail: loginOutcome.detail,
+          });
+          return;
+        }
+      } else {
+        return;
+      }
+
+      const sessionCheck = await verifySessionIdentityAndTier(page, activePathway, "free");
+      if (!sessionCheck.ok) {
+        record({
+          id: "E-SINGLE-FREE",
+          title: "Authenticated journey for single free QA account",
+          identity: "single_free_account",
+          status: sessionCheck.failureClass === "AUTHENTICATION_FAILURE" ? "BLOCKED" : "FAIL",
+          failureClass: sessionCheck.failureClass,
+          detail:
+            sessionCheck.failureClass === "AUTHENTICATION_FAILURE"
+              ? `${sessionCheck.detail}; session expired or invalid — ask the user to sign in again through the browser`
+              : sessionCheck.detail,
+        });
+        return;
+      }
+
+      const isoCheck = await verifyCrossPathwayIsolation(page, activePathway);
+      record({
+        id: "E5-CROSS-PATHWAY",
+        title: `Cross-pathway isolation (${activePathway})`,
+        identity: "cross_pathway",
+        status: isoCheck.ok ? "PASS" : "FAIL",
+        failureClass: isoCheck.failureClass,
+        detail: isoCheck.detail,
+      });
+
+      const modeCheck = await verifyAssessmentModesAndHistory(page, activePathway);
+      record({
+        id: "E6-E7-ASSESSMENT-HISTORY",
+        title: `Assessment launcher & learner history (${activePathway})`,
+        identity: "single_free_account",
+        status: modeCheck.ok ? "PASS" : "FAIL",
+        failureClass: modeCheck.failureClass,
+        detail: modeCheck.detail,
+      });
+
+      record({
+        id: "E-SINGLE-FREE",
+        title: `Authenticated journey for single free QA account (${activePathway})`,
+        identity: "single_free_account",
+        status: "PASS",
+        failureClass: "NONE",
+        detail: sessionCheck.detail,
+      });
+
+      record({
+        id: "SUBSCRIBED-LIVE",
+        title: "Subscribed-user live acceptance",
+        identity: "subscription",
+        status: "NOT_VERIFIED",
+        failureClass: "NONE",
+        detail:
+          "Not verified (no subscribed account exists; subscription enforcement covered by automated tests, source inspection, and backend authorization checks)",
+      });
+
+      const supportDest = process.env[QA_SUPPORT_DESTINATION_VAR]?.trim();
+      if (!supportDest || supportDest.startsWith("<")) {
+        record({
+          id: "E8-SUPPORT-DELIVERY",
+          title: "Message Support live delivery",
+          identity: "support",
+          status: "NOT_VERIFIED",
+          failureClass: "NONE",
+          detail: `${QA_SUPPORT_DESTINATION_VAR} is not configured; delivery reported separately`,
+        });
+      } else {
+        const supportOutcome = await verifyMessageSupport(page, activePathway, supportDest);
+        record({
+          id: "E8-SUPPORT-DELIVERY",
+          title: "Message Support live delivery",
+          identity: "support",
+          status: supportOutcome.ok ? "PASS" : "FAIL",
+          failureClass: supportOutcome.failureClass,
+          detail: supportOutcome.detail,
+        });
+      }
+    } finally {
+      await context.close();
+    }
+  } finally {
+    if (browser) await browser.close();
+  }
+}
+
 export async function runAuthenticatedAcceptance(): Promise<void> {
+  const mode = parseSelectedMode();
   const selected = parseSelectedIdentity();
   const targetSpecs =
     selected === "all"
@@ -318,12 +515,34 @@ export async function runAuthenticatedAcceptance(): Promise<void> {
     record({
       id: "ENV-BROWSER",
       title: "Browser executable available",
-      identity: "all" as unknown as QaIdentityId,
+      identity: "single_free_account",
       status: "BLOCKED",
       failureClass: "ENVIRONMENT_FAILURE",
       detail: "No local Chrome/Edge/Chromium executable found",
     });
     process.exitCode = 1;
+    return;
+  }
+
+  if (mode === "single_account" && selected === "all") {
+    await runSingleAccountAcceptance(browserPath, results, record);
+    const passed = results.filter((r) => r.status === "PASS").length;
+    const failed = results.filter((r) => r.status === "FAIL").length;
+    const blocked = results.filter((r) => r.status === "BLOCKED").length;
+    const notVerified = results.filter((r) => r.status === "NOT_VERIFIED").length;
+    console.log(`\n=== AUTHENTICATED ACCEPTANCE SUMMARY (single_account) ===`);
+    console.log(
+      `Total: ${results.length} | Passed: ${passed} | Failed: ${failed} | Blocked: ${blocked} | Not Verified: ${notVerified}`
+    );
+    const outDir = path.join(process.cwd(), ".tmp-qa");
+    if (!fs.existsSync(outDir)) fs.mkdirSync(outDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(outDir, "authenticated-acceptance-results.json"),
+      JSON.stringify({ mode, baseUrl: BASE_URL, passed, failed, blocked, notVerified, results }, null, 2)
+    );
+    if (failed > 0 || blocked > 0) {
+      process.exitCode = 1;
+    }
     return;
   }
 
