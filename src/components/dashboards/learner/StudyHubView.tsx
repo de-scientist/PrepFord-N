@@ -414,7 +414,7 @@ export function StudyHubView({ pathway }: StudyHubViewProps) {
                 {profile.displayName} Protected Study Documents
               </h2>
               <p className="text-xs text-slate-500">
-                Served through the authenticated, pathway-isolated Castoline Strata document proxy.
+                Served through the authenticated, pathway-isolated PrepFord document proxy.
               </p>
             </div>
 
