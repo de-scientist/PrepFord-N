@@ -80,7 +80,6 @@ export function FlashcardsView({ pathway }: FlashcardsViewProps) {
   const [decks, setDecks] = useState<PathwayFlashcardDeck[]>([]);
   const [loading, setLoading] = useState(true);
   const [persistenceSupported, setPersistenceSupported] = useState<boolean>(false);
-  const [missingContract, setMissingContract] = useState<string | null>(null);
   const [selectedDeckId, setSelectedDeckId] = useState<string | null>(null);
   const [currentCardIndex, setCurrentCardIndex] = useState(0);
   const [answerRevealed, setAnswerRevealed] = useState(false);
@@ -106,7 +105,6 @@ export function FlashcardsView({ pathway }: FlashcardsViewProps) {
           setDecks(localDecks);
           setSelectedDeckId(localDecks[0]?.id ?? null);
           setPersistenceSupported(false);
-          setMissingContract("POST /api/castoline/strata/study/flashcards/review");
           setLoading(false);
         }
         return;
@@ -135,7 +133,6 @@ export function FlashcardsView({ pathway }: FlashcardsViewProps) {
         setDecks(loadedDecks);
         setSelectedDeckId(loadedDecks[0]?.id ?? null);
         setPersistenceSupported(Boolean(json?.persistenceSupported));
-        setMissingContract(json?.missingBackendContract ?? null);
       } catch {
         if (!cancelled) {
           const fallbackDecks = buildPathwayCuratedDecks(pathway);
@@ -291,11 +288,7 @@ export function FlashcardsView({ pathway }: FlashcardsViewProps) {
             <div>
               <p className="font-extrabold">In-Session SM-2 Mode (Backend Persistence Pending)</p>
               <p className="mt-0.5">
-                SM-2 scheduling runs deterministically during your active study session, but cross-device review persistence requires the hosted Castoline .NET endpoint{" "}
-                <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-[11px]">
-                  {missingContract ?? "POST /api/castoline/strata/study/flashcards/review"}
-                </code>
-                , which is not yet deployed.
+                SM-2 scheduling runs deterministically during your active study session. Cross-device review persistence will sync automatically once the PrepFord backend review service is enabled.
               </p>
             </div>
           </div>
