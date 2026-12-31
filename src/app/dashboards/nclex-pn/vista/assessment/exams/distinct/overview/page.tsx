@@ -329,7 +329,7 @@ export default function StrataExamsPage() {
             );
 
             return (
-              <div className="w-full flex flex-col items-center justify-center gap-1 text-black">
+              <div className="w-full flex flex-col items-center justify-center gap-1 text-[var(--text-color)]">
 
                 {/* Responsive Strata Path */}
                 <div className="w-full flex justify-center px-1 sm:px-2">

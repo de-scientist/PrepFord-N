@@ -81,7 +81,7 @@ export function LeftSideBar({
             minHeight: "110px",
             paddingTop: "14px",
             paddingBottom: "14px",
-            backgroundColor: "var(--exam-upper-nav-bg, #4f46e5)",
+            backgroundColor: "var(--exam-upper-nav-bg, #142B4A)",
           }}
         >
           {[0, 1, 2].map((k) => (
@@ -130,7 +130,7 @@ export function LeftSideBar({
           style={{
             width: "38px",
             height: "38px",
-            backgroundColor: "var(--exam-upper-nav-bg, #4f46e5)",
+            backgroundColor: "var(--exam-upper-nav-bg, #142B4A)",
             color: "var(--exam-upper-nav-text, #fff)",
             fontSize: "18px",
           }}

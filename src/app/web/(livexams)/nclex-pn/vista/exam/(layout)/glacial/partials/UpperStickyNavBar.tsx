@@ -267,7 +267,7 @@ export default function UpperStickyNavBar() {
                             {/* Light logo */}
                             <Image
                                 src={isLightLogoBroken ? "/prepford-logo.png" : "/prepford-logo.png"}
-                                alt="Logo"
+                                alt="PrepFord NCLEX logo"
                                 width={0}
                                 height={0}
                                 sizes="100vw"
@@ -284,7 +284,7 @@ export default function UpperStickyNavBar() {
                             {/* Dark logo */}
                             <Image
                                 src={isDarkLogoBroken ? "/prepford-logo.png" : "/prepford-logo.png"}
-                                alt="Logo Dark"
+                                alt="PrepFord NCLEX dark logo"
                                 width={0}
                                 height={0}
                                 sizes="100vw"
@@ -304,6 +304,9 @@ export default function UpperStickyNavBar() {
                                 className="font-bold whitespace-nowrap leading-none"
                             >
                                 {APP_NAME}
+                            </span>
+                            <span className="inline-flex items-center rounded-full bg-[#D6E9E3] px-2 py-0.5 text-[10px] font-bold text-[#0A6265] dark:bg-teal-950/70 dark:text-teal-300 leading-none">
+                                NCLEX-PN
                             </span>
                         </Link>
 
