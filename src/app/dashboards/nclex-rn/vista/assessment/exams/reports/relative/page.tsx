@@ -144,7 +144,7 @@ function ReportCard({
               {passed ? "Passed" : "Not Passed"}
             </span>
             {report.subjectName && (
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600">{report.subjectName}</span>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FBF9F4] text-[#245558]">{report.subjectName}</span>
             )}
           </div>
           <p className="text-sm text-green-800 mt-0.5">
@@ -152,7 +152,7 @@ function ReportCard({
           </p>
         </div>
 
-        <div className="flex items-center gap-3 flex-shrink-0 text-blue-600">
+        <div className="flex items-center gap-3 flex-shrink-0 text-[#245558]">
           <span className="text-xl font-black text-slate-800">{score}%</span>
           <span className="text-md font-bold border rounded-2xl py-1 px-2 bg-yellow-300 text-black">Open to View More Details</span>
           <ChevronDown size={16} className={`text-slate-400 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`} />
@@ -330,11 +330,11 @@ export default function ExamsReportsAbsolutePage() {
       >
         {authModalStep === null && (
           <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl shadow-lg px-8 py-10 text-center space-y-5">
-            <h1 className="text-lg font-black text-indigo-900">Please Log In to View Your Reports ⚓</h1>
+            <h1 className="text-lg font-black text-[#12353B]">Please Log In to View Your Reports ⚓</h1>
             <p className="text-sm text-slate-500">Every exam report you&apos;ve ever generated lives here.</p>
             <button
               onClick={() => setAuthModalStep("impel")}
-              className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-md font-bold transition"
+              className="w-full py-3 rounded-xl bg-[#245558] hover:bg-[#12353B] text-white text-md font-bold transition"
             >
               Click Here to Log In / Register
             </button>
@@ -388,7 +388,7 @@ export default function ExamsReportsAbsolutePage() {
         {/* HEADER */}
         <div className="bg-white border border-slate-200 rounded-2xl shadow-lg px-6 py-5 flex flex-wrap items-center justify-between gap-4 print:shadow-none print:border-0">
           <div>
-            <h1 className="text-xl font-black text-indigo-900">Your Exam Reports ⚓</h1>
+            <h1 className="text-xl font-black text-[#12353B]">Your Exam Reports ⚓</h1>
             <p className="text-xs text-slate-500 mt-1">
               {total || attempts.length} total reports · {passedCount} passed · {(total || attempts.length) - passedCount} not passed
             </p>
@@ -480,7 +480,7 @@ export default function ExamsReportsAbsolutePage() {
         ) : (
           <div className="w-full rounded-xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
             <p className="text-sm font-semibold text-slate-500">No Reports Found ⚓</p>
-            <button onClick={handleChooseExam} className="mt-3 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition">
+            <button onClick={handleChooseExam} className="mt-3 rounded-lg bg-[#245558] px-4 py-2 text-xs font-bold text-white hover:bg-[#12353B] transition">
               Take Your First Exam
             </button>
           </div>
@@ -526,7 +526,7 @@ export default function ExamsReportsAbsolutePage() {
         <div className="max-w-4xl mx-auto flex gap-3">
           <button
             onClick={() => router.push(`${EXAMS_BASE}/progress/absolute`)}
-            className="flex-1 py-3 rounded-xl bg-gradient-to-r from-indigo-400 via-green-800 to-indigo-400 hover:from-indigo-700 hover:to-purple-700 text-white text-md font-bold flex items-center justify-center gap-2 transition"
+            className="flex-1 py-3 rounded-xl bg-gradient-to-r from-[#245558] via-[#12353B] to-[#478684] hover:opacity-95 text-white text-md font-bold flex items-center justify-center gap-2 transition"
           >
             View My Exam Progress <ArrowRight size={16} />
           </button>
@@ -547,7 +547,7 @@ export default function ExamsReportsAbsolutePage() {
                 >
                   ✕
                 </button>
-                <div className="text-xs font-bold uppercase tracking-wide text-indigo-500 mb-0.5">
+                <div className="text-xs font-bold uppercase tracking-wide text-[#478684] mb-0.5">
                   {hoveredMode} Mode
                 </div>
                 <div className="text-sm leading-snug">
@@ -579,7 +579,7 @@ export default function ExamsReportsAbsolutePage() {
               {modePopupTarget.description && (
                 <p className="text-xs opacity-60 mt-1 whitespace-normal break-words">{modePopupTarget.description}</p>
               )}
-              <p className="text-[11px] font-bold text-indigo-600 mt-2">
+              <p className="text-[11px] font-bold text-[#245558] mt-2">
                 Opening Attempt {(modePopupTarget.attemptNumber ?? 0) + 1} — {formatDate(modePopupTarget.attemptedAt)}
               </p>
             </div>
@@ -599,7 +599,7 @@ export default function ExamsReportsAbsolutePage() {
                     transition-all duration-200
                     hover:scale-105
                     bg-gradient-to-r from-purple-100 to-green-50
-                    hover:bg-indigo-600
+                    hover:bg-[#245558]
                     hover:text-green-700
                     group
                   "

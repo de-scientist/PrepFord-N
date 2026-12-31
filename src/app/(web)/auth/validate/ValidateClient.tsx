@@ -166,19 +166,19 @@ export default function ValidateClient({ reason: reasonProp, userGuid, token }: 
 
     const loginHref = `/auth?tab=login${ctx?.email ? `&email=${encodeURIComponent(ctx.email)}` : ""}`;
     const input =
-        "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500";
+        "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#245558]";
 
     return (
-        <div className="flex items-start justify-center bg-gradient-to-br from-indigo-100 via-white to-blue-100 px-3 pt-8 pb-6 min-h-screen">
+        <div className="flex items-start justify-center bg-gradient-to-br from-[#FBF9F4] via-white to-[#F4DCAE]/35 dark:from-[#0B1220] dark:via-[#142033] dark:to-[#12353B]/30 px-3 pt-8 pb-6 min-h-screen">
             <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-gray-200 p-5 md:p-7">
                 <div className="text-center mb-5">
-                    <h1 className="text-xl md:text-2xl font-extrabold text-blue-800">{APP_NAME}</h1>
+                    <h1 className="text-xl md:text-2xl font-extrabold text-[#12353B]">{APP_NAME}</h1>
                     <p className="text-xs text-gray-600">{REASON_LABEL[reason] ?? "Verification"}</p>
                 </div>
 
                 {phase === "checking" && (
                     <div className="py-10 text-center text-gray-600">
-                        <FiLoader className="mx-auto mb-3 h-8 w-8 animate-spin text-blue-600" />
+                        <FiLoader className="mx-auto mb-3 h-8 w-8 animate-spin text-[#245558]" />
                         <p className="text-sm font-medium">Validating . . . ⚓</p>
                     </div>
                 )}
@@ -190,7 +190,7 @@ export default function ValidateClient({ reason: reasonProp, userGuid, token }: 
                         <p className="mt-2 text-sm text-gray-700">{message}</p>
                         <Link
                             href={loginHref}
-                            className="mt-6 inline-block rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+                            className="mt-6 inline-block rounded-lg bg-[#245558] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#12353B]"
                         >
                             Continue to Login
                         </Link>
@@ -206,13 +206,13 @@ export default function ValidateClient({ reason: reasonProp, userGuid, token }: 
                             <button
                                 type="button"
                                 onClick={() => { ran.current = true; setPhase("form"); setMessage(""); }}
-                                className="rounded-lg border border-indigo-600 px-5 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50"
+                                className="rounded-lg border border-[#245558] px-5 py-2 text-sm font-semibold text-[#245558] hover:bg-[#FBF9F4]"
                             >
                                 Enter a code instead
                             </button>
                             <Link
                                 href="/auth/recovery/password"
-                                className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                                className="rounded-lg bg-[#245558] px-5 py-2 text-sm font-semibold text-white hover:bg-[#12353B]"
                             >
                                 Request a new link
                             </Link>
@@ -248,7 +248,7 @@ export default function ValidateClient({ reason: reasonProp, userGuid, token }: 
                                 className={`${input} font-mono tracking-widest`}
                             />
                         </div>
-                        <button type="submit" className="w-full rounded-lg bg-blue-600 py-2 font-semibold text-white hover:bg-blue-700">
+                        <button type="submit" className="w-full rounded-lg bg-[#245558] py-2 font-semibold text-white hover:bg-[#12353B]">
                             Validate
                         </button>
                     </form>
@@ -305,7 +305,7 @@ export default function ValidateClient({ reason: reasonProp, userGuid, token }: 
                         )}
 
                         <button type="submit" disabled={saving}
-                            className="w-full rounded-lg bg-blue-600 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-70">
+                            className="w-full rounded-lg bg-[#245558] py-2 font-semibold text-white hover:bg-[#12353B] disabled:opacity-70">
                             {saving ? "Saving . . . ⚓" : "Save and continue"}
                         </button>
                     </form>

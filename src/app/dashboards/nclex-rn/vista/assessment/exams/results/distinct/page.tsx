@@ -157,7 +157,7 @@ function StatSlider({
   label,
   value,
   displayValue: dv,
-  gradient = "from-indigo-400 to-indigo-600",
+  gradient = "from-[#478684] to-[#245558]",
   markerAt,
 }: {
   label: string;
@@ -210,7 +210,7 @@ function StatCard({
     slate: "text-slate-500 bg-slate-300",
     emerald: "text-emerald-600 bg-emerald-300",
     red: "text-red-500 bg-red-300",
-    indigo: "text-indigo-600 bg-indigo-300",
+    indigo: "text-[#245558] bg-[#F4DCAE]/40",
     amber: "text-amber-600 bg-amber-300",
   };
 
@@ -255,14 +255,14 @@ function AttemptRow({
 }) {
   return (
     <div
-      className={`flex items-center justify-between rounded-xl px-4 py-2.5 border text-sm ${isCurrent ? "border-indigo-300 bg-indigo-50" : "border-slate-200 bg-white"
+      className={`flex items-center justify-between rounded-xl px-4 py-2.5 border text-sm ${isCurrent ? "border-[#478684]/50 bg-[#FBF9F4]" : "border-slate-200 bg-white"
         }`}
     >
       <div className="flex items-center gap-3 text-yellow-600">
         <span className="font-bold text-slate-700">Attempt : {(attempt.attemptNumber ?? 0) + 1}</span> as of :
-        <span className="text-blue-800 text-sm">{formatDateTime(attempt.attemptedAt)}</span>
+        <span className="text-[#12353B] text-sm">{formatDateTime(attempt.attemptedAt)}</span>
         {isCurrent && (
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white">CURRENT</span>
+          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#245558] text-white">CURRENT</span>
         )}
       </div>
       <div className="flex items-center gap-3">
@@ -272,7 +272,7 @@ function AttemptRow({
         </span>
         <button
           onClick={() => onOpenAttempt(attempt)}
-          className="rounded-md bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700 transition"
+          className="rounded-md bg-[#245558] px-3 py-1 text-xs font-semibold text-white hover:bg-[#12353B] transition"
         >
           Open Attempt
         </button>
@@ -451,13 +451,13 @@ export default function DistinctExamResultsPage() {
         {/* Fallback prompt — shown only if the person dismisses every modal */}
         {authModalStep === null && (
           <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl shadow-lg px-8 py-10 text-center space-y-5">
-            <h1 className="text-lg font-black text-indigo-900">Please Log In to View Your Results ⚓</h1>
+            <h1 className="text-lg font-black text-[#12353B]">Please Log In to View Your Results ⚓</h1>
             <p className="text-sm text-slate-500">
               You need an account to see this exam&apos;s results.
             </p>
             <button
               onClick={() => setAuthModalStep("impel")}
-              className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-md font-bold transition"
+              className="w-full py-3 rounded-xl bg-[#245558] hover:bg-[#12353B] text-white text-md font-bold transition"
             >
               Click Here to Log In / Register
             </button>
@@ -605,8 +605,8 @@ export default function DistinctExamResultsPage() {
       <div className="max-w-[90rem] mx-auto space-y-2">
 
         {/* GREETING BAR */}
-        <div className="flex items-center gap-3 mt-2 p-3 border border-indigo-300 rounded-2xl">
-          <div className="w-10 h-10 rounded-full border bg-indigo-100 text-indigo-600 flex items-center justify-center flex-shrink-0">
+        <div className="flex items-center gap-3 mt-2 p-3 border border-[#478684]/50 rounded-2xl">
+          <div className="w-10 h-10 rounded-full border bg-[#F4DCAE]/40 text-[#245558] flex items-center justify-center flex-shrink-0">
             <GreetingIcon size={18} />
           </div>
 
@@ -627,7 +627,7 @@ export default function DistinctExamResultsPage() {
                   block: "start",
                 })
               }
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-md font-bold text-white hover:bg-indigo-700 transition"
+              className="rounded-lg bg-[#245558] px-4 py-2 text-md font-bold text-white hover:bg-[#12353B] transition"
             >
               Explore Prior  [ {otherAttempts.length} ] Attempts
             </button>
@@ -641,14 +641,14 @@ export default function DistinctExamResultsPage() {
             <div />
 
             <div className="text-center">
-              <h1 className="text-xl font-black text-indigo-900">{displayValue(exam.title)}</h1>
-              <p className="text-sm text-indigo-800 mt-1">{displayValue(exam.description)}</p>
+              <h1 className="text-xl font-black text-[#12353B]">{displayValue(exam.title)}</h1>
+              <p className="text-sm text-[#12353B] mt-1">{displayValue(exam.description)}</p>
             </div>
 
             <div className="flex items-center justify-end gap-2 flex-shrink-0">
               <Link
                 href={`/dashboards/nclex-rn/vista/assessment/exams/progress/absolute?identifier=${exam.examGuidId ?? exam.guidId}`}
-                className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition whitespace-nowrap"
+                className="rounded-lg bg-[#245558] px-4 py-2 text-xs font-bold text-white hover:bg-[#12353B] transition whitespace-nowrap"
               >
                 View My Progress
               </Link>
@@ -657,7 +657,7 @@ export default function DistinctExamResultsPage() {
 
           {/* Meta badges */}
           <div className="px-6 py-3 flex flex-wrap justify-center items-center gap-2 text-center border-b border-slate-100">
-            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600"> Season : {displayValue(exam.series)} </span>
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FBF9F4] text-[#245558]"> Season : {displayValue(exam.series)} </span>
             <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-700"> Duration : {exam.duration ? `${exam.duration} min` : VOID} </span>
             <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700"> Sections : {displayValue(sectionRows.length)} </span>
             <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-green-50 text-green-700"> Questions : {displayValue(totalQuestions)} </span>
@@ -692,7 +692,7 @@ export default function DistinctExamResultsPage() {
                 label="Overall GPA"
                 value={gpa}
                 displayValue={`${gpa}% Average Across ${historyExams.length} Attempt${historyExams.length === 1 ? "" : "s"}`}
-                gradient="from-indigo-200 via-purple-500 to-green-800"
+                gradient="from-[#478684] via-[#245558] to-[#12353B]"
               />
 
               <StatSlider
@@ -750,7 +750,7 @@ export default function DistinctExamResultsPage() {
 
               <button
                 onClick={() => { setModePopupTarget(null); setShowModePopup(true); }}
-                className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-700 transition flex items-center gap-2"
+                className="rounded-lg bg-[#245558] px-4 py-2 text-sm font-bold text-white hover:bg-[#12353B] transition flex items-center gap-2"
               >
                 <RotateCcw size={14} /> Retake This Exam
               </button>
@@ -870,7 +870,7 @@ export default function DistinctExamResultsPage() {
                 </p>
                 <button
                   onClick={() => { setExamResultSearch(""); setResultsPage(1); }}
-                  className="mt-2 text-xs font-bold text-indigo-600 hover:underline"
+                  className="mt-2 text-xs font-bold text-[#245558] hover:underline"
                 >
                   Clear Search
                 </button>
@@ -913,7 +913,7 @@ export default function DistinctExamResultsPage() {
                         key={p}
                         onClick={() => setResultsPage(p)}
                         className={`px-3 py-1 rounded-md border text-xs font-bold ${p === resultsPage
-                          ? "bg-indigo-600 border-indigo-600 text-white"
+                          ? "bg-[#245558] border-[#245558] text-white"
                           : "bg-white border-slate-300 text-slate-600 hover:bg-slate-50"
                           }`}
                       >
@@ -987,7 +987,7 @@ export default function DistinctExamResultsPage() {
                 `/dashboards/nclex-rn/vista/assessment/exams/distinct/overview?level=subject${exam.subjectGuidId ? `&identifier=${exam.subjectGuidId}` : ""}`
               )
             }
-            className="flex-1 py-2 my-0 rounded-xl border border-indigo-300 bg-yellow-300 hover:bg-blue-200 text-slate-600 text-lg font-semibold flex items-center justify-center gap-2 transition"
+            className="flex-1 py-2 my-0 rounded-xl border border-[#478684]/50 bg-yellow-300 hover:bg-blue-200 text-slate-600 text-lg font-semibold flex items-center justify-center gap-2 transition"
           >
             <ArrowLeft size={16} /> Choose a Different Exam
           </button>
@@ -1014,7 +1014,7 @@ export default function DistinctExamResultsPage() {
                 >
                   ✕
                 </button>
-                <div className="text-xs font-bold uppercase tracking-wide text-indigo-500 mb-0.5">
+                <div className="text-xs font-bold uppercase tracking-wide text-[#478684] mb-0.5">
                   {hoveredMode} Mode
                 </div>
                 <div className="text-sm leading-snug">
@@ -1045,7 +1045,7 @@ export default function DistinctExamResultsPage() {
                 <p className="text-xs opacity-60 mt-1 whitespace-normal break-words">{exam.description}</p>
               )}
               {modePopupTarget && (
-                <p className="text-[11px] font-bold text-indigo-600 mt-2">
+                <p className="text-[11px] font-bold text-[#245558] mt-2">
                   Opening Attempt {(modePopupTarget.attemptNumber ?? 0) + 1} — {formatDateTime(modePopupTarget.attemptedAt)}
                 </p>
               )}
@@ -1066,7 +1066,7 @@ export default function DistinctExamResultsPage() {
                     transition-all duration-200
                     hover:scale-105
                     bg-gradient-to-r from-purple-100 to-green-50
-                    hover:bg-indigo-600
+                    hover:bg-[#245558]
                     hover:text-green-700
                     group
                   "

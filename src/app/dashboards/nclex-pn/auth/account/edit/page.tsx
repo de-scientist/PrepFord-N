@@ -187,7 +187,7 @@ export default function ProfileEditPage() {
         </div>
 
         {/* ─────────────────────────────────────────────────────────────────────── */}
-        <div className="rounded-2xl border border-[var(--text-color)]/15 bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-pink-500/10 backdrop-blur-xl px-5 py-6 flex flex-col sm:flex-row items-center gap-5">
+        <div className="rounded-2xl border border-[var(--text-color)]/15 bg-gradient-to-br from-[#245558]/10 via-[#478684]/10 to-[#C79C5E]/10 backdrop-blur-xl px-5 py-6 flex flex-col sm:flex-row items-center gap-5">
           <div className="h-20 w-20 rounded-full overflow-hidden bg-gradient-to-br from-emerald-200 via-indigo-200 to-cyan-200 flex items-center justify-center shrink-0">
           </div>
           <div className="text-center sm:text-left">

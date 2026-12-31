@@ -354,7 +354,7 @@ export function FlashcardsView({ pathway }: FlashcardsViewProps) {
                       </h2>
                     </div>
                     <div className="flex items-center gap-2 text-xs font-bold">
-                      <span className="rounded-full bg-blue-100 px-2.5 py-1 text-blue-800">
+                      <span className="rounded-full bg-[#245558]/12 px-2.5 py-1 text-[#12353B]">
                         New: {deckCounts.newCount}
                       </span>
                       <span className="rounded-full bg-amber-100 px-2.5 py-1 text-amber-800">

@@ -75,7 +75,7 @@ function StatusRow({
         {!ok && !neutral && actionHref && (
           <Link
             href={actionHref}
-            className="text-[10px] font-semibold text-indigo-600 hover:text-indigo-700 underline underline-offset-2"
+            className="text-[10px] font-semibold text-[#245558] hover:text-[#12353B] underline underline-offset-2"
           >
             {actionLabel ?? "Fix"}
           </Link>
@@ -172,11 +172,11 @@ export default function AccountSecurityPage() {
 
         {/* ─────────────────────────────────────────────────────────────────────── */}
         {/* Header + security score */}
-        <div className="rounded-2xl border border-[var(--text-color)]/15 bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-cyan-500/10 backdrop-blur-xl px-5 py-6 flex flex-col sm:flex-row items-center gap-5">
+        <div className="rounded-2xl border border-[var(--text-color)]/15 bg-gradient-to-br from-[#245558]/10 via-[#478684]/10 to-[#C79C5E]/10 backdrop-blur-xl px-5 py-6 flex flex-col sm:flex-row items-center gap-5">
 
           <div className="flex-1 text-center sm:text-left">
             <h1 className="text-lg md:text-xl font-bold text-[var(--text-color)] flex items-center justify-center sm:justify-start gap-2">
-              <FiShield className="w-5 h-5 text-indigo-500" />
+              <FiShield className="w-5 h-5 text-[#245558] dark:text-[#F4DCAE]" />
               Security &amp; Account
             </h1>
             <p className="text-lg text-[var(--text-color)]">
@@ -185,7 +185,7 @@ export default function AccountSecurityPage() {
 
             <Link
               href={`/dashboards/${CURRENT_PANEL}/auth/account/security/password`}
-              className="inline-flex items-center gap-1.5 px-3 py-2 mt-3 rounded-lg font-semibold text-[11px] bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-md hover:scale-105 transition-transform whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-2 mt-3 rounded-lg font-semibold text-[11px] bg-[#245558] hover:bg-[#12353B] text-white shadow-md hover:scale-105 transition-transform whitespace-nowrap"
             >
               <FiLock className="w-3.5 h-3.5" />
               Update / Change My Password

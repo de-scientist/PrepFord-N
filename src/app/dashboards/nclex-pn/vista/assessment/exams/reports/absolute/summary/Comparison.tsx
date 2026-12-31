@@ -121,7 +121,7 @@ export default function Comparison({
                 {/* Header */}
                 <div className="px-5 py-2 border-b border-green-300 bg-green-100 flex items-start justify-between gap-3 flex-shrink-0">
                     <div>
-                        <h2 className="text-2xl font-black text-indigo-900">Title : {examTitle}</h2>
+                        <h2 className="text-2xl font-black text-[#12353B]">Title : {examTitle}</h2>
                     </div>
                     <button
                         onClick={onClose}
@@ -136,7 +136,7 @@ export default function Comparison({
                 <div className="px-5 py-3 border-b border-slate-100 flex-shrink-0 flex items-center justify-between gap-4 flex-wrap">
                     <p className="text-xs text-slate-500 mt-0.5">
                         {totalRecords} Other Attempt{totalRecords === 1 ? "" : "s"} Recorded on this Exam · Your Score on This attempt is :{" "}
-                        <span className="font-bold text-indigo-700">
+                        <span className="font-bold text-[#245558]">
                             {myScore}%
                         </span>
                     </p>
@@ -192,7 +192,7 @@ export default function Comparison({
                                         <tr key={`${p.guidId}-${position}`} className="border-b border-slate-100 hover:bg-slate-50">
                                             <td className="px-4 py-2">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="text-[10px] font-black text-indigo-500 flex-shrink-0">
+                                                    <span className="text-[10px] font-black text-[#478684] flex-shrink-0">
                                                         {formatRecordNumber(position, numberWidth)}
                                                     </span>
                                                     <span
@@ -246,7 +246,7 @@ export default function Comparison({
                 )}
 
                 {/* Footer */}
-                <div className="px-5 py-3 border-t border-slate-800 bg-indigo-50 flex-shrink-0 flex items-center justify-between gap-4">
+                <div className="px-5 py-3 border-t border-slate-800 bg-[#FBF9F4] flex-shrink-0 flex items-center justify-between gap-4">
                     <div className="flex flex-col gap-1 min-w-0">
                         <p className="text-[10px] text-slate-500 leading-tight">
                             Learner identities are blurred. Names, emails, and phone numbers are never
@@ -257,7 +257,7 @@ export default function Comparison({
                             Need to identify a specific learner for verified academic reasons?{" "}
                             <a
                                 href="/dashboards/nclex-pn/vista/pages/contact-us"
-                                className="font-bold text-indigo-600 underline hover:text-indigo-800"
+                                className="font-bold text-[#245558] underline hover:text-[#12353B]"
                             >
                                 Request Special Access
                             </a>

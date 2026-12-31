@@ -40,7 +40,7 @@ export default function ImpelModal({
           <FiX className="h-7 w-7 stroke-[3.5]" />
         </button>
 
-        <h2 className="text-2xl font-extrabold text-blue-800 mb-2">
+        <h2 className="text-2xl font-extrabold text-[#12353B] mb-2">
           Welcome to {APP_NAME}
         </h2>
         <p className="text-sm text-gray-600">
@@ -61,7 +61,7 @@ export default function ImpelModal({
 
           <button
             onClick={onChooseRegister}
-            className="w-full flex items-center justify-center gap-2 rounded-lg border-2 border-blue-600 bg-yellow-200 text-blue-600 py-3 font-semibold hover:bg-indigo-200 transition"
+            className="w-full flex items-center justify-center gap-2 rounded-lg border-2 border-[#245558] bg-[#F4DCAE] text-[#12353B] py-3 font-semibold hover:bg-[#C79C5E]/30 transition"
           >
             <FiUserPlus className="w-4 h-4" />
             I&apos;m new here — Register Now

@@ -562,7 +562,7 @@ export default function StrataExamsPage() {
                 </span>
 
                 {dynamicLearningStrataName ? (
-                  <div className="px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-indigo-400 via-pink-400 to-purple-400">
+                  <div className="px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-[#245558] via-[#478684] to-[#C79C5E] text-white">
                     {dynamicLearningStrataName.toUpperCase()}
                   </div>
                 ) : (
@@ -775,7 +775,7 @@ export default function StrataExamsPage() {
                             Suspended: "bg-orange-800 text-white",
                             Archived: "bg-gray-800 text-white",
                             Pending: "bg-purple-400 text-white",
-                            Scheduled: "bg-indigo-800 text-white",
+                            Scheduled: "bg-[#12353B] text-white",
                             UnderReview: "bg-pink-800 text-white",
                             Destroyed: "bg-black text-white",
                           };
@@ -863,9 +863,9 @@ export default function StrataExamsPage() {
                         onClick={() => {
                           setOpenModeDropdownId((prev) => (prev === strataName.id ? null : strataName.id));
                         }}
-                        className={`w-full py-2 text-md font-semibold rounded border border-blue-600 transition-all duration-300 ease-in-out hover:bg-blue-600 hover:text-white hover:shadow-md active:scale-95 ${openModeDropdownId === strataName.id
-                          ? "bg-blue-600 text-white shadow-md"
-                          : "bg-transparent text-blue-600"
+                        className={`w-full py-2 text-md font-semibold rounded border border-[#245558] transition-all duration-300 ease-in-out hover:bg-[#245558] hover:text-white hover:shadow-md active:scale-95 ${openModeDropdownId === strataName.id
+                          ? "bg-[#245558] text-white shadow-md"
+                          : "bg-transparent text-[#245558]"
                           }`}
                         style={{ margin: "6px" }}
                       >
@@ -885,7 +885,7 @@ export default function StrataExamsPage() {
                           {CARD_START_MODES.map((mode, i) => {
                             const isOpenCard = openModeDropdownId === strataName.id;
                             const modeStyles: Record<string, string> = {
-                              Practice: "bg-blue-600 hover:bg-blue-700 hover:shadow-blue-500/40",
+                              Practice: "bg-[#245558] hover:bg-[#12353B] hover:shadow-[#245558]/40",
                               Review: "bg-green-600 hover:bg-green-700 hover:shadow-green-500/40",
                               Exam: "bg-red-700 hover:bg-red-800 hover:shadow-red-500/40",
                             };

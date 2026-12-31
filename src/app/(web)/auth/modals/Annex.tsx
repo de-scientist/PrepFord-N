@@ -110,7 +110,7 @@ export default function Annex({ isOpen, onClose, redirectPath }: AnnexProps) {
 
         <div className="text-center mb-4">
           <div className="flex items-center justify-center gap-2">
-            <h1 className="text-xl md:text-2xl font-extrabold text-blue-800">{APP_NAME}</h1>
+            <h1 className="text-xl md:text-2xl font-extrabold text-[#12353B]">{APP_NAME}</h1>
             <FiCheckCircle className="text-green-500 text-lg" title="Verified" />
           </div>
           <p className="text-xs text-gray-600">Log in to Continue . . . </p>
@@ -143,7 +143,7 @@ export default function Annex({ isOpen, onClose, redirectPath }: AnnexProps) {
                 required
                 value={form.targetEmail}
                 onChange={handleChange}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-pink-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-pink-800 focus:outline-none focus:ring-2 focus:ring-[#245558]"
               />
             </div>
           )}
@@ -157,7 +157,7 @@ export default function Annex({ isOpen, onClose, redirectPath }: AnnexProps) {
               required
               value={form.email}
               onChange={handleChange}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-pink-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-pink-800 focus:outline-none focus:ring-2 focus:ring-[#245558]"
             />
           </div>
 
@@ -172,7 +172,7 @@ export default function Annex({ isOpen, onClose, redirectPath }: AnnexProps) {
                 value={form.password}
                 onChange={handleChange}
                 maxLength={32}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 pr-10 text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 pr-10 text-black focus:outline-none focus:ring-2 focus:ring-[#245558]"
               />
               <button
                 type="button"
@@ -187,7 +187,7 @@ export default function Annex({ isOpen, onClose, redirectPath }: AnnexProps) {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
+            className="w-full bg-[#245558] text-white py-2 rounded-lg hover:bg-[#12353B] font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {isLoading ? "Logging in . . . ⚓" : "Submit and Login"}
           </button>
@@ -203,7 +203,7 @@ export default function Annex({ isOpen, onClose, redirectPath }: AnnexProps) {
               className="group flex items-center justify-center opacity-90 transition-opacity hover:opacity-100 focus:opacity-100"
             >
               <span
-                className={`relative inline-flex h-3 w-10 items-center rounded-full transition-colors duration-200 ${targetMode ? "bg-blue-600" : "bg-gray-300"
+                className={`relative inline-flex h-3 w-10 items-center rounded-full transition-colors duration-200 ${targetMode ? "bg-[#245558]" : "bg-gray-300"
                   }`}
               >
                 <span

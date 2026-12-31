@@ -156,7 +156,7 @@ function TimelineRow({
         <div className="flex items-center gap-2 flex-wrap">
           <span className="font-bold text-slate-700 truncate">{attempt.title ?? attempt.assessmentName ?? VOID}</span>
           {attempt.subjectName && (
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600">
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FBF9F4] text-[#245558]">
               {attempt.subjectName}
             </span>
           )}
@@ -173,13 +173,13 @@ function TimelineRow({
         <span className="font-black text-slate-700">{attempt.percentageScore ?? 0}%</span>
         <button
           onClick={() => onViewReport(attempt)}
-          className="rounded-md border border-indigo-300 px-3 py-1.5 bg-green-100 text-sm font-bold text-indigo-600 hover:bg-indigo-50 transition"
+          className="rounded-md border border-[#478684]/50 px-3 py-1.5 bg-green-100 text-sm font-bold text-[#245558] hover:bg-[#FBF9F4] transition"
         >
           View Exam Report
         </button>
         <button
           onClick={() => onRetake(attempt)}
-          className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-bold text-white hover:bg-indigo-700 transition flex items-center gap-1"
+          className="rounded-md bg-[#245558] px-3 py-1.5 text-sm font-bold text-white hover:bg-[#12353B] transition flex items-center gap-1"
         >
           <RotateCcw size={12} /> Retake Exam
         </button>
@@ -354,7 +354,7 @@ export default function ExamsProgressAbsolutePage() {
       <div className="rounded-lg border border-slate-200 bg-white shadow-lg px-3 py-2 text-xs space-y-1 max-w-[220px]">
         <p className="font-black text-slate-800 truncate">{d.title}</p>
         {d.subjectName !== VOID && <p className="text-slate-400">{d.subjectName}</p>}
-        <p className="font-bold text-indigo-600">Attempt Number {d.attemptNumber}</p>
+        <p className="font-bold text-[#245558]">Attempt Number {d.attemptNumber}</p>
         <p className="text-slate-500">{d.fullDate}</p>
         <p className="font-black text-slate-800">
           Score: {plottedScore}%{" "}
@@ -531,11 +531,11 @@ export default function ExamsProgressAbsolutePage() {
       >
         {authModalStep === null && (
           <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl shadow-lg px-8 py-10 text-center space-y-5">
-            <h1 className="text-lg font-black text-indigo-900">Please Log In to View Your Progress ⚓</h1>
+            <h1 className="text-lg font-black text-[#12353B]">Please Log In to View Your Progress ⚓</h1>
             <p className="text-sm text-slate-500">Your progress dashboard tracks every attempt across every exam.</p>
             <button
               onClick={() => setAuthModalStep("impel")}
-              className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-md font-bold transition"
+              className="w-full py-3 rounded-xl bg-[#245558] hover:bg-[#12353B] text-white text-md font-bold transition"
             >
               Click Here to Log In / Register
             </button>
@@ -587,8 +587,8 @@ export default function ExamsProgressAbsolutePage() {
       <div className="max-w-[90rem] mt-1 mx-auto space-y-6">
 
         {/* GREETING BAR */}
-        <div className="flex items-center gap-3 mt-2 p-3 border border-indigo-300 rounded-2xl">
-          <div className="w-10 h-10 rounded-full border bg-indigo-100 text-indigo-600 flex items-center justify-center flex-shrink-0">
+        <div className="flex items-center gap-3 mt-2 p-3 border border-[#478684]/50 rounded-2xl">
+          <div className="w-10 h-10 rounded-full border bg-[#F4DCAE]/40 text-[#245558] flex items-center justify-center flex-shrink-0">
             <GreetingIcon size={18} />
           </div>
 
@@ -615,7 +615,7 @@ export default function ExamsProgressAbsolutePage() {
                 onClick={() =>
                   historyRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
                 }
-                className="rounded-lg bg-indigo-600 px-4 py-2 text-md font-bold text-white hover:bg-indigo-700 transition"
+                className="rounded-lg bg-[#245558] px-4 py-2 text-md font-bold text-white hover:bg-[#12353B] transition"
               >
                 Explore Prior [ {attempts.length} ] Attempts
               </button>
@@ -641,7 +641,7 @@ export default function ExamsProgressAbsolutePage() {
           <h2 className="text-sm font-black text-slate-700 uppercase tracking-wide mb-1 flex items-center gap-2">
             <TrendingUp size={14} /> Score Trend Over Time
           </h2>
-          <p className="text-xs font-semibold text-indigo-600 mb-3 h-4">
+          <p className="text-xs font-semibold text-[#245558] mb-3 h-4">
             {hoveredTrendPoint
               ? `${hoveredTrendPoint.subjectName !== VOID ? hoveredTrendPoint.subjectName + " — " : ""}${hoveredTrendPoint.title}: ${hoveredTrendPoint.percentageScore}%`
               : ""}
@@ -706,7 +706,7 @@ export default function ExamsProgressAbsolutePage() {
             <h2 className="text-sm font-black text-slate-700 uppercase tracking-wide mb-1 flex items-center gap-2">
               <BarChart3 size={14} /> Average Score by Subject
             </h2>
-            <p className="text-xs font-semibold text-indigo-600 mb-3 h-4">
+            <p className="text-xs font-semibold text-[#245558] mb-3 h-4">
               {hoveredSubjectPoint ? `${hoveredSubjectPoint.name}: ${hoveredSubjectPoint.average}%` : ""}
             </p>
             <ResponsiveContainer width="100%" height={Math.max(220, subjectAverages.length * 44)}>
@@ -785,7 +785,7 @@ export default function ExamsProgressAbsolutePage() {
           ) : (
             <div className="w-full rounded-xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center">
               <p className="text-sm font-semibold text-slate-500">No Attempts Found ⚓</p>
-              <button onClick={handleChooseExam} className="mt-3 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition">
+              <button onClick={handleChooseExam} className="mt-3 rounded-lg bg-[#245558] px-4 py-2 text-xs font-bold text-white hover:bg-[#12353B] transition">
                 Choose an Exam to Get Started
               </button>
             </div>
@@ -811,7 +811,7 @@ export default function ExamsProgressAbsolutePage() {
         <div className="max-w-4xl mx-auto flex gap-3">
           <button
             onClick={() => router.push(ABSOLUTE_REPORTS_ROUTE)}
-            className="flex-1 py-3 rounded-xl bg-gradient-to-r from-yellow-700 via-blue-800 to-yellow-700 hover:from-indigo-700 hover:to-purple-700 text-white text-md font-bold flex items-center justify-center gap-2 transition"
+            className="flex-1 py-3 rounded-xl bg-gradient-to-r from-[#245558] via-[#12353B] to-[#478684] hover:opacity-95 text-white text-md font-bold flex items-center justify-center gap-2 transition"
           >
             View All My Exam Reports <ArrowRight size={16} />
           </button>
@@ -832,7 +832,7 @@ export default function ExamsProgressAbsolutePage() {
                 >
                   ✕
                 </button>
-                <div className="text-xs font-bold uppercase tracking-wide text-indigo-500 mb-0.5">
+                <div className="text-xs font-bold uppercase tracking-wide text-[#478684] mb-0.5">
                   {hoveredMode} Mode
                 </div>
                 <div className="text-sm leading-snug">
@@ -864,7 +864,7 @@ export default function ExamsProgressAbsolutePage() {
               {modePopupTarget.description && (
                 <p className="text-xs opacity-60 mt-1 whitespace-normal break-words">{modePopupTarget.description}</p>
               )}
-              <p className="text-[11px] font-bold text-indigo-600 mt-2">
+              <p className="text-[11px] font-bold text-[#245558] mt-2">
                 Opening Attempt {(modePopupTarget.attemptNumber ?? 0) + 1} — {formatDate(modePopupTarget.attemptedAt)}
               </p>
             </div>
@@ -884,7 +884,7 @@ export default function ExamsProgressAbsolutePage() {
                     transition-all duration-200
                     hover:scale-105
                     bg-gradient-to-r from-purple-100 to-green-50
-                    hover:bg-indigo-600
+                    hover:bg-[#245558]
                     hover:text-green-700
                     group
                   "

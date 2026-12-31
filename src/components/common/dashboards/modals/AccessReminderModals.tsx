@@ -11,10 +11,10 @@ type Tone = "blue" | "amber" | "emerald" | "violet";
 
 const TONES: Record<Tone, { pill: string; icon: string; btn: string; ring: string }> = {
   blue: {
-    pill: "border-blue-200 bg-blue-50 text-blue-700",
-    icon: "bg-blue-100 text-blue-600",
-    btn: "bg-blue-600 hover:bg-blue-700 shadow-blue-600/30",
-    ring: "ring-blue-200",
+    pill: "border-[#245558]/25 bg-[#FBF9F4] text-[#12353B]",
+    icon: "bg-[#245558]/10 text-[#245558]",
+    btn: "bg-[#245558] hover:bg-[#12353B] shadow-[#245558]/30",
+    ring: "ring-[#478684]/40",
   },
   amber: {
     pill: "border-amber-200 bg-amber-50 text-amber-700",

@@ -203,7 +203,7 @@ export default function RegisterModal({ isOpen, onClose, onSwitchToLogin }: Regi
 
         <div className="text-center mb-4">
           <div className="flex items-center justify-center gap-2">
-            <h1 className="text-xl md:text-2xl font-extrabold text-blue-800">{APP_NAME}</h1>
+            <h1 className="text-xl md:text-2xl font-extrabold text-[#12353B]">{APP_NAME}</h1>
             <FiCheckCircle className="text-green-500 text-lg" title="Verified" />
           </div>
           <p className="text-xs text-gray-600">Create your Account . . . </p>
@@ -236,7 +236,7 @@ export default function RegisterModal({ isOpen, onClose, onSwitchToLogin }: Regi
               required
               value={form.username}
               onChange={handleChange}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-md text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-md text-[#12353B] focus:outline-none focus:ring-2 focus:ring-[#245558]"
             />
           </div>
 
@@ -248,7 +248,7 @@ export default function RegisterModal({ isOpen, onClose, onSwitchToLogin }: Regi
               required
               value={form.email}
               onChange={handleChange}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-md text-cyan-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-md text-cyan-800 focus:outline-none focus:ring-2 focus:ring-[#245558]"
             />
           </div>
 
@@ -287,7 +287,7 @@ export default function RegisterModal({ isOpen, onClose, onSwitchToLogin }: Regi
               <div>
                 <div className="flex justify-between items-center mb-1">
                   <label className="block text-sm font-medium text-gray-700">Enter Password</label>
-                  <button type="button" onClick={generatePassword} className="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded hover:bg-blue-200">
+                  <button type="button" onClick={generatePassword} className="text-xs bg-blue-100 text-[#245558] px-2 py-1 rounded hover:bg-blue-200">
                     Generate
                   </button>
                 </div>
@@ -299,7 +299,7 @@ export default function RegisterModal({ isOpen, onClose, onSwitchToLogin }: Regi
                     value={form.password}
                     maxLength={24}
                     onChange={handleChange}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-md text-green-700 focus:outline-none focus:ring-2 focus:ring-blue-500 pr-10"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-md text-green-700 focus:outline-none focus:ring-2 focus:ring-[#245558] pr-10"
                   />
                   <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute top-2.5 right-3 text-gray-500 hover:text-gray-700">
                     {showPassword ? <FaEyeSlash /> : <FaEye />}
@@ -338,7 +338,7 @@ export default function RegisterModal({ isOpen, onClose, onSwitchToLogin }: Regi
                       className={`w-full border ${form.password && form.confirmPassword && form.password !== form.confirmPassword
                         ? "border-red-300"
                         : "border-gray-300"
-                        } rounded-lg px-3 py-2 text-md text-green-700 focus:outline-none focus:ring-2 focus:ring-blue-500 pr-10`}
+                        } rounded-lg px-3 py-2 text-md text-green-700 focus:outline-none focus:ring-2 focus:ring-[#245558] pr-10`}
                     />
                     <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute top-2.5 right-3 text-gray-500 hover:text-gray-700">
                       {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
@@ -356,7 +356,7 @@ export default function RegisterModal({ isOpen, onClose, onSwitchToLogin }: Regi
             <input type="checkbox" name="agree" checked={form.agree} onChange={handleChange} className="mt-1 accent-blue-600" />
             <label className="text-sm text-gray-600">
               I agree to the{" "}
-              <Link href="/pages/terms" className="text-blue-600 underline hover:text-blue-800" onClick={onClose}>
+              <Link href="/pages/terms" className="text-[#245558] underline hover:text-[#12353B]" onClick={onClose}>
                 Terms and Conditions
               </Link>
             </label>
@@ -365,7 +365,7 @@ export default function RegisterModal({ isOpen, onClose, onSwitchToLogin }: Regi
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-indigo-600 font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
+            className="w-full bg-[#245558] text-white py-2 rounded-lg hover:bg-[#12353B] font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {isLoading ? "Registering . . . ⚓" : "Submit and Register"}
           </button>
@@ -373,7 +373,7 @@ export default function RegisterModal({ isOpen, onClose, onSwitchToLogin }: Regi
           <div className="flex flex-row gap-3 pt-2">
             <Link
               href="/auth/support"
-              className="flex-1 text-center bg-white border border-indigo-600 text-indigo-600 text-sm font-semibold py-2 px-3 rounded-lg hover:bg-indigo-50 transition"
+              className="flex-1 text-center bg-white border border-[#245558] text-[#245558] text-sm font-semibold py-2 px-3 rounded-lg hover:bg-[#FBF9F4] transition"
               onClick={onClose}
             >
               Having Issues?
@@ -381,7 +381,7 @@ export default function RegisterModal({ isOpen, onClose, onSwitchToLogin }: Regi
             <button
               type="button"
               onClick={() => onSwitchToLogin(form.email, "")}
-              className="flex-1 text-center bg-white border border-indigo-600 text-indigo-600 text-sm font-semibold py-2 px-3 rounded-lg hover:bg-indigo-50 transition"
+              className="flex-1 text-center bg-white border border-[#245558] text-[#245558] text-sm font-semibold py-2 px-3 rounded-lg hover:bg-[#FBF9F4] transition"
             >
               Login Instead?
             </button>

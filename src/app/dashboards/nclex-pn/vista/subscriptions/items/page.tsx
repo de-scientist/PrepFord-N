@@ -40,11 +40,11 @@ export default function SubscriptionItemsPage() {
         </Link>
 
         {/* Current user header */}
-        <div className="rounded-2xl border border-[var(--text-color)]/15 bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-cyan-500/10 backdrop-blur-xl px-5 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="rounded-2xl border border-[var(--text-color)]/15 bg-gradient-to-br from-[#245558]/10 via-[#478684]/10 to-[#C79C5E]/10 backdrop-blur-xl px-5 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div>
               <h1 className="text-lg font-bold text-[var(--text-color)] flex items-center gap-2">
-                <FiShoppingCart className="w-4 h-4 text-indigo-500" />
+                <FiShoppingCart className="w-4 h-4 text-[#478684]" />
                 Subscription Plans
               </h1>
               <p className="text-md opacity-60 text-[var(--text-color)]">

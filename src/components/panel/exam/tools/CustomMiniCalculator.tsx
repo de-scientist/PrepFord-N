@@ -107,7 +107,7 @@ export function CustomMiniCalculator() {
                         }
                         className={`
                             text-sm font-bold py-3 rounded-xl transition-all active:scale-95
-                            ${k === "=" ? "bg-blue-600 text-white"
+                            ${k === "=" ? "bg-[#245558] text-white"
                               : k === "C" ? "bg-red-500 text-white"
                               : ["÷","×","-","+"].includes(k) ? "bg-amber-500 text-white"
                               : "bg-slate-200 dark:bg-slate-700"}

@@ -224,7 +224,7 @@ function ReportCard({
     "bg-cyan-100",
     "bg-fuchsia-100",
     "bg-lime-100",
-    "bg-indigo-100",
+    "bg-[#F4DCAE]/40",
     "bg-red-100",
   ];
   const [cardBg] = useState(
@@ -240,7 +240,7 @@ function ReportCard({
               {passed ? "Passed" : "Not Passed"}
             </span>
             {report.subjectName && (
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600">{report.subjectName}</span>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FBF9F4] text-[#245558]">{report.subjectName}</span>
             )}
           </div>
           <p className="text-sm text-green-800 mt-0.5">
@@ -251,16 +251,16 @@ function ReportCard({
         {comparison && (
           <button
             onClick={() => setShowComparisonModal(true)}
-            className="flex-shrink-0 flex flex-col items-center gap-0.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 px-3 py-2 transition"
+            className="flex-shrink-0 flex flex-col items-center gap-0.5 rounded-xl border border-[#478684]/40 bg-[#FBF9F4] hover:bg-[#F4DCAE]/40 px-3 py-2 transition"
           >
-            <span className="text-[11px] font-black text-indigo-700 border rounded bg-amber-400 p-2 uppercase tracking-wide">Open Comparison Table</span>
-            <span className="text-xs font-bold text-indigo-500">
+            <span className="text-[11px] font-black text-[#245558] border rounded bg-amber-400 p-2 uppercase tracking-wide">Open Comparison Table</span>
+            <span className="text-xs font-bold text-[#478684]">
               You Rank Number{" "}
-              <span className="font-black text-indigo-700">
+              <span className="font-black text-[#245558]">
                 {comparison.myRank}
               </span>{" "}
               out of {" "}
-              <span className="font-black text-indigo-700">
+              <span className="font-black text-[#245558]">
                 {comparison.totalParticipants}
               </span>
             </span>
@@ -268,7 +268,7 @@ function ReportCard({
           </button>
         )}
 
-        <button onClick={onToggle} className="flex flex-col items-end gap-1.5 flex-shrink-0 text-blue-600">
+        <button onClick={onToggle} className="flex flex-col items-end gap-1.5 flex-shrink-0 text-[#245558]">
           <div className="flex items-center gap-3">
             <div className="flex flex-col items-center leading-none">
               <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wide mb-0.5">Your Score</span>
@@ -294,22 +294,22 @@ function ReportCard({
           {comparison && (
             <div className="rounded-xl border border-indigo-100 bg-green-100 px-4 py-3 space-y-3">
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <p className="text-md font-black text-indigo-900 uppercase tracking-wide">
+                <p className="text-md font-black text-[#12353B] uppercase tracking-wide">
                   How You Compare on This Exam ⚓
                 </p>
                 <button
                   onClick={() => setShowComparisonModal(true)}
-                  className="text-[12px] font-bold px-2 py-1 border-3 rounded-full bg-indigo-600 text-white hover:bg-indigo-700 transition"
+                  className="text-[12px] font-bold px-2 py-1 border-3 rounded-full bg-[#245558] text-white hover:bg-[#12353B] transition"
                 >
                   View Full Comparison Table
                 </button>
               </div>
 
               <p className="text-md text-slate-700">
-                You rank number <span className="font-bold text-indigo-700">{comparison.myRank}</span> out of{" "}
+                You rank number <span className="font-bold text-[#245558]">{comparison.myRank}</span> out of{" "}
                 <span className="font-bold">{comparison.totalParticipants}</span> learners on this exam —
                 that puts you in the top{" "}
-                <span className="font-bold text-indigo-700">{(100 - comparison.myPercentile).toFixed(0)}%</span> —— {" "}
+                <span className="font-bold text-[#245558]">{(100 - comparison.myPercentile).toFixed(0)}%</span> —— {" "}
                 <span className="font-bold text-red-800">{comparison.higherCount}</span> scored higher than you,{" "}
                 <span className="font-bold text-emerald-700">{comparison.lowerCount}</span> scored lower, and{" "}
                 <span className="font-bold text-slate-700">{comparison.equalCount}</span> tied your score.
@@ -326,13 +326,13 @@ function ReportCard({
 
               <div className="h-2 w-full bg-white rounded-full overflow-hidden border border-indigo-100">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-indigo-300 to-indigo-600 transition-all duration-700"
+                  className="h-full rounded-full bg-gradient-to-r from-[#478684] to-[#245558] transition-all duration-700"
                   style={{ width: `${Math.max(0, Math.min(100, comparison.passRate))}%` }}
                 />
               </div>
-              <p className="text-[12px] text-blue-800">
+              <p className="text-[12px] text-[#12353B]">
                 Overall pass rate across everyone who has attempted this exam:{" "}
-                <span className="font-bold text-indigo-700">{comparison.passRate.toFixed(1)}%</span>
+                <span className="font-bold text-[#245558]">{comparison.passRate.toFixed(1)}%</span>
               </p>
 
               <p className="text-[11px] text-slate-500 pt-1">
@@ -340,7 +340,7 @@ function ReportCard({
                 to identify them, request it at{" "}
                 <a
                   href="/dashboards/nclex-pn/vista/pages/contact-us"
-                  className="font-bold text-indigo-600 underline hover:text-indigo-800"
+                  className="font-bold text-[#245558] underline hover:text-[#12353B]"
                 >
                   Contact Us
                 </a>.
@@ -349,7 +349,7 @@ function ReportCard({
           )}
 
           <div className="rounded-xl border border-slate-800 bg-yellow-200 px-4 py-3 space-y-3">
-            <p className="text-md font-black text-indigo-900 uppercase tracking-wide">
+            <p className="text-md font-black text-[#12353B] uppercase tracking-wide">
               Your Exam Attempt Breakdown ⚓
             </p>
 
@@ -549,11 +549,11 @@ export default function ExamsReportsAbsolutePage() {
       >
         {authModalStep === null && (
           <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl shadow-lg px-8 py-10 text-center space-y-5">
-            <h1 className="text-lg font-black text-indigo-900">Please Log In to View Your Reports ⚓</h1>
+            <h1 className="text-lg font-black text-[#12353B]">Please Log In to View Your Reports ⚓</h1>
             <p className="text-sm text-slate-500">Every exam report you&apos;ve ever generated lives here.</p>
             <button
               onClick={() => setAuthModalStep("impel")}
-              className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-md font-bold transition"
+              className="w-full py-3 rounded-xl bg-[#245558] hover:bg-[#12353B] text-white text-md font-bold transition"
             >
               Click Here to Log In / Register
             </button>
@@ -605,8 +605,8 @@ export default function ExamsReportsAbsolutePage() {
         {/* HEADER */}
         <div className="bg-white border border-slate-200 rounded-2xl shadow-lg px-6 py-5 flex flex-wrap items-center justify-between gap-4 print:shadow-none print:border-0">
           <div>
-            <h1 className="text-xl font-black text-indigo-900">Your Detailed Comparison Exam Reports ⚓</h1>
-            <p className="text-md text-blue-800 mt-1">
+            <h1 className="text-xl font-black text-[#12353B]">Your Detailed Comparison Exam Reports ⚓</h1>
+            <p className="text-md text-[#12353B] mt-1">
               <span className="font-black">{myAttempts.length}</span> Total Reports , {" "}
               <span className="font-black">{passedCount}</span> Passed ,  {" "}
               <span className="font-black">{myAttempts.length - passedCount}</span> Not Passed
@@ -701,7 +701,7 @@ export default function ExamsReportsAbsolutePage() {
         ) : (
           <div className="w-full rounded-xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
             <p className="text-sm font-semibold text-slate-500">No Reports Found ⚓</p>
-            <button onClick={handleChooseExam} className="mt-3 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition">
+            <button onClick={handleChooseExam} className="mt-3 rounded-lg bg-[#245558] px-4 py-2 text-xs font-bold text-white hover:bg-[#12353B] transition">
               Take Your First Exam
             </button>
           </div>
@@ -737,7 +737,7 @@ export default function ExamsReportsAbsolutePage() {
         <div className="max-w-4xl mx-auto flex gap-3">
           <button
             onClick={() => router.push(`${EXAMS_BASE}/progress/absolute`)}
-            className="flex-1 py-3 rounded-xl bg-gradient-to-r from-indigo-400 via-green-800 to-indigo-400 hover:from-indigo-700 hover:to-purple-700 text-white text-md font-bold flex items-center justify-center gap-2 transition"
+            className="flex-1 py-3 rounded-xl bg-gradient-to-r from-[#245558] via-[#12353B] to-[#478684] hover:opacity-95 text-white text-md font-bold flex items-center justify-center gap-2 transition"
           >
             View My Exam Progress <ArrowRight size={16} />
           </button>
@@ -758,7 +758,7 @@ export default function ExamsReportsAbsolutePage() {
                 >
                   ✕
                 </button>
-                <div className="text-xs font-bold uppercase tracking-wide text-indigo-500 mb-0.5">
+                <div className="text-xs font-bold uppercase tracking-wide text-[#478684] mb-0.5">
                   {hoveredMode} Mode
                 </div>
                 <div className="text-sm leading-snug">
@@ -790,7 +790,7 @@ export default function ExamsReportsAbsolutePage() {
               {modePopupTarget.description && (
                 <p className="text-xs opacity-60 mt-1 whitespace-normal break-words">{modePopupTarget.description}</p>
               )}
-              <p className="text-[11px] font-bold text-indigo-600 mt-2">
+              <p className="text-[11px] font-bold text-[#245558] mt-2">
                 Opening Attempt {(modePopupTarget.attemptNumber ?? 0) + 1} — {formatDate(modePopupTarget.attemptedAt)}
               </p>
             </div>
@@ -810,7 +810,7 @@ export default function ExamsReportsAbsolutePage() {
                     transition-all duration-200
                     hover:scale-105
                     bg-gradient-to-r from-purple-100 to-green-50
-                    hover:bg-indigo-600
+                    hover:bg-[#245558]
                     hover:text-green-700
                     group
                   "

@@ -110,11 +110,11 @@ export default function TwoFactorAuthPage() {
    if (!user) {
     return (
       <main className="min-h-[70vh] flex items-center justify-center px-4 py-10 bg-amber-50">
-        <div className="w-full max-w-md rounded-3xl border border-[var(--text-color)]/15 bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-cyan-500/10 backdrop-blur-xl shadow-xl px-6 py-8 text-center">
+        <div className="w-full max-w-md rounded-3xl border border-[var(--text-color)]/15 bg-gradient-to-br from-[#245558]/10 via-[#478684]/10 to-[#C79C5E]/10 backdrop-blur-xl shadow-xl px-6 py-8 text-center">
 
           {/* Icon */}
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/20 to-purple-500/20 border border-indigo-500/20">
-            <FiLock className="h-7 w-7 text-indigo-500" />
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#245558]/15 to-[#478684]/15 border border-[#245558]/25">
+            <FiLock className="h-7 w-7 text-[#245558] dark:text-[#F4DCAE]" />
           </div>
 
           {/* Heading */}
@@ -131,7 +131,7 @@ export default function TwoFactorAuthPage() {
           {/* Button */}
           <Link
           href={`/dashboards/${CURRENT_PANEL}/auth/login`}
-            className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/20 transition-all hover:scale-105 hover:shadow-xl"
+            className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#245558] hover:bg-[#12353B] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#245558]/20 transition-all hover:scale-105 hover:shadow-xl"
           >
             <FiLogIn className="h-4 w-4" />
             Log In to Continue
@@ -167,10 +167,10 @@ export default function TwoFactorAuthPage() {
         </Link>
 
         {/* Current user info */}
-        <div className="rounded-2xl border text-center border-[var(--text-color)]/15 bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-cyan-500/10 backdrop-blur-xl px-5 py-5 flex items-center justify-center">
+        <div className="rounded-2xl border text-center border-[var(--text-color)]/15 bg-gradient-to-br from-[#245558]/10 via-[#478684]/10 to-[#C79C5E]/10 backdrop-blur-xl px-5 py-5 flex items-center justify-center">
           <div className="text-center">
             <h1 className="text-lg font-bold text-[var(--text-color)] flex items-center justify-center gap-2">
-              <FiSmartphone className="w-4 h-4 text-indigo-500" />
+              <FiSmartphone className="w-4 h-4 text-[#245558] dark:text-[#F4DCAE]" />
               Two-Factor Authentication
             </h1>
 
@@ -270,7 +270,7 @@ export default function TwoFactorAuthPage() {
 
                 <button
                   onClick={() => setStep("confirm")}
-                  className="px-5 py-2 rounded-xl font-semibold text-xs bg-indigo-500 text-white hover:scale-105 transition-transform"
+                  className="px-5 py-2 rounded-xl font-semibold text-xs bg-[#245558] text-white hover:scale-105 transition-transform"
                 >
                   I&apos;ve Added It — Continue
                 </button>

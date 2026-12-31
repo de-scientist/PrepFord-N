@@ -137,7 +137,7 @@ export default function ProfileShowPage() {
               <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${access?.isActive ? "bg-emerald-500/15 text-emerald-600" : "bg-rose-500/15 text-rose-600"}`}>
                 {access?.isActive ? "Active Account" : "Inactive Account"}
               </span>
-              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-600">
+              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#245558]/15 text-[#245558]">
                 {topRole}
               </span>
               <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-gray-500/15 text-gray-500">
@@ -157,7 +157,7 @@ export default function ProfileShowPage() {
 
             <Link
               href={`/dashboards/${CURRENT_PANEL}/auth/account/security/password`}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-xs md:text-sm bg-gradient-to-r from-indigo-500 to-purple-900 text-white shadow-md hover:scale-105 transition-transform"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-xs md:text-sm bg-[#245558] hover:bg-[#12353B] text-white shadow-md hover:scale-105 transition-transform"
             >
               <FiLock className="w-4 h-4" />
               Update / Change My Password

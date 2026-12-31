@@ -87,9 +87,9 @@ export default function HelpSupportPage() {
 
         {/* ─────────────────────────────────────────────────────────────────────── */}
         {/* Hero */}
-        <div className="relative overflow-hidden rounded-2xl border border-[var(--text-color)]/20 bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-pink-500/10 backdrop-blur-xl px-6 py-8 md:px-10 md:py-12 text-center">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-indigo-500/20 mb-4">
-            <LifeBuoy className="w-6 h-6 text-indigo-500" />
+        <div className="relative overflow-hidden rounded-2xl border border-[var(--text-color)]/20 bg-gradient-to-br from-[#245558]/10 via-[#478684]/10 to-[#C79C5E]/10 backdrop-blur-xl px-6 py-8 md:px-10 md:py-12 text-center">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#FBF9F4]0/20 mb-4">
+            <LifeBuoy className="w-6 h-6 text-[#478684]" />
           </div>
           <h1 className="text-2xl md:text-3xl font-bold text-[var(--text-color)]">
             Help &amp; Support
@@ -110,8 +110,8 @@ export default function HelpSupportPage() {
                 key={category.title}
                 className="rounded-2xl border border-[var(--text-color)]/15 bg-[var(--content-bg)] px-5 py-5 space-y-2 hover:shadow-md hover:border-[var(--text-color)]/30 transition-all duration-200"
               >
-                <div className="w-9 h-9 rounded-xl bg-indigo-500/15 flex items-center justify-center">
-                  <Icon className="w-4.5 h-4.5 text-indigo-500" />
+                <div className="w-9 h-9 rounded-xl bg-[#FBF9F4]0/15 flex items-center justify-center">
+                  <Icon className="w-4.5 h-4.5 text-[#478684]" />
                 </div>
                 <h3 className="font-bold text-sm text-[var(--text-color)]">
                   {category.title}

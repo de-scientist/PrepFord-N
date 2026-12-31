@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils/cn";
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  variant?: "default" | "secondary" | "destructive" | "outline" | "success";
+  variant?: "default" | "secondary" | "destructive" | "outline" | "success" | "prepford" | "prepford-gold";
 }
 
 const variants = {
@@ -11,6 +11,8 @@ const variants = {
   destructive: "bg-red-600 text-white hover:bg-red-700",
   outline: "border border-slate-300 dark:border-slate-700 text-foreground",
   success: "border-transparent bg-emerald-600 text-white",
+  prepford: "border-[#245558]/25 bg-[#245558] text-white",
+  "prepford-gold": "border-[#C79C5E]/40 bg-[#F4DCAE] text-[#12353B]",
 };
 
 export function Badge({ className, variant = "default", ...props }: BadgeProps) {

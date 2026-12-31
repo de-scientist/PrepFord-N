@@ -87,7 +87,7 @@ export default function WebLogoutPage() {
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
             <Link
               href="/"
-              className="flex-1 inline-flex items-center justify-center gap-2 bg-white border border-indigo-600 text-indigo-600 font-semibold py-2.5 px-4 rounded-lg hover:bg-indigo-50 hover:scale-[1.02] transition-all duration-300"
+              className="flex-1 inline-flex items-center justify-center gap-2 bg-[#FBF9F4] border border-[#245558]/40 text-[#12353B] font-semibold py-2.5 px-4 rounded-lg hover:bg-[#F4DCAE]/40 hover:scale-[1.02] transition-all duration-300"
             >
               <FiHome />
               Go Home
@@ -95,7 +95,7 @@ export default function WebLogoutPage() {
 
             <Link
               href="/auth/login"
-              className="flex-1 inline-flex items-center justify-center gap-2 bg-blue-600 text-white font-semibold py-2.5 px-4 rounded-lg hover:bg-blue-700 hover:scale-[1.02] transition-all duration-300"
+              className="flex-1 inline-flex items-center justify-center gap-2 bg-[#245558] text-white font-semibold py-2.5 px-4 rounded-lg hover:bg-[#12353B] hover:scale-[1.02] transition-all duration-300"
             >
               <FiLogIn />
               Login Again

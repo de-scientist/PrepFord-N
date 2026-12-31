@@ -187,11 +187,11 @@ export default function ChangePasswordPage() {
   if (!user) {
     return (
       <main className="min-h-[70vh] flex items-center justify-center px-4 py-10 bg-amber-50">
-        <div className="w-full max-w-md rounded-3xl border border-[var(--text-color)]/15 bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-cyan-500/10 backdrop-blur-xl shadow-xl px-6 py-8 text-center">
+        <div className="w-full max-w-md rounded-3xl border border-[var(--text-color)]/15 bg-gradient-to-br from-[#245558]/10 via-[#478684]/10 to-[#C79C5E]/10 backdrop-blur-xl shadow-xl px-6 py-8 text-center">
 
           {/* Icon */}
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/20 to-purple-500/20 border border-indigo-500/20">
-            <FiLock className="h-7 w-7 text-indigo-500" />
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#245558]/15 to-[#478684]/15 border border-[#245558]/25">
+            <FiLock className="h-7 w-7 text-[#245558] dark:text-[#F4DCAE]" />
           </div>
 
           {/* Heading */}
@@ -208,7 +208,7 @@ export default function ChangePasswordPage() {
           {/* Button */}
           <Link
             href="/auth/login"
-            className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/20 transition-all hover:scale-105 hover:shadow-xl"
+            className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#245558] hover:bg-[#12353B] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#245558]/20 transition-all hover:scale-105 hover:shadow-xl"
           >
             <FiLogIn className="h-4 w-4" />
             Log In to Continue
@@ -230,9 +230,9 @@ export default function ChangePasswordPage() {
       <div className="p-3 md:p-4 space-y-5 w-full max-w-2xl mx-auto">
 
         {/* Current user info */}
-        <div className="rounded-2xl border border-[var(--text-color)]/15 bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-cyan-500/10 backdrop-blur-xl px-5 py-5 flex flex-col items-center text-center gap-2">
+        <div className="rounded-2xl border border-[var(--text-color)]/15 bg-gradient-to-br from-[#245558]/10 via-[#478684]/10 to-[#C79C5E]/10 backdrop-blur-xl px-5 py-5 flex flex-col items-center text-center gap-2">
           <h1 className="text-lg font-bold text-[var(--text-color)] flex items-center gap-2">
-            <FiLock className="w-4 h-4 text-indigo-500" />
+            <FiLock className="w-4 h-4 text-[#245558] dark:text-[#F4DCAE]" />
             Change / Update My Current Password
           </h1>
           <p className="text-md opacity-60 text-[var(--text-color)]">{user.userName} ——  {user.email}</p>
@@ -255,7 +255,7 @@ export default function ChangePasswordPage() {
             )}
 
             <h2 className="text-sm font-bold text-[var(--text-color)] flex items-center gap-2">
-              <FiLock className="w-4 h-4 text-indigo-500" />
+              <FiLock className="w-4 h-4 text-[#245558] dark:text-[#F4DCAE]" />
               Password
             </h2>
 
@@ -317,7 +317,7 @@ export default function ChangePasswordPage() {
             )}
 
             <h2 className="text-sm font-bold text-[var(--text-color)] flex items-center gap-2">
-              <FiLock className="w-4 h-4 text-indigo-500" />
+              <FiLock className="w-4 h-4 text-[#245558] dark:text-[#F4DCAE]" />
               PIN
             </h2>
 

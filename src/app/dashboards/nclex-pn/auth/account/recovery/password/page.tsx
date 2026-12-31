@@ -251,7 +251,7 @@ export default function RecoveryPasswordPage() {
                     <span className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-gray-500 drop-shadow-md">
                         Recover your
                     </span>
-                    <h1 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-blue-800 drop-shadow-md">
+                    <h1 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-[#12353B] drop-shadow-md">
                         {APP_NAME}
                     </h1>
                     <FiCheckCircle className="text-green-500 text-xl md:text-2xl drop-shadow-sm" title="Verified" />
@@ -288,11 +288,11 @@ export default function RecoveryPasswordPage() {
 
                     {/* Step indicator */}
                     <div className="flex items-center justify-center gap-2 text-xs font-medium text-gray-500">
-                        <span className={step === 'email' ? 'text-blue-600' : ''}>1. Email</span>
+                        <span className={step === 'email' ? 'text-[#245558]' : ''}>1. Email</span>
                         <span>→</span>
-                        <span className={step === 'code' ? 'text-blue-600' : ''}>2. Verify</span>
+                        <span className={step === 'code' ? 'text-[#245558]' : ''}>2. Verify</span>
                         <span>→</span>
-                        <span className={step === 'reset' || step === 'done' ? 'text-blue-600' : ''}>3. New Credentials</span>
+                        <span className={step === 'reset' || step === 'done' ? 'text-[#245558]' : ''}>3. New Credentials</span>
                     </div>
 
                     {/* Explanatory Note */}
@@ -345,7 +345,7 @@ export default function RecoveryPasswordPage() {
                                         readOnly={!!user}
                                         value={email}
                                         onChange={(e) => setEmail(e.target.value)}
-                                        className={`w-full border border-gray-300 rounded-lg pl-10 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${user ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : 'text-cyan-800'
+                                        className={`w-full border border-gray-300 rounded-lg pl-10 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#245558] ${user ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : 'text-cyan-800'
                                             }`}
                                     />
                                 </div>
@@ -354,7 +354,7 @@ export default function RecoveryPasswordPage() {
                             <button
                                 type="submit"
                                 disabled={isLoading}
-                                className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
+                                className="w-full bg-[#245558] text-white py-2 rounded-lg hover:bg-[#12353B] font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
                             >
                                 {isLoading ? 'Sending . . . ⚓' : 'Send Recovery Code'}
                             </button>
@@ -380,7 +380,7 @@ export default function RecoveryPasswordPage() {
                                         setCode(pasted.slice(0, 8))
                                     }}
                                     maxLength={8}
-                                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-center text-lg tracking-[0.5em] text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-center text-lg tracking-[0.5em] text-[#12353B] focus:outline-none focus:ring-2 focus:ring-[#245558]"
                                 />
                                 <p className="text-xs text-gray-500 mt-2">
                                     You can also click the link we sent to your email instead.
@@ -390,7 +390,7 @@ export default function RecoveryPasswordPage() {
                             <button
                                 type="submit"
                                 disabled={isLoading}
-                                className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
+                                className="w-full bg-[#245558] text-white py-2 rounded-lg hover:bg-[#12353B] font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
                             >
                                 {isLoading ? 'Verifying . . . ⚓' : 'Verify Code'}
                             </button>
@@ -399,7 +399,7 @@ export default function RecoveryPasswordPage() {
                                 type="button"
                                 onClick={handleResendCode}
                                 disabled={resendCooldown > 0}
-                                className="w-full text-sm text-blue-600 hover:text-blue-800 disabled:text-gray-400 disabled:cursor-not-allowed"
+                                className="w-full text-sm text-[#245558] hover:text-[#12353B] disabled:text-gray-400 disabled:cursor-not-allowed"
                             >
                                 {resendCooldown > 0 ? `Resend code in ${resendCooldown}s` : 'Resend Code'}
                             </button>
@@ -427,7 +427,7 @@ export default function RecoveryPasswordPage() {
                                             <button
                                                 type="button"
                                                 onClick={generatePassword}
-                                                className="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded hover:bg-blue-200"
+                                                className="text-xs bg-blue-100 text-[#245558] px-2 py-1 rounded hover:bg-blue-200"
                                             >
                                                 Generate
                                             </button>
@@ -439,7 +439,7 @@ export default function RecoveryPasswordPage() {
                                                 maxLength={24}
                                                 value={password}
                                                 onChange={(e) => handlePasswordInput(e.target.value)}
-                                                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-md text-green-700 focus:outline-none focus:ring-2 focus:ring-blue-500 pr-10"
+                                                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-md text-green-700 focus:outline-none focus:ring-2 focus:ring-[#245558] pr-10"
                                             />
                                             <button
                                                 type="button"
@@ -481,7 +481,7 @@ export default function RecoveryPasswordPage() {
                                                     className={`w-full border ${password && confirmPassword && password !== confirmPassword
                                                         ? 'border-red-300'
                                                         : 'border-gray-300'
-                                                        } rounded-lg px-3 py-2 text-md text-green-700 focus:outline-none focus:ring-2 focus:ring-blue-500 pr-10`}
+                                                        } rounded-lg px-3 py-2 text-md text-green-700 focus:outline-none focus:ring-2 focus:ring-[#245558] pr-10`}
                                                 />
                                                 <button
                                                     type="button"
@@ -502,7 +502,7 @@ export default function RecoveryPasswordPage() {
                             <button
                                 type="submit"
                                 disabled={isLoading}
-                                className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
+                                className="w-full bg-[#245558] text-white py-2 rounded-lg hover:bg-[#12353B] font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
                             >
                                 {isLoading ? 'Saving . . . ⚓' : 'Save New Credentials'}
                             </button>
@@ -522,13 +522,13 @@ export default function RecoveryPasswordPage() {
                     <div className="mt-6 flex flex-row space-x-3 w-full">
                         <Link
                             href={`/dashboards/${TARGET_PROGRAM}/auth/login`}
-                            className="flex-1 text-center bg-white border border-indigo-600 text-indigo-600 font-semibold py-2 px-4 rounded-lg hover:bg-indigo-50 hover:scale-105 transition-all duration-300"
+                            className="flex-1 text-center bg-white border border-[#245558] text-[#245558] font-semibold py-2 px-4 rounded-lg hover:bg-[#FBF9F4] hover:scale-105 transition-all duration-300"
                         >
                             Back to Login
                         </Link>
                         <Link
                             href={`/dashboards/${TARGET_PROGRAM}/auth/register`}
-                            className="flex-1 text-center bg-white border border-indigo-600 text-indigo-600 font-semibold py-2 px-4 rounded-lg hover:bg-indigo-50 hover:scale-105 transition-all duration-300"
+                            className="flex-1 text-center bg-white border border-[#245558] text-[#245558] font-semibold py-2 px-4 rounded-lg hover:bg-[#FBF9F4] hover:scale-105 transition-all duration-300"
                         >
                             Register Now ?
                         </Link>
@@ -538,13 +538,13 @@ export default function RecoveryPasswordPage() {
                     <div className="mt-6 flex flex-row space-x-3 w-full">
                         <Link
                             href={`/dashboards/${TARGET_PROGRAM}/auth/account/security/password`}
-                            className="flex-1 text-center bg-white border border-indigo-600 text-indigo-600 font-semibold py-2 px-4 rounded-lg hover:bg-indigo-50 hover:scale-105 transition-all duration-300"
+                            className="flex-1 text-center bg-white border border-[#245558] text-[#245558] font-semibold py-2 px-4 rounded-lg hover:bg-[#FBF9F4] hover:scale-105 transition-all duration-300"
                         >
                             Change Password
                         </Link>
                         <Link
                             href={`/dashboards/${TARGET_PROGRAM}/auth/account/support`}
-                            className="flex-1 text-center bg-white border border-indigo-600 text-indigo-600 font-semibold py-2 px-4 rounded-lg hover:bg-indigo-50 hover:scale-105 transition-all duration-300"
+                            className="flex-1 text-center bg-white border border-[#245558] text-[#245558] font-semibold py-2 px-4 rounded-lg hover:bg-[#FBF9F4] hover:scale-105 transition-all duration-300"
                         >
                             Having Issues ?
                         </Link>

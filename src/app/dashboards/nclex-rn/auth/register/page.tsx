@@ -275,7 +275,7 @@ export default function RegisterPage() {
                         <span className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-gray-500 drop-shadow-md">
                             Welcome to
                         </span>
-                        <h1 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-blue-800 drop-shadow-md">
+                        <h1 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-[#12353B] drop-shadow-md">
                             {APP_NAME}
                         </h1>
                         <FiCheckCircle
@@ -421,7 +421,7 @@ export default function RegisterPage() {
                                         required
                                         value={form.username}
                                         onChange={handleChange}
-                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-md text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-md text-[#12353B] focus:outline-none focus:ring-2 focus:ring-[#245558]"
                                     />
                                 </div>
 
@@ -433,7 +433,7 @@ export default function RegisterPage() {
                                         required
                                         value={form.email}
                                         onChange={handleChange}
-                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-md text-cyan-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-md text-cyan-800 focus:outline-none focus:ring-2 focus:ring-[#245558]"
                                     />
                                 </div>
 
@@ -453,7 +453,7 @@ export default function RegisterPage() {
                                         name="phone"
                                         className="w-full border border-gray-300 rounded-lg px-3 py-2 focus-within:ring-2 focus-within:ring-blue-500 transition-all"
                                         countrySelectProps={{
-                                            className: "text-blue-600 text-sm",
+                                            className: "text-[#245558] text-sm",
                                         }}
                                     />
 
@@ -488,7 +488,7 @@ export default function RegisterPage() {
                                                 <button
                                                     type="button"
                                                     onClick={generatePassword}
-                                                    className="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded hover:bg-blue-200"
+                                                    className="text-xs bg-blue-100 text-[#245558] px-2 py-1 rounded hover:bg-blue-200"
                                                 >
                                                     Generate
                                                 </button>
@@ -503,7 +503,7 @@ export default function RegisterPage() {
                                                     maxLength={24}
                                                     onChange={handleChange}
                                                     className="w-full border border-gray-300 rounded-lg px-3 py-2 text-md 
-                                                  text-green-700 focus:outline-none focus:ring-2 focus:ring-blue-500 pr-10"
+                                                  text-green-700 focus:outline-none focus:ring-2 focus:ring-[#245558] pr-10"
                                                 />
                                                 <button
                                                     type="button"
@@ -582,7 +582,7 @@ export default function RegisterPage() {
                                                                 ? "border-red-300"
                                                                 : "border-gray-300"
                                                                 } rounded-lg px-3 py-2 text-md text-green-700 
-                                                            focus:outline-none focus:ring-2 focus:ring-blue-500 pr-10`}
+                                                            focus:outline-none focus:ring-2 focus:ring-[#245558] pr-10`}
                                                         />
 
                                                         <button
@@ -614,7 +614,7 @@ export default function RegisterPage() {
                                     />
                                     <label className="text-sm text-gray-600">
                                         I agree to the{' '}
-                                        <Link href="/pages/terms" className="text-blue-600 underline hover:text-blue-800">
+                                        <Link href="/pages/terms" className="text-[#245558] underline hover:text-[#12353B]">
                                             Terms and Conditions
                                         </Link>
                                     </label>
@@ -624,7 +624,7 @@ export default function RegisterPage() {
                                 <button
                                     type="submit"
                                     disabled={isLoading}
-                                    className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-yellow-900 font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
+                                    className="w-full bg-[#245558] text-white py-2 rounded-lg hover:bg-yellow-900 font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
                                 >
                                     {isLoading ? 'Registering . . . ⚓' : 'Submit and Register'}
                                 </button>
@@ -638,13 +638,13 @@ export default function RegisterPage() {
                                 <div className="my-3 flex flex-row space-x-3 w-full">
                                     <Link
                                         href={`/dashboards/${TARGET_PROGRAM}/auth/account/support`}
-                                        className="flex-1 text-center bg-white border border-indigo-600 text-indigo-600 font-semibold py-2 px-4 rounded-lg hover:bg-indigo-50 hover:scale-105 transition-all duration-300"
+                                        className="flex-1 text-center bg-white border border-[#245558] text-[#245558] font-semibold py-2 px-4 rounded-lg hover:bg-[#FBF9F4] hover:scale-105 transition-all duration-300"
                                     >
                                         Having Issues ?
                                     </Link>
                                     <Link
                                         href={`/dashboards/${TARGET_PROGRAM}/auth/login`}
-                                        className="flex-1 text-center bg-white border border-indigo-600 text-indigo-600 font-semibold py-2 px-4 rounded-lg hover:bg-indigo-50 hover:scale-105 transition-all duration-300"
+                                        className="flex-1 text-center bg-white border border-[#245558] text-[#245558] font-semibold py-2 px-4 rounded-lg hover:bg-[#FBF9F4] hover:scale-105 transition-all duration-300"
                                     >
                                         Login Instead ?
                                     </Link>

@@ -4,7 +4,20 @@ import * as React from "react";
 import { cn } from "@/lib/utils/cn";
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "default" | "primary" | "blue" | "destructive" | "outline" | "secondary" | "ghost" | "link" | "white";
+  variant?:
+    | "default"
+    | "primary"
+    | "blue"
+    | "destructive"
+    | "outline"
+    | "secondary"
+    | "ghost"
+    | "link"
+    | "white"
+    | "prepford"
+    | "prepford-secondary"
+    | "prepford-gold"
+    | "prepford-outline";
   size?: "default" | "sm" | "lg" | "icon";
   asChild?: boolean;
 }
@@ -19,6 +32,10 @@ const variants = {
   ghost: "text-inherit hover:bg-white/10 dark:hover:bg-slate-800",
   link: "text-[#0F766E] underline-offset-4 hover:underline",
   white: "bg-white !text-[#142B4A] hover:bg-slate-100 shadow-md",
+  prepford: "bg-[#245558] text-white hover:bg-[#12353B] shadow-sm focus-visible:ring-[#245558]",
+  "prepford-secondary": "bg-[#478684] text-white hover:bg-[#245558] shadow-sm focus-visible:ring-[#478684]",
+  "prepford-gold": "bg-[#C79C5E] text-[#12353B] hover:bg-[#F4DCAE] shadow-sm focus-visible:ring-[#C79C5E]",
+  "prepford-outline": "border border-[#245558]/40 bg-[#FBF9F4] text-[#12353B] hover:bg-[#F4DCAE]/40 dark:bg-transparent dark:text-[#F4DCAE] dark:border-[#478684]/50 dark:hover:bg-[#245558]/30 shadow-sm",
 };
 
 const sizes = {

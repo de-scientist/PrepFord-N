@@ -50,6 +50,14 @@
   --pf-warm-neutral: #F5EDE2;
   --pf-soft-teal: #D6E9E3;
   --pf-gold: #C58B43;
+
+  /* Official PrepFord Brand Design Tokens */
+  --prepford-primary: #245558;
+  --prepford-secondary: #478684;
+  --prepford-deep-teal: #12353B;
+  --prepford-gold: #C79C5E;
+  --prepford-gold-light: #F4DCAE;
+  --prepford-warm-bg: #FBF9F4;
 }
 
 html.dark,
@@ -100,6 +108,14 @@ html.dark,
   --pf-warm-neutral: #262018;
   --pf-soft-teal: #12363A;
   --pf-gold: #D4A72C;
+
+  /* Official PrepFord Brand Design Tokens (Dark Mode) */
+  --prepford-primary: #478684;
+  --prepford-secondary: #245558;
+  --prepford-deep-teal: #12353B;
+  --prepford-gold: #C79C5E;
+  --prepford-gold-light: #F4DCAE;
+  --prepford-warm-bg: #0B1220;
 }
 
 @theme inline {
@@ -140,6 +156,12 @@ html.dark,
   --color-pf-warm-neutral: var(--pf-warm-neutral);
   --color-pf-soft-teal: var(--pf-soft-teal);
   --color-pf-gold: var(--pf-gold);
+  --color-prepford-primary: var(--prepford-primary);
+  --color-prepford-secondary: var(--prepford-secondary);
+  --color-prepford-deep-teal: var(--prepford-deep-teal);
+  --color-prepford-gold: var(--prepford-gold);
+  --color-prepford-gold-light: var(--prepford-gold-light);
+  --color-prepford-warm-bg: var(--prepford-warm-bg);
   --font-sans: var(--font-geist-sans, Arial, Helvetica, sans-serif);
   --font-mono: var(--font-geist-mono, monospace);
 }

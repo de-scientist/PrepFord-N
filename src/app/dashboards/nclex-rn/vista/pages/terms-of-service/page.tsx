@@ -105,9 +105,9 @@ export default function TermsOfServicePage() {
 
         {/* ─────────────────────────────────────────────────────────────────────── */}
         {/* Hero */}
-        <div className="relative overflow-hidden rounded-2xl border border-[var(--text-color)]/20 bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-cyan-500/10 backdrop-blur-xl px-6 py-8 md:px-10 md:py-10 text-center">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-indigo-500/20 mb-4">
-            <FileText className="w-6 h-6 text-indigo-500" />
+        <div className="relative overflow-hidden rounded-2xl border border-[var(--text-color)]/20 bg-gradient-to-br from-[#245558]/10 via-[#478684]/10 to-[#C79C5E]/10 backdrop-blur-xl px-6 py-8 md:px-10 md:py-10 text-center">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#FBF9F4]0/20 mb-4">
+            <FileText className="w-6 h-6 text-[#478684]" />
           </div>
           <h1 className="text-2xl md:text-3xl font-bold text-[var(--text-color)]">
             Terms of Service

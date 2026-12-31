@@ -120,7 +120,7 @@ export default function SupportPage() {
           <span className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-gray-500 drop-shadow-md">
             Support at
           </span>
-          <h1 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-blue-800 drop-shadow-md">
+          <h1 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-[#12353B] drop-shadow-md">
             {APP_NAME}
           </h1>
           <FiCheckCircle className="text-green-500 text-xl md:text-2xl drop-shadow-sm" title="Verified" />
@@ -194,7 +194,7 @@ export default function SupportPage() {
                     readOnly={!!user}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className={`w-full border border-gray-300 rounded-lg pl-10 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${user ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : 'text-cyan-800'
+                    className={`w-full border border-gray-300 rounded-lg pl-10 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#245558] ${user ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : 'text-cyan-800'
                       }`}
                   />
                 </div>
@@ -216,7 +216,7 @@ export default function SupportPage() {
                   disabled={!!user}
                   className={`w-full border border-gray-300 rounded-lg px-3 py-2 focus-within:ring-2 focus-within:ring-blue-500 transition-all ${user ? 'bg-gray-100 cursor-not-allowed' : ''
                     }`}
-                  countrySelectProps={{ className: 'text-blue-600 text-sm' }}
+                  countrySelectProps={{ className: 'text-[#245558] text-sm' }}
                 />
 
                 <style jsx global>{`
@@ -245,7 +245,7 @@ export default function SupportPage() {
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value as IssueCategory)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#245558]"
                 >
                   <option value="Unable To Access Account">Unable To Access Account</option>
                   <option value="Account Recovery Problem">Account Recovery Problem</option>
@@ -265,7 +265,7 @@ export default function SupportPage() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Tell us what happened, what you expected, and any error messages you saw . . ."
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#245558] resize-none"
                 />
                 <p className="text-xs text-gray-400 mt-1">{message.length} characters</p>
               </div>
@@ -273,7 +273,7 @@ export default function SupportPage() {
               <button
                 type="submit"
                 disabled={isLoading || userLoading}
-                className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
+                className="w-full bg-[#245558] text-white py-2 rounded-lg hover:bg-[#12353B] font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 {isLoading ? 'Submitting . . . ⚓' : userLoading ? 'Checking Your Session . . . ⚓' : 'Submit the Issue'}
               </button>
@@ -292,13 +292,13 @@ export default function SupportPage() {
           <div className="mt-6 flex flex-row space-x-3 w-full">
             <Link
               href={`/dashboards/${TARGET_PROGRAM}/auth/login`}
-              className="flex-1 text-center bg-white border border-indigo-600 text-indigo-600 font-semibold py-2 px-4 rounded-lg hover:bg-indigo-50 hover:scale-105 transition-all duration-300"
+              className="flex-1 text-center bg-white border border-[#245558] text-[#245558] font-semibold py-2 px-4 rounded-lg hover:bg-[#FBF9F4] hover:scale-105 transition-all duration-300"
             >
               Back to Login
             </Link>
             <Link
               href={`/dashboards/${TARGET_PROGRAM}/auth/account/recovery/password`}
-              className="flex-1 text-center bg-white border border-indigo-600 text-indigo-600 font-semibold py-2 px-4 rounded-lg hover:bg-indigo-50 hover:scale-105 transition-all duration-300"
+              className="flex-1 text-center bg-white border border-[#245558] text-[#245558] font-semibold py-2 px-4 rounded-lg hover:bg-[#FBF9F4] hover:scale-105 transition-all duration-300"
             >
               Forgot Password ?
             </Link>
@@ -309,7 +309,7 @@ export default function SupportPage() {
           <div className="mt-6 flex flex-row space-x-3 w-full">
             <Link
               href={`/dashboards/${TARGET_PROGRAM}/auth/account/recovery/social`}
-              className="flex-1 text-center bg-white border border-indigo-600 text-indigo-600 font-semibold py-2 px-4 rounded-lg hover:bg-indigo-50 hover:scale-105 transition-all duration-300"
+              className="flex-1 text-center bg-white border border-[#245558] text-[#245558] font-semibold py-2 px-4 rounded-lg hover:bg-[#FBF9F4] hover:scale-105 transition-all duration-300"
             >
               Switch to use Email and Password / Pin  ?
             </Link>

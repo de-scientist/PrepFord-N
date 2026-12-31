@@ -251,7 +251,7 @@ function AuthForm() {
     const isLogin = tab === "login";
 
     return (
-        <div className="flex items-start justify-center bg-gradient-to-br from-indigo-100 via-white to-blue-100 px-3 pt-8 pb-6">
+        <div className="flex items-start justify-center bg-gradient-to-br from-[#FBF9F4] via-white to-[#F4DCAE]/35 dark:from-[#0B1220] dark:via-[#142033] dark:to-[#12353B]/30 px-3 pt-8 pb-6">
                         <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-gray-200 p-4 md:p-6">
                 {/* Back home */}
                 <Link
@@ -270,7 +270,7 @@ function AuthForm() {
                 {/* Header */}
                 <div className="text-center mb-4 pt-1">
                     <div className="flex items-center justify-center gap-2">
-                        <h1 className="text-xl md:text-2xl font-extrabold text-blue-800">{APP_NAME}</h1>
+                        <h1 className="text-xl md:text-2xl font-extrabold text-[#12353B]">{APP_NAME}</h1>
                         <FiCheckCircle className="text-green-500 text-lg" title="Verified" />
                     </div>
                     <p className="text-xs text-gray-600">
@@ -285,7 +285,7 @@ function AuthForm() {
                 >
                     <span
                         aria-hidden
-                        className="absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-blue-600 shadow-md transition-transform duration-300 ease-out"
+                        className="absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-[#245558] shadow-md transition-transform duration-300 ease-out"
                         style={{ transform: isLogin ? "translateX(0)" : "translateX(100%)" }}
                     />
                     <button
@@ -354,7 +354,7 @@ function AuthForm() {
                                         required
                                         value={loginForm.email}
                                         onChange={handleLoginChange}
-                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-pink-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-pink-800 focus:outline-none focus:ring-2 focus:ring-[#245558]"
                                     />
                                 </div>
 
@@ -369,7 +369,7 @@ function AuthForm() {
                                             value={loginForm.password}
                                             onChange={handleLoginChange}
                                             maxLength={32}
-                                            className="w-full border border-gray-300 rounded-lg px-3 py-2 pr-10 text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                            className="w-full border border-gray-300 rounded-lg px-3 py-2 pr-10 text-black focus:outline-none focus:ring-2 focus:ring-[#245558]"
                                         />
                                         <button
                                             type="button"
@@ -395,7 +395,7 @@ function AuthForm() {
                                 <button
                                     type="submit"
                                     disabled={loginLoading}
-                                    className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
+                                    className="w-full bg-[#245558] text-white py-2 rounded-lg hover:bg-[#12353B] font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
                                 >
                                     {loginLoading ? "Logging in . . . ⚓" : "Submit and Login"}
                                 </button>
@@ -403,14 +403,14 @@ function AuthForm() {
                                 <div className="flex flex-row gap-3 pt-2">
                                     <Link
                                         href="/auth/recovery/password"
-                                        className="flex-1 text-center bg-white border border-indigo-600 text-indigo-600 text-sm font-semibold py-2 px-3 rounded-lg hover:bg-indigo-50 transition"
+                                        className="flex-1 text-center bg-white border border-[#245558] text-[#245558] text-sm font-semibold py-2 px-3 rounded-lg hover:bg-[#FBF9F4] transition"
                                     >
                                         Forgot Password?
                                     </Link>
                                     <button
                                         type="button"
                                         onClick={() => switchTab("register")}
-                                        className="flex-1 text-center bg-white border border-indigo-600 text-indigo-600 text-sm font-semibold py-2 px-3 rounded-lg hover:bg-indigo-50 transition"
+                                        className="flex-1 text-center bg-white border border-[#245558] text-[#245558] text-sm font-semibold py-2 px-3 rounded-lg hover:bg-[#FBF9F4] transition"
                                     >
                                         Register Instead?
                                     </button>
@@ -435,7 +435,7 @@ function AuthForm() {
                                         required
                                         value={regForm.username}
                                         onChange={handleRegChange}
-                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-md text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-md text-[#12353B] focus:outline-none focus:ring-2 focus:ring-[#245558]"
                                     />
                                 </div>
 
@@ -447,7 +447,7 @@ function AuthForm() {
                                         required
                                         value={regForm.email}
                                         onChange={handleRegChange}
-                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-md text-cyan-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-md text-cyan-800 focus:outline-none focus:ring-2 focus:ring-[#245558]"
                                     />
                                 </div>
 
@@ -472,7 +472,7 @@ function AuthForm() {
                                             <button
                                                 type="button"
                                                 onClick={generatePassword}
-                                                className="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded hover:bg-blue-200"
+                                                className="text-xs bg-blue-100 text-[#245558] px-2 py-1 rounded hover:bg-blue-200"
                                             >
                                                 Generate
                                             </button>
@@ -486,7 +486,7 @@ function AuthForm() {
                                                 value={regForm.password}
                                                 maxLength={24}
                                                 onChange={handleRegChange}
-                                                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-md text-green-700 focus:outline-none focus:ring-2 focus:ring-blue-500 pr-10"
+                                                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-md text-green-700 focus:outline-none focus:ring-2 focus:ring-[#245558] pr-10"
                                             />
                                             <button
                                                 type="button"
@@ -530,7 +530,7 @@ function AuthForm() {
                                                     className={`w-full border ${regForm.password && regForm.confirmPassword && regForm.password !== regForm.confirmPassword
                                                         ? "border-red-300"
                                                         : "border-gray-300"
-                                                        } rounded-lg px-3 py-2 text-md text-green-700 focus:outline-none focus:ring-2 focus:ring-blue-500 pr-10`}
+                                                        } rounded-lg px-3 py-2 text-md text-green-700 focus:outline-none focus:ring-2 focus:ring-[#245558] pr-10`}
                                                 />
                                                 <button
                                                     type="button"
@@ -559,7 +559,7 @@ function AuthForm() {
                                         I agree to the{" "}
                                         <Link
                                             href="/pages/terms"
-                                            className="text-blue-600 underline hover:text-blue-800"
+                                            className="text-[#245558] underline hover:text-[#12353B]"
                                         >
                                             Terms and Conditions
                                         </Link>
@@ -569,7 +569,7 @@ function AuthForm() {
                                 <button
                                     type="submit"
                                     disabled={regLoading}
-                                    className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-indigo-600 font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
+                                    className="w-full bg-[#245558] text-white py-2 rounded-lg hover:bg-[#12353B] font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
                                 >
                                     {regLoading ? "Registering . . . ⚓" : "Submit and Register"}
                                 </button>
@@ -577,7 +577,7 @@ function AuthForm() {
                                 <div className="flex flex-row gap-3 pt-2">
                                     <Link
                                         href="/auth/support"
-                                        className="flex-1 text-center bg-white border border-indigo-600 text-indigo-600 text-sm font-semibold py-2 px-3 rounded-lg hover:bg-indigo-50 transition"
+                                        className="flex-1 text-center bg-white border border-[#245558] text-[#245558] text-sm font-semibold py-2 px-3 rounded-lg hover:bg-[#FBF9F4] transition"
                                     >
                                         Having Issues?
                                     </Link>
@@ -587,7 +587,7 @@ function AuthForm() {
                                             setLoginForm((prev) => ({ ...prev, email: regForm.email || prev.email }));
                                             switchTab("login");
                                         }}
-                                        className="flex-1 text-center bg-white border border-indigo-600 text-indigo-600 text-sm font-semibold py-2 px-3 rounded-lg hover:bg-indigo-50 transition"
+                                        className="flex-1 text-center bg-white border border-[#245558] text-[#245558] text-sm font-semibold py-2 px-3 rounded-lg hover:bg-[#FBF9F4] transition"
                                     >
                                         Login Instead?
                                     </button>

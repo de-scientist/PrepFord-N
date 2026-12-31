@@ -195,7 +195,7 @@ function ConfirmActionModal({
             disabled={isSubmitting}
             className={`px-4 py-2 rounded-md border font-bold text-white disabled:opacity-40 ${isCancel
               ? "bg-red-600 border-red-700 hover:bg-red-700"
-              : "bg-blue-600 border-blue-700 hover:bg-blue-700"
+              : "bg-[#245558] border-blue-700 hover:bg-[#12353B]"
               }`}
           >
             {isSubmitting ? "Processing…" : "Confirm"}
@@ -578,7 +578,7 @@ export default function DiscreteSubscriptionPackagesPage() {
                       <td className="px-4 py-2"><StatusBadge label={sub.subscriptionAutoRenew} tone="autorenew" /></td>
                       <td className="px-4 py-2 whitespace-nowrap">
                         {provider ? (
-                          <span className="px-2 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 whitespace-nowrap">
+                          <span className="px-2 py-1 rounded-full text-xs font-bold bg-[#F4DCAE]/40 text-[#12353B] whitespace-nowrap">
                             {provider.providerName}
                           </span>
                         ) : (
@@ -593,7 +593,7 @@ export default function DiscreteSubscriptionPackagesPage() {
                         <div className="flex items-center gap-2 flex-nowrap">
                           <button
                             onClick={() => openAutoRenewConfirm(pkg, sub)}
-                            className="flex items-center gap-1 px-3 py-1.5 rounded-md border text-xs font-bold bg-blue-50 text-blue-800 border-blue-300 hover:bg-blue-100 transition whitespace-nowrap"
+                            className="flex items-center gap-1 px-3 py-1.5 rounded-md border text-xs font-bold bg-blue-50 text-[#12353B] border-blue-300 hover:bg-blue-100 transition whitespace-nowrap"
                           >
                             <RefreshCw className="w-3 h-3 shrink-0" />
                             Auto Renew
