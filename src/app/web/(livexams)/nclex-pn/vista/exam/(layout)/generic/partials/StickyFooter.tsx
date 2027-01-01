@@ -302,10 +302,10 @@ export default function Footer() {
           fontSize: "var(--exam-footer-font-lg)",
         }}
       >
-        <div className="flex items-center justify-between text-xs sm:text-sm gap-2 px-3 sm:px-4 py-2">
+        <div className="flex flex-wrap items-center justify-between text-xs sm:text-sm gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2">
 
           {/* LEFT */}
-          <div className="flex items-center gap-1 min-w-0">
+          <div className="flex items-center flex-wrap gap-1 sm:gap-1.5 min-w-0">
             <div className="relative group">
               <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:flex flex-col items-center z-50 pointer-events-none">
                 <div className="bg-gray-800 text-white text-[10px] font-medium px-2 py-1 rounded whitespace-nowrap">Previous Question</div>
@@ -315,7 +315,7 @@ export default function Footer() {
                 type="button"
                 onClick={goPrev}
                 disabled={isFirst}
-                className={`${EXAM_BUTTON_VARIANTS.secondary} h-9 px-3 text-xs sm:text-sm whitespace-nowrap`}
+                className={`${EXAM_BUTTON_VARIANTS.secondary} h-9 px-2.5 sm:px-3 text-xs sm:text-sm whitespace-nowrap shrink-0`}
               >
                 <ArrowLeft size={15} aria-hidden="true" />
                 <span>Previous</span>
@@ -325,7 +325,7 @@ export default function Footer() {
             <button
               type="button"
               onClick={() => setChooseExamOpen(true)}
-              className={`${EXAM_BUTTON_VARIANTS.utility} h-9 px-3 text-xs sm:text-sm whitespace-nowrap`}
+              className={`${EXAM_BUTTON_VARIANTS.utility} h-9 px-2.5 sm:px-3 text-xs sm:text-sm whitespace-nowrap shrink-0`}
             >
               <RotateCcw size={14} aria-hidden="true" />
               <span className="sm:hidden">Switch</span>
@@ -335,7 +335,7 @@ export default function Footer() {
             <button
               type="button"
               onClick={() => setShareOpen(true)}
-              className={`hidden sm:inline-flex ${EXAM_BUTTON_VARIANTS.utility} h-9 px-3 text-xs sm:text-sm whitespace-nowrap`}
+              className={`${EXAM_BUTTON_VARIANTS.utility} h-9 px-2.5 sm:px-3 text-xs sm:text-sm whitespace-nowrap shrink-0`}
             >
               <ClipboardList size={14} aria-hidden="true" />
               <span>Share</span>
@@ -350,7 +350,7 @@ export default function Footer() {
           </div>
 
           {/* RIGHT */}
-          <div className="flex-shrink-0">
+          <div className="flex-shrink-0 ml-auto sm:ml-0">
             {isLast && lockAction ? (
               <button
                 onClick={handleUnlock}
@@ -375,7 +375,7 @@ export default function Footer() {
                   <div className="bg-gray-800 text-white text-[10px] font-medium px-2 py-1 rounded whitespace-nowrap">Next Question</div>
                   <div className="w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-gray-800" />
                 </div>
-                <button type="button" onClick={goNext} disabled={isLast} className={`${EXAM_BUTTON_VARIANTS.primary} h-9 px-4 text-xs sm:text-sm whitespace-nowrap`}>
+                <button type="button" onClick={goNext} disabled={isLast} className={`${EXAM_BUTTON_VARIANTS.primary} h-9 px-3 sm:px-4 text-xs sm:text-sm whitespace-nowrap`}>
                   <span>Next</span> <ArrowRight size={15} aria-hidden="true" />
                 </button>
               </div>
