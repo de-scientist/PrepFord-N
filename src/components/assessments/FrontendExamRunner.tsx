@@ -6,9 +6,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Clock,
   Eye,
-  EyeOff,
   FileText,
   Flag,
   FlaskConical,
@@ -35,6 +33,9 @@ import type {
   QuestionDifficulty,
 } from "@/lib/frontend-data/types";
 import { ProgressBar } from "@/components/ui/progress";
+import { ExamTimer } from "@/components/exam/ExamTimer";
+import { ExamPathwayBadge, ExamModeBadge } from "@/components/exam/ExamPathwayBadge";
+import { EXAM_BUTTON_VARIANTS } from "@/components/exam/examThemeTokens";
 
 function isAnswerCorrect(question: FrontendQuestion, selected: string[]): boolean {
   if (selected.length !== question.correctOptionIds.length) return false;
@@ -451,15 +452,21 @@ export function FrontendExamRunner({
   return (
     <div className="space-y-4">
       {/* Top Exam Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D6E9E3] bg-card px-4 py-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#0A6265] dark:text-teal-400">
-            {mode.toUpperCase()} · {deliveryMode === "tutor" ? "Tutor Mode" : "Assessment Mode"}
-          </p>
-          <p className="text-sm font-bold text-[#193B42] dark:text-white">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#478684]/25 bg-white px-4 py-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <ExamPathwayBadge
+              pathwayLabel={pathway === "NCLEX_PN" ? "NCLEX-PN" : "NCLEX-RN"}
+            />
+            <ExamModeBadge mode={deliveryMode === "tutor" ? "tutor" : "exam"} />
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#478684] dark:text-[#F4DCAE]">
+              {mode.toUpperCase()}
+            </span>
+          </div>
+          <p className="text-sm font-bold text-[#12353B] dark:text-white tabular-nums">
             Question {currentIndex + 1} of {effectiveTarget}
             {mode === "cat" && (
-              <span className="ml-2 rounded-full bg-[#D6E9E3]/70 px-2 py-0.5 text-[11px] font-semibold uppercase text-[#193B42] dark:bg-slate-800 dark:text-slate-300">
+              <span className="ml-2 rounded-full bg-[#FBF9F4] border border-[#478684]/30 px-2 py-0.5 text-[11px] font-semibold uppercase text-[#12353B] dark:bg-slate-800 dark:text-slate-300">
                 Simulated Band: {currentQuestion.difficulty}
               </span>
             )}
@@ -467,36 +474,31 @@ export function FrontendExamRunner({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowTimer((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6E9E3] bg-[#F1F6F4] px-2.5 py-1.5 text-xs font-semibold text-[#193B42] hover:bg-[#D6E9E3]/60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-          >
-            <Clock className="h-3.5 w-3.5 text-[#0A6265] dark:text-teal-400" />
-            {showTimer ? formatSeconds(elapsedSeconds) : "Timer Hidden"}
-            {showTimer ? <EyeOff className="h-3 w-3 opacity-60" /> : <Eye className="h-3 w-3 opacity-60" />}
-          </button>
+          <ExamTimer
+            seconds={elapsedSeconds}
+            variant="elapsed"
+            hidden={!showTimer}
+            onToggleHidden={() => setShowTimer((v) => !v)}
+          />
 
           <button
             type="button"
             onClick={handleToggleFlag}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${
-              isFlagged
-                ? "border-[#C58B43] bg-[#F5EDE2] text-[#193B42] dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-200"
-                : "border-[#D6E9E3] text-[#193B42] hover:bg-[#F1F6F4] dark:border-slate-700 dark:text-slate-200"
-            }`}
+            aria-pressed={isFlagged}
+            className={`${isFlagged ? EXAM_BUTTON_VARIANTS.warning : EXAM_BUTTON_VARIANTS.utility} px-2.5 py-1.5 text-xs`}
           >
-            <Flag className="h-3.5 w-3.5" />
-            {isFlagged ? "Flagged" : "Flag"}
+            <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{isFlagged ? "Flagged" : "Flag"}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowNotes((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6E9E3] text-[#193B42] px-2.5 py-1.5 text-xs font-semibold hover:bg-[#F1F6F4] dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            aria-pressed={showNotes}
+            className={`${showNotes ? EXAM_BUTTON_VARIANTS.secondary : EXAM_BUTTON_VARIANTS.utility} px-2.5 py-1.5 text-xs`}
           >
-            <FileText className="h-3.5 w-3.5 text-[#0A6265] dark:text-teal-400" />
-            Scratchpad
+            <FileText className="h-3.5 w-3.5 text-[#245558] dark:text-[#F4DCAE]" aria-hidden="true" />
+            <span>Scratchpad</span>
           </button>
         </div>
       </div>
@@ -510,12 +512,12 @@ export function FrontendExamRunner({
       />
 
       {/* Question Card */}
-      <div className="rounded-2xl border border-[#D6E9E3] bg-card p-5 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-2xl border border-[#478684]/25 bg-white p-5 shadow-xs sm:p-6 dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-md bg-[#193B42] px-2.5 py-0.5 font-bold text-white dark:bg-[#0A6265]">
+          <span className="rounded-md bg-[#245558] px-2.5 py-0.5 font-bold text-white">
             {currentQuestion.clientNeedCode}
           </span>
-          <span className="rounded-md bg-[#F1F6F4] px-2.5 py-0.5 font-semibold text-[#193B42] dark:bg-slate-800 dark:text-slate-300">
+          <span className="rounded-md bg-[#FBF9F4] border border-[#478684]/25 px-2.5 py-0.5 font-semibold text-[#12353B] dark:bg-slate-800 dark:text-slate-300">
             {currentQuestion.format === "sata"
               ? `Select All That Apply${
                   currentQuestion.requiredSelectionCount
@@ -529,8 +531,8 @@ export function FrontendExamRunner({
         </div>
 
         {currentQuestion.scenario && (
-          <div className="mb-4 rounded-xl border border-sky-200 bg-sky-50/60 p-3.5 text-sm text-slate-800 dark:border-sky-900/60 dark:bg-sky-950/30 dark:text-slate-200">
-            <p className="text-xs font-bold uppercase tracking-wider text-sky-800 dark:text-sky-300">
+          <div className="mb-4 rounded-xl border border-[#478684]/30 bg-[#FBF9F4] p-3.5 text-sm text-[#12353B] dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#245558] dark:text-[#F4DCAE]">
               Clinical Scenario
             </p>
             <p className="mt-1">{currentQuestion.scenario}</p>
@@ -576,7 +578,7 @@ export function FrontendExamRunner({
             const isCor = currentQuestion.correctOptionIds.includes(opt.id);
 
             let style =
-              "border-slate-200 bg-white hover:border-teal-400 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-teal-500";
+              "border-slate-200 bg-white hover:border-[#478684] dark:border-slate-700 dark:bg-slate-900 dark:hover:border-[#478684]";
             if (showTutorState) {
               if (isCor) {
                 style =
@@ -587,7 +589,7 @@ export function FrontendExamRunner({
               }
             } else if (isSelected) {
               style =
-                "border-[#0A6265] bg-[#D6E9E3]/50 ring-1 ring-[#0A6265] dark:border-teal-400 dark:bg-teal-950/30";
+                "border-[#245558] bg-[#FBF9F4] ring-1 ring-[#245558] dark:border-[#478684] dark:bg-[#245558]/20";
             }
 
             return (
@@ -600,8 +602,8 @@ export function FrontendExamRunner({
                 <span
                   className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
                     isSelected
-                      ? "bg-[#0A6265] text-white dark:bg-teal-600"
-                      : "bg-[#F1F6F4] text-[#193B42] dark:bg-slate-800 dark:text-slate-300"
+                      ? "bg-[#245558] text-white dark:bg-[#478684]"
+                      : "bg-[#FBF9F4] border border-slate-200 text-[#12353B] dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300"
                   }`}
                 >
                   {opt.label}
@@ -672,18 +674,18 @@ export function FrontendExamRunner({
       </div>
 
       {/* Bottom Navigation Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#478684]/25 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center gap-2">
           <button
             type="button"
             disabled={currentIndex === 0 || mode === "cat"}
             onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200"
+            className={`${EXAM_BUTTON_VARIANTS.secondary} px-3 py-2 text-xs`}
           >
-            <ChevronLeft className="h-4 w-4" />
-            Previous
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Previous</span>
           </button>
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-slate-500 tabular-nums">
             Answered {answeredCount}/{effectiveTarget}
           </span>
         </div>
@@ -693,19 +695,19 @@ export function FrontendExamRunner({
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-1 rounded-xl bg-[#0A6265] px-4 py-2 text-xs font-bold text-white hover:bg-[#193B42]"
+              className={`${EXAM_BUTTON_VARIANTS.primary} px-4 py-2 text-xs`}
             >
-              Next Question
-              <ChevronRight className="h-4 w-4" />
+              <span>Next Question</span>
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
           ) : (
             <button
               type="button"
               onClick={handleSubmit}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0A6265] px-4 py-2 text-xs font-bold text-white hover:bg-[#193B42]"
+              className={`${EXAM_BUTTON_VARIANTS.primary} px-4 py-2 text-xs`}
             >
-              <Send className="h-3.5 w-3.5" />
-              Submit {mode.toUpperCase()}
+              <Send className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Submit {mode.toUpperCase()}</span>
             </button>
           )}
         </div>
@@ -713,8 +715,8 @@ export function FrontendExamRunner({
 
       {/* Item Navigator Palette (RAT & StandAlone only; CAT is forward-only adaptive) */}
       {mode !== "cat" && (
-        <div className="rounded-2xl border border-[#D6E9E3] bg-card p-4 dark:border-slate-800 dark:bg-slate-900">
-          <p className="mb-2 text-xs font-bold text-[#193B42] dark:text-slate-300">
+        <div className="rounded-2xl border border-[#478684]/25 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+          <p className="mb-2 text-xs font-bold text-[#12353B] dark:text-slate-300">
             Question Navigator
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -727,14 +729,14 @@ export function FrontendExamRunner({
                   key={q.id}
                   type="button"
                   onClick={() => setCurrentIndex(idx)}
-                  className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold transition ${
+                  className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold tabular-nums transition ${
                     active
-                      ? "bg-[#193B42] text-white dark:bg-[#0A6265]"
+                      ? "bg-[#245558] text-white"
                       : flagged
-                        ? "border border-[#C58B43] bg-[#F5EDE2] text-[#193B42] dark:bg-amber-950/40 dark:text-amber-200"
+                        ? "border border-[#C79C5E] bg-[#F4DCAE]/50 text-[#12353B] dark:bg-amber-950/40 dark:text-[#F4DCAE]"
                         : hasAns
-                          ? "bg-[#D6E9E3] text-[#0A6265] dark:bg-teal-900/40 dark:text-teal-200"
-                          : "border border-[#D6E9E3] text-slate-600 dark:border-slate-700 dark:text-slate-300"
+                          ? "bg-[#478684]/20 text-[#245558] dark:bg-[#478684]/30 dark:text-[#F4DCAE]"
+                          : "border border-slate-200 text-slate-600 hover:bg-[#FBF9F4] dark:border-slate-700 dark:text-slate-300"
                   }`}
                 >
                   {idx + 1}

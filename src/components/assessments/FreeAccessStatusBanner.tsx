@@ -29,14 +29,16 @@ export function FreeAccessBanner({
     <div
       role="status"
       aria-live="polite"
-      className="mx-auto max-w-4xl mb-3 mt-2 px-4 py-2.5 rounded-xl border border-[#0A6265]/25 bg-[#F1F6F4] dark:bg-slate-900/80 dark:border-teal-700/40 flex flex-wrap items-center justify-between gap-2 text-xs"
+      className="mx-auto max-w-5xl mb-3 mt-2 px-4 py-2 rounded-xl border border-[#478684]/25 bg-white dark:bg-slate-900/90 dark:border-[#478684]/40 flex flex-wrap items-center justify-between gap-2 text-xs shadow-2xs"
     >
-      <div className="flex items-center gap-2 text-[#193B42] dark:text-slate-100">
-        <Sparkles className="h-4 w-4 text-[#0A6265] dark:text-teal-400 shrink-0" />
+      <div className="flex items-center gap-2 text-[#12353B] dark:text-slate-100">
+        <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-[#FBF9F4] border border-[#C79C5E]/40 text-[#C79C5E] shrink-0">
+          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+        </span>
         <span>
-          <strong>Free Access ({pathwayLabel}):</strong>{" "}
-          <strong>{displayRemaining}</strong> of{" "}
-          <strong>{FREE_ACCESS_QUESTION_LIMIT}</strong> free questions available
+          <strong className="font-bold">Free Access ({pathwayLabel}):</strong>{" "}
+          <strong className="tabular-nums text-[#245558] dark:text-[#F4DCAE]">{displayRemaining}</strong> of{" "}
+          <strong className="tabular-nums">{FREE_ACCESS_QUESTION_LIMIT}</strong> free questions available
           {usedSuffix}
           {totalExamQuestions > visibleQuestions
             ? ` (full exam has ${totalExamQuestions} questions)`
@@ -46,9 +48,9 @@ export function FreeAccessBanner({
       </div>
       <Link
         href={`/dashboards/${pathwaySlug}/vista/subscriptions/items`}
-        className="inline-flex items-center gap-1 font-bold text-[#0A6265] dark:text-teal-300 hover:underline shrink-0"
+        className="inline-flex items-center gap-1 rounded-lg bg-[#245558]/10 hover:bg-[#245558]/15 px-2.5 py-1 font-bold text-[#245558] dark:bg-[#478684]/20 dark:text-[#F4DCAE] transition shrink-0"
       >
-        Upgrade for Full Access <ArrowRight className="h-3.5 w-3.5" />
+        Upgrade for Full Access <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
       </Link>
     </div>
   );

@@ -8,10 +8,10 @@ import { useLiveStrataExamContext } from "@/lib/contexts/panel/assessment/LiveSt
 type Kind = "star" | "pin" | "bookmark" | "flag";
 
 const KINDS: { key: Kind; json: string; label: string; Icon: typeof Star; on: string; chip: string }[] = [
-    { key: "star", json: "Star", label: "Starred", Icon: Star, on: "bg-yellow-400 text-black", chip: "border-yellow-400 hover:bg-yellow-400/20" },
-    { key: "pin", json: "Pin", label: "Pinned", Icon: Pin, on: "bg-green-500 text-white", chip: "border-green-500 hover:bg-green-500/20" },
-    { key: "bookmark", json: "Bookmark", label: "Bookmarked", Icon: Bookmark, on: "bg-[#245558] text-white", chip: "border-[#245558] hover:bg-[#245558]/20" },
-    { key: "flag", json: "Flag", label: "Flagged", Icon: Flag, on: "bg-red-500 text-white", chip: "border-red-500 hover:bg-red-500/20" },
+    { key: "star", json: "Star", label: "Starred", Icon: Star, on: "bg-[#C79C5E] text-white", chip: "border-[#C79C5E]/60 hover:bg-[#F4DCAE]/40" },
+    { key: "pin", json: "Pin", label: "Pinned", Icon: Pin, on: "bg-[#478684] text-white", chip: "border-[#478684]/60 hover:bg-[#478684]/15" },
+    { key: "bookmark", json: "Bookmark", label: "Bookmarked", Icon: Bookmark, on: "bg-[#245558] text-white", chip: "border-[#245558]/60 hover:bg-[#245558]/15" },
+    { key: "flag", json: "Flag", label: "Flagged", Icon: Flag, on: "bg-red-600 text-white", chip: "border-red-400 hover:bg-red-50" },
 ];
 
 const isOn = (v: unknown): boolean => {
@@ -93,13 +93,14 @@ export default function QuestionActionNavigator() {
                 type="button"
                 onClick={() => setOpen(true)}
                 title="Starred / Pinned / Bookmarked / Flagged"
+                aria-label={`Marked questions (${total})`}
                 style={{ fontSize: "var(--exam-upper-nav-font-sm)" }}
-                className="relative flex items-center gap-1.5 px-3 py-1.5 bg-[#245558] hover:bg-[#12353B] text-white text-xs font-semibold rounded-xl shadow-sm transition-all duration-200 hover:scale-105 active:scale-95"
+                className="relative inline-flex items-center gap-1.5 h-8 px-2.5 bg-[#FBF9F4] hover:bg-[#F4DCAE]/40 text-[#12353B] border border-[#478684]/40 dark:bg-slate-800 dark:text-slate-100 dark:border-slate-600 text-xs font-semibold rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#245558]"
             >
-                <Bell size={14} />
+                <Bell size={14} className="text-[#245558] dark:text-[#F4DCAE]" aria-hidden="true" />
                 <span className="hidden md:inline">Marked</span>
                 {total > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-black flex items-center justify-center shadow-md">
+                    <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#245558] text-white text-[10px] font-bold tabular-nums">
                         {total}
                     </span>
                 )}

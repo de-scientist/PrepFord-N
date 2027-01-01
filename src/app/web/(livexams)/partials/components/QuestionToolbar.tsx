@@ -170,14 +170,17 @@ function QuestionFeedbackButton({
     return (
         <>
             <button
+                type="button"
                 onClick={() => setOpen(true)}
                 title="Question Feedback"
-                className={`p-1.5 rounded-md border transition ${(submitted || hasExisting)
+                aria-label="Question Feedback"
+                aria-pressed={submitted || hasExisting}
+                className={`h-8 w-8 inline-flex items-center justify-center rounded-lg border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#245558] ${(submitted || hasExisting)
                     ? "bg-[#245558] border-[#245558] text-white"
-                    : "border-gray-300 text-gray-400 hover:border-[#478684] hover:text-[#245558]"
+                    : "bg-white border-slate-200 text-slate-500 hover:border-[#478684] hover:text-[#245558] hover:bg-[#FBF9F4] dark:bg-slate-900 dark:border-slate-700 dark:text-slate-300"
                     }`}
             >
-                <MessageSquare size={14} />
+                <MessageSquare size={15} aria-hidden="true" />
             </button>
 
             {open && (
@@ -655,28 +658,32 @@ export function QuestionToolbar({ q, mode, examId, examGuidId, sectionId, sectio
     return (
 
         // BORDER LINE
-        <div className="mt-4 border-t border-dashed pt-3 space-y-2">
+        <div className="mt-5 border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2.5">
 
             {/* ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── */}
             {/*  ROW: action buttons  */}
-            <div className="flex items-center justify-end gap-2 flex-wrap">
+            <div className="flex items-center justify-end gap-1.5 sm:gap-2 flex-wrap">
 
                 {/* ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── */}
                 {/* Clear Selection */}
                 <button
+                    type="button"
                     onClick={handleClearSelection}
                     title="Clear Selection"
-                    className="px-3 py-1.5 text-xs font-semibold rounded-md border border-gray-400 bg-white hover:bg-red-100 hover:border-red-500 text-gray-700 transition flex items-center gap-1"
+                    aria-label="Clear selected answer"
+                    className="h-8 px-3 text-xs font-semibold rounded-lg border border-slate-200 bg-white hover:bg-[#FBF9F4] hover:border-[#478684]/50 text-[#12353B] dark:bg-slate-900 dark:border-slate-700 dark:text-slate-200 transition-colors inline-flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#245558]"
                 >
-                    <Eraser size={12} />
+                    <Eraser size={13} aria-hidden="true" />
                     <span className="hidden sm:inline">Clear</span>
                 </button>
 
                 {/* Show Hint */}
                 {canShowHint && hint && (
                     <button
+                        type="button"
                         onClick={() => { setShowHint((v) => !v); setShowCorrect(false); }}
-                        className="px-3 py-1.5 text-xs font-semibold rounded-md bg-amber-400 hover:bg-green-500 text-black transition"
+                        aria-pressed={showHint}
+                        className="h-8 px-3 text-xs font-semibold rounded-lg border border-[#C79C5E]/60 bg-[#F4DCAE]/50 hover:bg-[#F4DCAE] text-[#12353B] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C79C5E]"
                     >
                         <>
                             <span className="hidden sm:inline">
@@ -693,8 +700,10 @@ export function QuestionToolbar({ q, mode, examId, examGuidId, sectionId, sectio
                 {/* Show Correct Answer */}
                 {canShowCorrectAnswer && (correctAnswers.length > 0 || q.questionCorrectAnswers?.some((ca) => Boolean(ca.description) || (ca.explanationImage && ca.explanationImage !== "NULL"))) && (
                     <button
+                        type="button"
                         onClick={() => { setShowCorrect((v) => !v); setShowHint(false); }}
-                        className="px-3 py-1.5 text-xs font-semibold rounded-md bg-emerald-600 hover:bg-purple-700 text-white transition"
+                        aria-pressed={showCorrect}
+                        className="h-8 px-3 text-xs font-semibold rounded-lg bg-[#245558] hover:bg-[#12353B] text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#245558]"
                     >
                         <>
                             <span className="hidden sm:inline">
@@ -709,7 +718,7 @@ export function QuestionToolbar({ q, mode, examId, examGuidId, sectionId, sectio
                 )}
                 {/* ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── */}
                 {/* Divider */}
-                <div className="w-px h-5 bg-red-500 mx-1" />
+                <div className="w-px h-5 bg-slate-200 dark:bg-slate-700 mx-1" aria-hidden="true" />
 
                 {/* Question Feedback */}
                 <QuestionFeedbackButton
@@ -740,51 +749,63 @@ export function QuestionToolbar({ q, mode, examId, examGuidId, sectionId, sectio
 
                 {/* Star */}
                 <button
+                    type="button"
                     onClick={handleStar}
                     title="Star"
-                    className={`p-1.5 rounded-md border transition ${starred
-                        ? "bg-yellow-400 border-yellow-400 text-white"
-                        : "border-gray-300 text-gray-400 hover:border-yellow-400 hover:text-yellow-400"
+                    aria-label="Star question"
+                    aria-pressed={starred}
+                    className={`h-8 w-8 inline-flex items-center justify-center rounded-lg border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C79C5E] ${starred
+                        ? "bg-[#C79C5E] border-[#C79C5E] text-white"
+                        : "bg-white border-slate-200 text-slate-500 hover:border-[#C79C5E] hover:text-[#C79C5E] hover:bg-[#FBF9F4] dark:bg-slate-900 dark:border-slate-700 dark:text-slate-300"
                         }`}
                 >
-                    <Star size={14} />
+                    <Star size={15} aria-hidden="true" />
                 </button>
                 {/* ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── */}
                 {/* Pin */}
                 <button
+                    type="button"
                     onClick={handlePin}
                     title="Pin"
-                    className={`p-1.5 rounded-md border transition ${pinned
-                        ? "bg-green-500 border-green-500 text-white"
-                        : "border-gray-300 text-gray-400 hover:border-green-500 hover:text-green-500"
+                    aria-label="Pin question"
+                    aria-pressed={pinned}
+                    className={`h-8 w-8 inline-flex items-center justify-center rounded-lg border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#478684] ${pinned
+                        ? "bg-[#478684] border-[#478684] text-white"
+                        : "bg-white border-slate-200 text-slate-500 hover:border-[#478684] hover:text-[#478684] hover:bg-[#FBF9F4] dark:bg-slate-900 dark:border-slate-700 dark:text-slate-300"
                         }`}
                 >
-                    <Pin size={14} />
+                    <Pin size={15} aria-hidden="true" />
                 </button>
                 {/* ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── */}
                 {/* Bookmark */}
                 <button
+                    type="button"
                     onClick={handleBookmark}
                     title="Bookmark"
-                    className={`p-1.5 rounded-md border transition ${bookmarked
+                    aria-label="Bookmark question"
+                    aria-pressed={bookmarked}
+                    className={`h-8 w-8 inline-flex items-center justify-center rounded-lg border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#245558] ${bookmarked
                         ? "bg-[#245558] border-[#245558] text-white"
-                        : "border-gray-300 text-gray-400 hover:border-[#478684] hover:text-[#245558]"
+                        : "bg-white border-slate-200 text-slate-500 hover:border-[#245558] hover:text-[#245558] hover:bg-[#FBF9F4] dark:bg-slate-900 dark:border-slate-700 dark:text-slate-300"
                         }`}
                 >
-                    <Bookmark size={14} />
+                    <Bookmark size={15} aria-hidden="true" />
                 </button>
                 {/* ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── */}
                 {/* Flag */}
                 {canShowFlag && (
                     <button
+                        type="button"
                         onClick={() => setFlagModal(true)}
                         title="Flag"
-                        className={`p-1.5 rounded-md border transition ${flagged
-                            ? "bg-red-500 border-red-500 text-white"
-                            : "border-gray-300 text-gray-400 hover:border-red-500 hover:text-red-500"
+                        aria-label="Flag question"
+                        aria-pressed={flagged}
+                        className={`h-8 w-8 inline-flex items-center justify-center rounded-lg border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${flagged
+                            ? "bg-red-600 border-red-600 text-white"
+                            : "bg-white border-slate-200 text-slate-500 hover:border-red-400 hover:text-red-600 hover:bg-red-50 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-300"
                             }`}
                     >
-                        <Flag size={14} />
+                        <Flag size={15} aria-hidden="true" />
                     </button>
                 )}
 
@@ -908,13 +929,15 @@ export function QuestionToolbar({ q, mode, examId, examGuidId, sectionId, sectio
             {/* ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── */}
             {/*  FLAG MODAL  */}
             {flagModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-                    <div className="bg-gradient-to-b from-green-100 via-purple-100 to-green-50 rounded-xl shadow-xl w-full max-w-sm mx-4 p-5 space-y-4">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl w-full max-w-sm p-5 space-y-4">
                         <div className="flex items-center justify-between">
-                            <h3 className="font-semibold text-gray-800">Flag This Question</h3>
+                            <h3 className="font-bold text-[#12353B] dark:text-white text-sm">Flag This Question</h3>
                             <button
+                                type="button"
                                 onClick={() => setFlagModal(false)}
-                                className="text-black hover:text-gray-600"
+                                aria-label="Close flag modal"
+                                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                             >
                                 <X size={16} />
                             </button>
@@ -924,23 +947,25 @@ export function QuestionToolbar({ q, mode, examId, examGuidId, sectionId, sectio
                             rows={3}
                             value={flagReason}
                             onChange={(e) => setFlagReason(e.target.value)}
-                            placeholder="Reason For Flagging . . . 🖋️"
-                            className="w-full border-2 border-[#478684]/50 rounded-lg p-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#245558]"
+                            placeholder="Describe the issue or reason for flagging..."
+                            className="w-full border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-sm resize-none bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#245558]"
                         />
 
-                        <div className="flex justify-between gap-2">
+                        <div className="flex justify-end gap-2">
                             <button
+                                type="button"
                                 onClick={() => setFlagModal(false)}
-                                className="px-4 py-1.5 text-sm border bg-cyan-100 border-gray-300 rounded-lg hover:bg-gray-50"
+                                className="px-4 py-2 text-xs font-semibold border border-slate-200 bg-white hover:bg-[#FBF9F4] text-[#12353B] rounded-lg transition"
                             >
-                                Cancel &amp; Close
+                                Cancel
                             </button>
                             <button
+                                type="button"
                                 onClick={handleFlagSubmit}
                                 disabled={!flagReason.trim()}
-                                className="px-4 py-1.5 text-sm bg-red-800 text-black rounded-lg hover:bg-red-600 disabled:opacity-30 disabled:cursor-not-allowed"
+                                className="px-4 py-2 text-xs font-semibold bg-red-600 hover:bg-red-700 text-white rounded-lg disabled:opacity-40 disabled:cursor-not-allowed transition"
                             >
-                                Submit & Flag
+                                Submit Flag
                             </button>
                         </div>
 
