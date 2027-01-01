@@ -33,6 +33,8 @@ import {
   FreeAccessBanner,
   FreeAccessExhaustedCard,
 } from "@/components/assessments/FreeAccessStatusBanner";
+import { ExamProgressHeader } from "@/components/exam/ExamProgressHeader";
+import { EXAM_BUTTON_VARIANTS } from "@/components/exam/examThemeTokens";
 
 // ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // TYPES
@@ -208,7 +210,7 @@ function AccessLimitCard({
   onUnlock: () => void;
 }) {
   return (
-    <div className="mx-4 my-6 px-4 py-3 rounded-xl border border-amber-300 bg-gradient-to-r from-amber-100 via-yellow-100 to-green-100 text-center">
+    <div className="mx-auto max-w-4xl my-6 px-5 py-4 rounded-2xl border border-[#C79C5E]/50 bg-[#FBF9F4] text-center shadow-2xs">
       <p className="text-sm font-bold text-amber-900">
         You&apos;ve Reached The End Of The {total} Free Questions ⚓
       </p>
@@ -260,148 +262,16 @@ function QuestionHeader({
   sectionName: string;
   onJump: (index: number) => void;
 }) {
-  const progress = (current / total) * 100;
-  const barRef = useRef<HTMLDivElement | null>(null);
-  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
-  const [hoverPercent, setHoverPercent] = useState<number>(0);
-  const isDragging = useRef(false);
-
-  const percentToIndex = useCallback((clientX: number): number => {
-    if (!barRef.current) return current;
-    const rect = barRef.current.getBoundingClientRect();
-    let percent = (clientX - rect.left) / rect.width;
-    percent = Math.max(0, Math.min(1, percent));
-    return Math.max(1, Math.min(total, Math.round(percent * total)));
-  }, [total, current]);
-
-  const getHoverPercent = useCallback((clientX: number): number => {
-    if (!barRef.current) return 0;
-    const rect = barRef.current.getBoundingClientRect();
-    return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * 100;
-  }, []);
-
-  const handleMouseMove = useCallback((e: React.MouseEvent) => {
-    setHoverIndex(percentToIndex(e.clientX));
-    setHoverPercent(getHoverPercent(e.clientX));
-    if (isDragging.current) onJump(percentToIndex(e.clientX));
-  }, [percentToIndex, getHoverPercent, onJump]);
-
-  const handleMouseLeave = useCallback(() => {
-    if (!isDragging.current) setHoverIndex(null);
-  }, []);
-
-  const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    isDragging.current = true;
-    onJump(percentToIndex(e.clientX));
-
-    const onMove = (ev: MouseEvent) => {
-      setHoverIndex(percentToIndex(ev.clientX));
-      setHoverPercent(getHoverPercent(ev.clientX));
-      onJump(percentToIndex(ev.clientX));
-    };
-    const onUp = () => {
-      isDragging.current = false;
-      setHoverIndex(null);
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseup", onUp);
-    };
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
-  }, [percentToIndex, getHoverPercent, onJump]);
-
-  const handleClick = useCallback((e: React.MouseEvent) => {
-    onJump(percentToIndex(e.clientX));
-  }, [percentToIndex, onJump]);
-
   return (
-    <div
-      className="px-4 py-2 border-b"
-      style={{ backgroundColor: "var(--exam-upper-nav-bg)", color: "var(--exam-upper-nav-text)" }}
-    >
-      <div className="flex items-center gap-2">
-
-        {/* SECTION */}
-        <span
-          className="shrink-0 font-semibold uppercase tracking-wide whitespace-nowrap"
-          style={{ fontSize: "var(--exam-upper-nav-font-sm)", color: "var(--exam-upper-nav-text)" }}
-        >
-          {sectionName} -
-        </span>
-
-        {/* QUESTION COUNT */}
-        <span
-          className="shrink-0 font-semibold whitespace-nowrap"
-          style={{ fontSize: "var(--exam-upper-nav-font-sm)", color: "var(--exam-upper-nav-text)" }}
-        >
-          - Question :{" "}
-          <span className="text-[#245558]">{current}</span>
-          <span className="font-normal opacity-50"> / {total}</span>
-        </span>
-
-        {/* PROGRESS BAR WRAPPER — extra vertical padding = bigger click/hover zone, visually still thin */}
-        <div
-          className="flex-1 relative cursor-pointer py-2"
-          onMouseMove={handleMouseMove}
-          onMouseLeave={handleMouseLeave}
-          onMouseDown={handleMouseDown}
-          onClick={handleClick}
-        >
-
-          {/* HOVER TOOLTIP */}
-          {hoverIndex !== null && (
-            <div
-              className="absolute top-8 -translate-x-1/2 flex flex-col items-center z-[10001] pointer-events-none"
-              style={{ left: `${hoverPercent}%` }}
-            >
-              <div className="w-0 h-0 border-l-4 border-r-4 border-b-4 border-l-transparent border-r-transparent border-b-[#12353B]" />
-              <div className="bg-[#12353B] text-white text-[10px] font-bold px-2 py-0.5 rounded whitespace-nowrap shadow-xl">
-                Q {hoverIndex}
-              </div>
-            </div>
-          )}
-
-          {/* TRACK — h-1.5 keeps it thin */}
-          <div
-            ref={barRef}
-            className="relative h-1.5 rounded-full bg-gray-200 overflow-visible"
-          >
-
-            {/* GLOW PULSE at hover position */}
-            {hoverIndex !== null && (
-              <div
-                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-[#478684] opacity-40 pointer-events-none"
-                style={{
-                  left: `${hoverPercent}%`,
-                  boxShadow: "0 0 8px 4px rgba(99,102,241,0.5)",
-                  transition: "left 30ms linear",
-                }}
-              />
-            )}
-
-            {/* FILL */}
-            <div
-              className="absolute top-0 h-full rounded-full bg-gradient-to-r from-red-500 via-yellow-400 to-green-500 pointer-events-none"
-              style={{ width: `${progress}%`, transition: "width 300ms ease" }}
-            />
-
-            {/* RIDING DOT */}
-            <div
-              className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 pointer-events-none"
-              style={{ left: `${progress}%`, transition: "left 300ms ease" }}
-            >
-              <div className="flex items-center justify-center w-5 h-5 rounded-full bg-white border-2 border-[#245558] shadow-sm text-[8px] font-bold text-[#245558] select-none">
-                {current}
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-      </div>
-    </div>
+    <ExamProgressHeader
+      current={current}
+      total={total}
+      sectionName={sectionName}
+      onJump={onJump}
+    />
   );
 }
+
 // ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -512,7 +382,7 @@ function ResumePositionToast({
             </button>
             <button
               onClick={onDismiss}
-              className="flex-1 py-2 border border-gray-300 hover:bg-purple-300 text-gray-900 text-sm font-medium rounded-lg transition"
+              className="flex-1 py-2 border border-slate-200 hover:bg-[#FBF9F4] text-[#12353B] text-sm font-medium rounded-lg transition"
             >
               Start from Q 1
             </button>
@@ -522,13 +392,13 @@ function ResumePositionToast({
           <div className="flex gap-2">
             <button
               onClick={handleAlwaysGo}
-              className="flex-1 py-1.5 border border-[#478684]/30 text-[#12353B] text-xs font-medium rounded-lg hover:bg-green-200 transition"
+              className="flex-1 py-1.5 border border-[#478684]/30 text-[#12353B] text-xs font-medium rounded-lg hover:bg-[#FBF9F4] transition"
             >
               Always Resume for This Exam
             </button>
             <button
               onClick={handleNeverAsk}
-              className="flex-1 py-1.5 border border-red-800 text-black text-xs font-medium rounded-lg hover:bg-yellow-500 transition"
+              className="flex-1 py-1.5 border border-slate-200 text-slate-600 text-xs font-medium rounded-lg hover:bg-slate-100 transition"
             >
               Never Ask Again !
             </button>
@@ -579,9 +449,9 @@ function SubmitConfirmModal({
       <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
 
         {/* Header */}
-        <div className="bg-green-200 px-4 py-3 text-[#12353B] text-center">
+        <div className="bg-[#245558] px-4 py-3 text-white text-center">
           <h2 className="text-base font-black tracking-tight"> Confirm &amp; Submit Exam</h2>
-          <p className="text-emerald-800 text-xs mt-0.5 truncate">{examTitle}</p>
+          <p className="text-[#F4DCAE] text-xs mt-0.5 truncate">{examTitle}</p>
         </div>
 
         {/* Body */}
@@ -642,13 +512,13 @@ function SubmitConfirmModal({
           <div className="flex gap-2 pt-1">
             <button
               onClick={onCancel}
-              className="flex-1 py-2 rounded-xl border bg-yellow-300 border-slate-300 text-slate-600 text-sm font-semibold hover:bg-slate-50 transition"
+              className={`${EXAM_BUTTON_VARIANTS.secondary} flex-1 py-2 text-sm`}
             >
               Cancel &amp; Close
             </button>
             <button
               onClick={onConfirm}
-              className="flex-1 py-2 rounded-xl bg-green-300 hover:bg-purple-400 text-black text-sm font-bold transition"
+              className={`${EXAM_BUTTON_VARIANTS.primary} flex-1 py-2 text-sm`}
             >
               Confirm &amp; Submit
             </button>
@@ -1593,7 +1463,7 @@ export default function GlacialLiveExamPage() {
               <div className="flex justify-center my-8 pt-4 mx-2 border-t-3">
                 <button
                   onClick={() => window.dispatchEvent(new CustomEvent("exam:submit"))}
-                  className="flex items-center gap-1 px-4 py-2 text-md border border-emerald-500 text-emerald-600 bg-emerald-50 rounded-lg hover:bg-emerald-100 font-semibold transition"
+                  className={`${EXAM_BUTTON_VARIANTS.primary} px-5 py-2.5 text-sm`}
                 >
                   Submit Exam <ArrowRight size={14} />
                 </button>

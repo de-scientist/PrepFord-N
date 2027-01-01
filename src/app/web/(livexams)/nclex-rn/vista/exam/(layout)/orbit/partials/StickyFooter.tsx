@@ -7,6 +7,7 @@ import { useExamFontSize } from "@/lib/contexts/web/assessment/theme/ExamFontSiz
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLiveStrataExamContext } from "@/lib/contexts/panel/assessment/LiveStrataExamContext";
 import { FiX } from "react-icons/fi";
+import { EXAM_BUTTON_VARIANTS } from "@/components/exam/examThemeTokens";
 
 const VISTA_STRATA_PANEL = "nclex-rn";
 const VISTA_STRATA = "assessment/exams";
@@ -299,14 +300,14 @@ export default function Footer() {
   return (
     <>
       <footer
-        className="sticky bottom-0 z-40 w-full select-none border-t transition-colors duration-300"
+        className="sticky bottom-0 z-40 w-full select-none border-t border-[#478684]/25 shadow-[0_-4px_16px_rgba(18,53,59,0.05)] pb-[max(0.25rem,env(safe-area-inset-bottom))] transition-colors duration-300"
         style={{
           backgroundColor: "var(--exam-footer-bg)",
           color: "var(--exam-footer-text)",
           fontSize: "var(--exam-footer-font-lg)",
         }}
       >
-        <div className="flex items-center justify-between text-sm md:text-lg  gap-1 px-2 py-1">
+        <div className="flex items-center justify-between text-xs sm:text-sm gap-2 px-3 sm:px-4 py-2">
 
           {/* LEFT */}
           <div className="flex items-center gap-1 min-w-0">
@@ -316,38 +317,41 @@ export default function Footer() {
                 <div className="w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-gray-800" />
               </div>
               <button
+                type="button"
                 onClick={goPrev}
                 disabled={isFirst}
-                className="flex items-center gap-1 px-2 py-1 border border-gray-700 hover:bg-[#F4DCAE]/40 rounded font-medium transition whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed"
+                className={`${EXAM_BUTTON_VARIANTS.secondary} h-9 px-3 text-xs sm:text-sm whitespace-nowrap`}
               >
-                <ArrowLeft size={12} className="md:w-4 md:h-4 lg:w-5 lg:h-5" />
-                Previous
+                <ArrowLeft size={15} aria-hidden="true" />
+                <span>Previous</span>
               </button>
             </div>
 
             <button
+              type="button"
               onClick={() => setChooseExamOpen(true)}
-              className="flex items-center gap-1 px-2 py-1 border border-green-600 text-green-700 hover:bg-green-100 rounded font-medium transition whitespace-nowrap"
+              className={`${EXAM_BUTTON_VARIANTS.utility} h-9 px-3 text-xs sm:text-sm whitespace-nowrap`}
             >
-              <RotateCcw size={12} className="md:w-4 md:h-4 lg:w-5 lg:h-5" />
+              <RotateCcw size={14} aria-hidden="true" />
               <span className="sm:hidden">Switch</span>
               <span className="hidden sm:inline">Choose Different Exam</span>
             </button>
 
             <button
+              type="button"
               onClick={() => setShareOpen(true)}
-              className="flex items-center gap-1 px-2 py-1 border border-gray-700 hover:bg-gray-100 rounded font-medium transition whitespace-nowrap"
+              className={`hidden sm:inline-flex ${EXAM_BUTTON_VARIANTS.utility} h-9 px-3 text-xs sm:text-sm whitespace-nowrap`}
             >
-              <ClipboardList size={12} className="md:w-4 md:h-4 lg:w-5 lg:h-5" />
-              Share
+              <ClipboardList size={14} aria-hidden="true" />
+              <span>Share</span>
             </button>
           </div>
 
           {/* CENTER */}
-          <div className="hidden md:flex items-center gap-2 flex-shrink-0">
-            <button onClick={() => scaleGlobal(-1)} className="px-3 py-1.5 border border-[#12353B] text-red-800 hover:bg-red-50 rounded font-semibold transition whitespace-nowrap">A-</button>
-            <button onClick={() => scaleGlobal(+1)} className="px-3 py-1.5 border border-[#478684] text-[#245558] hover:bg-[#478684]/10 rounded font-semibold transition whitespace-nowrap">A+</button>
-            <button onClick={resetFontSizes} className="px-3 py-1.5 border border-gray-800 text-gray-500 hover:bg-gray-100 rounded font-medium transition whitespace-nowrap">Reset Font</button>
+          <div className="hidden md:flex items-center gap-1.5 flex-shrink-0">
+            <button type="button" onClick={() => scaleGlobal(-1)} aria-label="Decrease font size" className={`${EXAM_BUTTON_VARIANTS.utility} h-9 px-2.5 text-xs font-bold whitespace-nowrap`}>A-</button>
+            <button type="button" onClick={() => scaleGlobal(+1)} aria-label="Increase font size" className={`${EXAM_BUTTON_VARIANTS.utility} h-9 px-2.5 text-xs font-bold whitespace-nowrap`}>A+</button>
+            <button type="button" onClick={resetFontSizes} className={`${EXAM_BUTTON_VARIANTS.utility} h-9 px-3 text-xs whitespace-nowrap`}>Reset Font</button>
           </div>
 
           {/* RIGHT */}
@@ -376,8 +380,8 @@ export default function Footer() {
                   <div className="bg-gray-800 text-white text-[10px] font-medium px-2 py-1 rounded whitespace-nowrap">Next Question</div>
                   <div className="w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-gray-800" />
                 </div>
-                <button onClick={goNext} disabled={isLast} className="flex items-center gap-1 px-3 py-1 bg-[#245558] hover:bg-[#12353B] text-white rounded font-semibold transition whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed">
-                  Next <ArrowRight size={12} className="md:w-4 md:h-4 lg:w-5 lg:h-5" />
+                <button type="button" onClick={goNext} disabled={isLast} className={`${EXAM_BUTTON_VARIANTS.primary} h-9 px-4 text-xs sm:text-sm whitespace-nowrap`}>
+                  <span>Next</span> <ArrowRight size={15} aria-hidden="true" />
                 </button>
               </div>
             )}

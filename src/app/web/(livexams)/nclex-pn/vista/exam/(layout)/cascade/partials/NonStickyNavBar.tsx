@@ -3,6 +3,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useNonStickyRibbon } from "./NonStickyRibbonContext";
+import { EXAM_BUTTON_VARIANTS } from "@/components/exam/examThemeTokens";
 import { useLiveStrataExamContext } from "@/lib/contexts/panel/assessment/LiveStrataExamContext";
 import { useLiveExamActionContext } from "@/lib/contexts/web/assessment/live/useLiveExamActionContext";
 import { Plus, Minus, RotateCcw, RefreshCw } from "lucide-react";
@@ -719,27 +720,33 @@ export default function NonStickyNavBar() {
         {/* LEFT ACTIONS */}
         <div className="flex items-center gap-1 md:gap-2 min-w-0">
           <button
+            type="button"
             onClick={() => setActiveModal("layout")}
-            className="h-7 md:h-8 lg:h-9 px-2 md:px-3 bg-yellow-300 border border-[#245558] text-[#245558] hover:bg-green-200 rounded-md text-[10px] md:text-sm lg:text-base flex items-center justify-center gap-1 md:gap-2 transition whitespace-nowrap"
+            title="Switch examination layout"
+            className={`${EXAM_BUTTON_VARIANTS.secondary} h-8 px-2.5 sm:px-3 text-xs whitespace-nowrap`}
           >
-            <LayoutList className="hidden md:inline-flex" size={16} />
-            SWITCH LAYOUT
+            <LayoutList size={14} className="hidden md:inline-flex text-[#245558] dark:text-[#F4DCAE]" aria-hidden="true" />
+            <span className="sm:hidden">Layout</span><span className="hidden sm:inline">Switch Layout</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveModal("menu")}
-            className="h-7 md:h-8 lg:h-9 px-2 md:px-3 bg-[#245558] hover:bg-green-700 text-white rounded-md text-[10px] md:text-sm lg:text-base flex items-center gap-1 md:gap-2 justify-center transition whitespace-nowrap"
+            title="Question navigator menu"
+            className={`${EXAM_BUTTON_VARIANTS.secondary} h-8 px-2.5 sm:px-3 text-xs whitespace-nowrap`}
           >
-            <LayoutList size={12} className="md:w-4 md:h-4 lg:w-[18px] lg:h-[18px]" />
-            Menu
+            <LayoutList size={14} className="text-[#245558] dark:text-[#F4DCAE]" aria-hidden="true" />
+            <span>Menu</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveModal("share")}
-            className="hidden md:inline-flex h-8 lg:h-9 px-3 bg-yellow-300 border border-[#245558] text-[#12353B] hover:bg-pink-500 rounded-md text-sm lg:text-base items-center justify-center  gap-1 md:gap-2 transition whitespace-nowrap"
+            title="Share examination link"
+            className={`hidden md:inline-flex ${EXAM_BUTTON_VARIANTS.utility} h-8 px-3 text-xs whitespace-nowrap`}
           >
-            <Share2 size={12} className="md:w-4 md:h-4 lg:w-[18px] lg:h-[18px]" />
-            Share
+            <Share2 size={14} aria-hidden="true" />
+            <span>Share</span>
           </button>
 
           {/* ATTEMPT COUNTER */}
@@ -763,7 +770,7 @@ export default function NonStickyNavBar() {
                     ? "bg-red-100 border-red-400 text-red-700"
                     : isWarning
                       ? "bg-amber-100 border-amber-400 text-amber-700"
-                      : "bg-white border-blue-300 text-[#245558]"
+                      : "bg-white border-[#478684]/35 text-[#12353B] dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"
                   }
                   `}
               >
@@ -772,7 +779,7 @@ export default function NonStickyNavBar() {
                   <circle cx="18" cy="18" r="14" fill="none" stroke="#e5e7eb" strokeWidth="4" />
                   <circle
                     cx="18" cy="18" r="14" fill="none"
-                    stroke={isExhausted ? "#ef4444" : isWarning ? "#f59e0b" : "#3b82f6"}
+                    stroke={isExhausted ? "#dc2626" : isWarning ? "#C79C5E" : "#245558"}
                     strokeWidth="4"
                     strokeDasharray={`${pct * 0.879} ${87.9 - pct * 0.879}`}
                     strokeLinecap="round"
@@ -803,55 +810,59 @@ export default function NonStickyNavBar() {
         {/* RIGHT ACTIONS */}
         <div className="flex items-center gap-1 md:gap-2 flex-shrink-0">
           <button
+            type="button"
             onClick={() => setActiveModal("settings")}
-            className="h-7 w-7 md:h-8 md:w-8 lg:h-9 lg:w-9 bg-[#12353B] hover:bg-green-700 text-white rounded-md flex items-center justify-center transition"
+            title="Examination settings"
+            aria-label="Examination settings"
+            className={`${EXAM_BUTTON_VARIANTS.utility} h-8 w-8`}
           >
-            <Settings
-              size={12}
-              className="md:w-4 md:h-4 lg:w-[18px] lg:h-[18px]"
-            />
+            <Settings size={15} aria-hidden="true" />
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveModal("feedback")}
-            className="h-7 w-7 md:h-8 md:w-8 lg:h-9 lg:w-9 bg-green-700 hover:bg-[#12353B] text-white rounded-md flex items-center justify-center transition"
+            title="Examination feedback"
+            aria-label="Examination feedback"
+            className={`${EXAM_BUTTON_VARIANTS.utility} h-8 w-8`}
           >
-            <MessageSquare
-              size={12}
-              className="md:w-4 md:h-4 lg:w-[18px] lg:h-[18px]"
-            />
+            <MessageSquare size={15} aria-hidden="true" />
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveModal("details")}
-            className="h-7 w-7 md:h-8 md:w-8 lg:h-9 lg:w-9 bg-gray-500 hover:bg-yellow-600 text-white rounded-md flex items-center justify-center transition"
+            title="Examination details"
+            aria-label="Examination details"
+            className={`${EXAM_BUTTON_VARIANTS.utility} h-8 w-8`}
           >
-            <Info
-              size={12}
-              className="md:w-4 md:h-4 lg:w-[18px] lg:h-[18px]"
-            />
+            <Info size={15} aria-hidden="true" />
           </button>
 
+          <div className="w-px h-5 bg-slate-200 dark:bg-slate-700 mx-0.5 hidden sm:block" aria-hidden="true" />
+
           <button
+            type="button"
             onClick={() => setActiveModal("pause")}
-            className={`h-7 w-7 md:h-8 md:w-auto md:px-3 lg:h-9 text-white rounded-md flex items-center justify-center md:justify-center gap-0 md:gap-2 transition ${isPaused ? "bg-red-800 hover:bg-emerald-700 animate-pulse" : "bg-yellow-900 hover:bg-[#12353B]"
-              }`}
+            title={isPaused ? "Resume paused examination" : "Pause examination"}
+            aria-label={isPaused ? "Exam paused, click to resume" : "Pause examination"}
+            className={`${isPaused ? EXAM_BUTTON_VARIANTS.warning : EXAM_BUTTON_VARIANTS.secondary} h-8 w-8 md:w-auto md:px-3 text-xs`}
           >
-            <Pause size={12} className="md:w-4 md:h-4 lg:w-[18px] lg:h-[18px]" />
-            <span className="hidden md:inline text-xs md:text-sm lg:text-base">
+            <Pause size={14} aria-hidden="true" />
+            <span className="hidden md:inline">
               {isPaused ? "Exam Paused" : "Pause"}
             </span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveModal("end")}
-            className="h-7 w-7 md:h-8 md:w-auto md:px-3 lg:h-9 bg-pink-700 hover:bg-gray-800 text-white rounded-md flex items-center justify-center md:justify-center gap-0 md:gap-2 transition"
+            title="End examination session"
+            aria-label="End examination"
+            className={`${EXAM_BUTTON_VARIANTS.destructive} h-8 w-8 md:w-auto md:px-3 text-xs`}
           >
-            <SquarePower
-              size={12}
-              className="md:w-4 md:h-4 lg:w-[18px] lg:h-[18px]"
-            />
-            <span className="hidden md:inline text-xs md:text-sm lg:text-base">
+            <SquarePower size={14} aria-hidden="true" />
+            <span className="hidden md:inline">
               End
             </span>
           </button>
