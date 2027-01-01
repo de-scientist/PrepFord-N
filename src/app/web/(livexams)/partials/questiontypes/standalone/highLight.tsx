@@ -174,7 +174,7 @@ export const HighLightQuestion = ({
       {!hideQuestionHeader && (
         <div className="flex items-center gap-3">
           <div className="shrink-0 py-1 px-2 rounded
-            bg-gradient-to-br from-indigo-800 to-blue-600 text-white
+            bg-[#12353B] text-white
             flex items-center justify-center text-xs md:text-sm font-bold shadow-md">
             {questionNumber}
           </div>

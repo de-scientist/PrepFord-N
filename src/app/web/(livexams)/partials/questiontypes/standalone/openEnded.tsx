@@ -112,7 +112,7 @@ export const OpenEndedQuestion = ({
       {!hideQuestionHeader && (
         <div className="flex items-center gap-3">
           <div className="shrink-0 py-1 px-2 rounded
-            bg-gradient-to-br from-yellow-800 to-indigo-600 text-white
+            bg-[#12353B] text-white
             flex items-center justify-center text-xs md:text-sm font-bold shadow-md">
             {questionNumber}
           </div>
@@ -143,7 +143,7 @@ export const OpenEndedQuestion = ({
         rows={5}
         placeholder="Type your answer here..."
         className="w-full border rounded-md px-3 py-2 text-sm leading-relaxed resize-y
-          border-gray-300 focus:border-indigo-400 focus:ring-1 focus:ring-indigo-300 outline-none
+          border-gray-300 focus:border-[#478684] focus:ring-1 focus:ring-[#478684]/50 outline-none
           disabled:bg-gray-50 disabled:text-gray-600"
       />
 

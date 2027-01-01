@@ -180,7 +180,7 @@ export const BlankSelectQuestion = ({
       {!hideQuestionHeader && (
         <div className="flex items-center gap-3">
           <div className="shrink-0 py-1 px-2 rounded
-            bg-gradient-to-br from-pink-800 to-blue-600 text-white
+            bg-[#12353B] text-white
             flex items-center justify-center text-xs md:text-sm font-bold shadow-md">
             {questionNumber}
           </div>
@@ -225,7 +225,7 @@ export const BlankSelectQuestion = ({
                     focus:outline-none focus:ring-2 transition
                     ${state === "correct" ? "border-emerald-400 bg-emerald-50 text-emerald-800 focus:ring-emerald-300" : ""}
                     ${state === "wrong" ? "border-red-400   bg-red-50   text-red-700   focus:ring-red-300" : ""}
-                    ${state === "idle" ? "border-gray-300  bg-white    text-gray-700   focus:ring-indigo-400" : ""}
+                    ${state === "idle" ? "border-gray-300  bg-white    text-gray-700   focus:ring-[#478684]" : ""}
                   `}
                 >
                   <option value="">Blank {blankNumber} Select</option>
@@ -262,7 +262,7 @@ export const BlankSelectQuestion = ({
             const correctOpt = opts?.find((o) => o.id === correctOptId);
             return (
               <div key={blankNumber} className="flex items-center gap-2 flex-wrap">
-                <span className="shrink-0 text-[11px] font-semibold text-indigo-500 uppercase tracking-wide w-16 text-right">
+                <span className="shrink-0 text-[11px] font-semibold text-[#478684] uppercase tracking-wide w-16 text-right">
                   blank {blankNumber}
                 </span>
                 <div className="relative flex-1 min-w-[160px] max-w-xs">
@@ -275,7 +275,7 @@ export const BlankSelectQuestion = ({
                       focus:outline-none focus:ring-2 transition
                       ${state === "correct" ? "border-emerald-400 bg-emerald-50 text-emerald-800 focus:ring-emerald-300" : ""}
                       ${state === "wrong" ? "border-red-400   bg-red-50   text-red-700   focus:ring-red-300" : ""}
-                      ${state === "idle" ? "border-gray-300  bg-white    text-gray-700   focus:ring-indigo-400" : ""}
+                      ${state === "idle" ? "border-gray-300  bg-white    text-gray-700   focus:ring-[#478684]" : ""}
                     `}
                   >
                     <option value="">— select —</option>

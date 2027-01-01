@@ -59,7 +59,7 @@ export default function Footer() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`hover:text-blue-600 transition-colors text-nowrap ${isLightFooter ? "text-[var(--text-color)] hover:text-blue-600" : "text-[var(--text-color)] hover:text-blue-400"
+                className={`hover:text-[#245558] transition-colors text-nowrap ${isLightFooter ? "text-[var(--text-color)] hover:text-[#245558]" : "text-[var(--text-color)] hover:text-blue-400"
                   }`}
               >
                 {link.label}

@@ -119,7 +119,7 @@ export const SingleChoiceQuestion = ({
       {!hideQuestionHeader && (
         <div className="flex items-center gap-3">
           <div className="shrink-0 py-1 px-2 rounded
-            bg-gradient-to-br from-yellow-800 to-blue-600 text-white
+            bg-[#12353B] text-white
             flex items-center justify-center text-xs md:text-sm font-bold shadow-md">
             {questionNumber}
           </div>
@@ -152,7 +152,7 @@ export const SingleChoiceQuestion = ({
               className={`flex items-start gap-2 cursor-pointer border rounded-md px-2 py-1.5 transition
                 ${state === "correct" ? "border-emerald-400 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-300" : ""}
                 ${state === "wrong" ? "border-red-400 bg-red-50 text-red-700 ring-1 ring-red-300" : ""}
-                ${state === "idle" ? "border-transparent hover:border-indigo-300" : ""}
+                ${state === "idle" ? "border-transparent hover:border-[#478684]/50" : ""}
               `}
             >
               <input

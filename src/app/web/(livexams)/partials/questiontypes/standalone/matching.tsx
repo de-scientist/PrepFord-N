@@ -210,7 +210,7 @@ export const MatchingQuestion = ({
                                         focus:outline-none focus:ring-2
                                         ${state === "correct" ? "border-emerald-400 focus:ring-emerald-300 text-emerald-800" : ""}
                                         ${state === "wrong" ? "border-red-400 focus:ring-red-300 text-red-700" : ""}
-                                        ${state === "idle" ? "border-gray-300 focus:ring-indigo-300 text-gray-700" : ""}
+                                        ${state === "idle" ? "border-gray-300 focus:ring-[#478684]/50 text-gray-700" : ""}
                                     `}
                                 >
                                     <option value=""> Select Match </option>

@@ -138,7 +138,7 @@ export const MultipleImageQuestion = ({
     correct: "ring-2 ring-emerald-400 border-emerald-400 bg-emerald-50/30",
     wrong: "ring-2 ring-red-400 border-red-400 bg-red-50/30",
     missed: "ring-2 ring-amber-400 border-amber-400 bg-amber-50/30",
-    idle: "border-gray-200 hover:border-indigo-300 hover:ring-1 hover:ring-indigo-200",
+    idle: "border-gray-200 hover:border-[#478684]/50 hover:ring-1 hover:ring-[#478684]/40",
   };
 
   const badgeClass: Record<string, string> = {
@@ -205,7 +205,7 @@ export const MultipleImageQuestion = ({
               type="button"
               onClick={() => toggle(media.id)}
               className={`relative group rounded-lg border-2 overflow-hidden transition-all duration-200
-            focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500
+            focus:outline-none focus-visible:ring-2 focus-visible:ring-[#245558]
             ${ringClass[state]}
           `}
             >
@@ -225,7 +225,7 @@ export const MultipleImageQuestion = ({
                 />
 
                 {isSelected && state === "idle" && (
-                  <div className="absolute inset-0 bg-indigo-500/10 pointer-events-none" />
+                  <div className="absolute inset-0 bg-[#245558]/10 pointer-events-none" />
                 )}
 
                 {(isSelected || state === "missed") && (
@@ -234,7 +234,7 @@ export const MultipleImageQuestion = ({
                   flex items-center justify-center text-[10px] font-bold shadow
                   ${showFeedback
                         ? badgeClass[state]
-                        : "bg-indigo-500 text-white"
+                        : "bg-[#245558] text-white"
                       }
                 `}
                   >

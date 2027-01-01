@@ -153,7 +153,7 @@ export const NumericResponseQuestion = ({
               focus:outline-none focus:ring-2 transition
               ${state === "correct" ? "border-emerald-400 focus:ring-emerald-300 bg-emerald-50 text-emerald-800" : ""}
               ${state === "wrong" ? "border-red-400 focus:ring-red-300 bg-red-50 text-red-700" : ""}
-              ${state === "idle" ? "border-gray-300 focus:ring-indigo-400 focus:border-indigo-400" : ""}
+              ${state === "idle" ? "border-gray-300 focus:ring-[#478684] focus:border-[#478684]" : ""}
             `}
           />
           {state !== "idle" && (

@@ -173,8 +173,8 @@ function QuestionFeedbackButton({
                 onClick={() => setOpen(true)}
                 title="Question Feedback"
                 className={`p-1.5 rounded-md border transition ${(submitted || hasExisting)
-                    ? "bg-indigo-500 border-indigo-500 text-white"
-                    : "border-gray-300 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"
+                    ? "bg-[#245558] border-[#245558] text-white"
+                    : "border-gray-300 text-gray-400 hover:border-[#478684] hover:text-[#245558]"
                     }`}
             >
                 <MessageSquare size={14} />
@@ -201,29 +201,29 @@ function QuestionFeedbackButton({
                                     value={text}
                                     onChange={(e) => setText(e.target.value)}
                                     placeholder="Share your feedback about this question..."
-                                    className="w-full border border-gray-300 rounded-lg p-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                                    className="w-full border border-gray-300 rounded-lg p-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#478684]"
                                 />
                                 <div>
                                     <label className="text-xs font-medium text-gray-600 block mb-1">
-                                        Rate this Question — <span className="text-indigo-600 font-bold">{rating}%</span>
+                                        Rate this Question — <span className="text-[#245558] font-bold">{rating}%</span>
                                     </label>
                                     <input
                                         type="range" min={0} max={100} value={rating}
                                         onChange={(e) => setRating(Number(e.target.value))}
-                                        className="w-full accent-indigo-600"
+                                        className="w-full accent-[#245558]"
                                     />
                                 </div>
                                 <div className="flex justify-between gap-2">
                                     <button
                                         onClick={() => setOpen(false)}
-                                        className="px-4 py-1.5 text-sm border bg-green-200 border-gray-300 rounded-lg hover:bg-gray-300"
+                                        className="px-4 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-100"
                                     >
                                         Cancel &amp; Close
                                     </button>
                                     <button
                                         onClick={handleSubmit}
                                         disabled={!text.trim()}
-                                        className="px-4 py-1.5 text-sm bg-indigo-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                                        className="px-4 py-1.5 text-sm bg-[#245558] text-white rounded-lg hover:bg-[#12353B] disabled:opacity-40 disabled:cursor-not-allowed"
                                     >
                                         Submit Feedback
                                     </button>
@@ -767,8 +767,8 @@ export function QuestionToolbar({ q, mode, examId, examGuidId, sectionId, sectio
                     onClick={handleBookmark}
                     title="Bookmark"
                     className={`p-1.5 rounded-md border transition ${bookmarked
-                        ? "bg-blue-500 border-blue-500 text-white"
-                        : "border-gray-300 text-gray-400 hover:border-blue-500 hover:text-blue-500"
+                        ? "bg-[#245558] border-[#245558] text-white"
+                        : "border-gray-300 text-gray-400 hover:border-[#478684] hover:text-[#245558]"
                         }`}
                 >
                     <Bookmark size={14} />
@@ -925,7 +925,7 @@ export function QuestionToolbar({ q, mode, examId, examGuidId, sectionId, sectio
                             value={flagReason}
                             onChange={(e) => setFlagReason(e.target.value)}
                             placeholder="Reason For Flagging . . . 🖋️"
-                            className="w-full border-2 border-red-800 rounded-lg p-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-800"
+                            className="w-full border-2 border-[#478684]/50 rounded-lg p-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#245558]"
                         />
 
                         <div className="flex justify-between gap-2">

@@ -203,9 +203,9 @@ function FooterShareModal({ open, onClose }: { open: boolean; onClose: () => voi
 
         <div className="p-4 bg-gray-50 space-y-4">
           {activeQuestionGuid && (
-            <div className="flex items-center gap-2 bg-indigo-50 border border-indigo-200 rounded-lg px-3 py-2">
-              <div className="h-2 w-2 rounded-full bg-indigo-500 animate-pulse flex-shrink-0" />
-              <span className="text-xs text-indigo-700 font-medium">
+            <div className="flex items-center gap-2 bg-[#FBF9F4] border border-[#478684]/30 rounded-lg px-3 py-2">
+              <div className="h-2 w-2 rounded-full bg-[#245558] animate-pulse flex-shrink-0" />
+              <span className="text-xs text-[#245558] font-medium">
                 Sharing Link To <span className="font-bold">Question {currentIndex + 1}</span> — Recipient Will Land Directly on This Question ⚓
               </span>
             </div>
@@ -239,7 +239,7 @@ function FooterShareModal({ open, onClose }: { open: boolean; onClose: () => voi
               </button>
               <button
                 onClick={async () => { if (navigator.share) { try { await navigator.share({ url: currentUrl, title: `${document.title} — Question ${currentIndex + 1}` }); } catch { } } }}
-                className="flex items-center justify-center gap-2 px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition"
+                className="flex items-center justify-center gap-2 px-4 py-3 bg-[#245558] hover:bg-[#12353B] text-white rounded-lg text-sm font-medium transition"
               >
                 <Share2 size={16} /> More Options
               </button>
@@ -313,7 +313,7 @@ export default function Footer() {
               <button
                 onClick={goPrev}
                 disabled={isFirst}
-                className="flex items-center gap-1 px-2 py-1 border border-gray-700 hover:bg-indigo-200 rounded font-medium transition whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex items-center gap-1 px-2 py-1 border border-gray-700 hover:bg-[#F4DCAE]/40 rounded font-medium transition whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ArrowLeft size={12} className="md:w-4 md:h-4 lg:w-5 lg:h-5" />
                 Previous
@@ -340,8 +340,8 @@ export default function Footer() {
 
           {/* CENTER */}
           <div className="hidden md:flex items-center gap-2 flex-shrink-0">
-            <button onClick={() => scaleGlobal(-1)} className="px-3 py-1.5 border border-blue-700 text-red-800 hover:bg-red-50 rounded font-semibold transition whitespace-nowrap">A-</button>
-            <button onClick={() => scaleGlobal(+1)} className="px-3 py-1.5 border border-blue-400 text-blue-600 hover:bg-blue-50 rounded font-semibold transition whitespace-nowrap">A+</button>
+            <button onClick={() => scaleGlobal(-1)} className="px-3 py-1.5 border border-[#12353B] text-red-800 hover:bg-red-50 rounded font-semibold transition whitespace-nowrap">A-</button>
+            <button onClick={() => scaleGlobal(+1)} className="px-3 py-1.5 border border-[#478684] text-[#245558] hover:bg-[#478684]/10 rounded font-semibold transition whitespace-nowrap">A+</button>
             <button onClick={resetFontSizes} className="px-3 py-1.5 border border-gray-800 text-gray-500 hover:bg-gray-100 rounded font-medium transition whitespace-nowrap">Reset Font</button>
           </div>
 
@@ -371,7 +371,7 @@ export default function Footer() {
                   <div className="bg-gray-800 text-white text-[10px] font-medium px-2 py-1 rounded whitespace-nowrap">Next Question</div>
                   <div className="w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-gray-800" />
                 </div>
-                <button onClick={goNext} disabled={isLast} className="flex items-center gap-1 px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold transition whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed">
+                <button onClick={goNext} disabled={isLast} className="flex items-center gap-1 px-3 py-1 bg-[#245558] hover:bg-[#12353B] text-white rounded font-semibold transition whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed">
                   Next <ArrowRight size={12} className="md:w-4 md:h-4 lg:w-5 lg:h-5" />
                 </button>
               </div>

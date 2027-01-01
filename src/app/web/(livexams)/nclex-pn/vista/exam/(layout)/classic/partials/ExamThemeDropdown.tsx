@@ -105,7 +105,7 @@ const ExamThemeDropdown: React.FC = () => {
                     flex items-center gap-1.5 px-2.5 py-1.5
                     bg-white dark:bg-slate-700
                     border border-slate-200 dark:border-slate-600
-                    hover:border-blue-400 hover:text-blue-600
+                    hover:border-[#478684] hover:text-[#245558]
                     text-slate-500 dark:text-slate-300
                     text-xs font-semibold rounded-xl
                     transition-all duration-150 active:scale-95
@@ -134,14 +134,14 @@ const ExamThemeDropdown: React.FC = () => {
                                 flex items-center gap-2 w-full text-left px-3 py-2 text-xs font-medium
                                 transition-colors
                                 ${mode === activeMode
-                                    ? "bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300"
+                                    ? "bg-[#478684]/10 dark:bg-blue-900/40 text-[#245558] dark:text-blue-300"
                                     : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"}
                             `}
                         >
                             {mode === "light"   && <Sun    size={13} />}
                             {mode === "dark"    && <Moon   size={13} />}
                             {mode === "custom"  && <Palette size={13} className="text-purple-500" />}
-                            {mode === "default" && <Palette size={13} className="text-blue-500"   />}
+                            {mode === "default" && <Palette size={13} className="text-[#245558]"   />}
                             <span className="capitalize">{mode}</span>
                             {mode === activeMode && <Check size={12} className="ml-auto" />}
                         </button>
@@ -212,7 +212,7 @@ const ExamThemeDropdown: React.FC = () => {
                                     rounded-lg
                                     bg-slate-50 dark:bg-slate-700
                                     text-slate-800 dark:text-slate-200
-                                    focus:outline-none focus:ring-2 focus:ring-blue-400
+                                    focus:outline-none focus:ring-2 focus:ring-[#478684]
                                 "
                             >
                                 {COLOR_TARGETS.map(({ value, label }) => (
@@ -237,7 +237,7 @@ const ExamThemeDropdown: React.FC = () => {
                                     rounded-lg
                                     bg-white dark:bg-slate-700
                                     text-slate-800 dark:text-slate-200
-                                    focus:outline-none focus:ring-2 focus:ring-blue-400
+                                    focus:outline-none focus:ring-2 focus:ring-[#478684]
                                 "
                             />
                         </div>
@@ -260,7 +260,7 @@ const ExamThemeDropdown: React.FC = () => {
                                     onClick={() => setColorTarget(value)}
                                     className={`
                                         h-6 rounded-md border-2 transition-all
-                                        ${colorTarget === value ? "border-blue-500 scale-110" : "border-transparent hover:border-slate-400"}
+                                        ${colorTarget === value ? "border-[#245558] scale-110" : "border-transparent hover:border-slate-400"}
                                     `}
                                     style={{ backgroundColor: effectiveColors[value] }}
                                 />
@@ -272,7 +272,7 @@ const ExamThemeDropdown: React.FC = () => {
                             onClick={() => setPickerOpen(false)}
                             className="
                                 w-full py-2 mb-2 text-xs font-bold rounded-xl
-                                bg-blue-600 hover:bg-blue-700
+                                bg-[#245558] hover:bg-[#12353B]
                                 text-white
                                 transition-all active:scale-95
                             "

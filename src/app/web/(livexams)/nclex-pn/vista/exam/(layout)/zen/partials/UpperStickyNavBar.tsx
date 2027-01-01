@@ -176,7 +176,7 @@ export default function UpperStickyNavBar() {
         const examId = examSession?.exam?.id ?? 0;
         const examGuidId = examSession?.exam?.guidId ?? "";
         if (!examId || !examGuidId) return;
-        submitExam({ examId, examGuidId, reason: "Time up — Auto Submitted ⚓" });
+        submitExam({ examId, examGuidId, reason: "Time up — Auto Submitted" });
     }, [timeUp, isStrictMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Save residual on page hide / unload
@@ -325,7 +325,7 @@ export default function UpperStickyNavBar() {
                             <button
                                 onClick={() => setMobileToolsOpen(v => !v)}
                                 style={{ fontSize: "var(--exam-upper-nav-font-sm)" }}
-                                className="relative overflow-hidden flex items-center gap-1.5 px-2.5 py-1.5 bg-gradient-to-r from-violet-600 via-blue-600 to-cyan-500 text-white text-xs font-semibold rounded-xl shadow-lg shadow-blue-500/20 transition-all duration-300 active:scale-95"
+                                className="relative overflow-hidden flex items-center gap-1.5 px-2.5 py-1.5 bg-[#245558] text-white text-xs font-semibold rounded-xl shadow-lg shadow-[#245558]/20 transition-all duration-300 active:scale-95"
                             >
                                 <span className="absolute inset-0 bg-white/10 opacity-0 hover:opacity-100 transition-opacity" />
                                 <LayoutGrid size={14} className="relative z-10" />
@@ -342,13 +342,13 @@ export default function UpperStickyNavBar() {
                                     <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 z-[9999] flex flex-col gap-2 bg-slate-950 border border-white/10 rounded-2xl p-3 shadow-2xl min-w-[160px]">
                                         <button
                                             onClick={() => { setAiModalOpen(true); setMobileToolsOpen(false); }}
-                                            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-gradient-to-r from-violet-600 via-blue-600 to-cyan-500 text-white text-xs font-semibold"
+                                            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#245558] text-white text-xs font-semibold"
                                         >
                                             <Bot size={13} /> AI Tutor
                                         </button>
                                         <button
                                             onClick={() => { toggleLower(); setMobileToolsOpen(false); }}
-                                            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-gradient-to-r from-violet-600 via-blue-600 to-cyan-500 text-white text-xs font-semibold"
+                                            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#245558] text-white text-xs font-semibold"
                                         >
                                             <ChevronDown size={13} className={lowerOpen ? "rotate-180" : ""} /> Exam Tools
                                         </button>
@@ -377,7 +377,7 @@ export default function UpperStickyNavBar() {
                         {/* ── DESKTOP: original 3 buttons ── */}
                         <div className="relative group hidden sm:block">
                             <button onClick={() => setAiModalOpen(true)} style={{ fontSize: "var(--exam-upper-nav-font-sm)" }}
-                                className="relative overflow-hidden flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-violet-600 via-blue-600 to-cyan-500 hover:from-violet-700 hover:via-blue-700 hover:to-cyan-600 text-white text-xs font-semibold rounded-xl shadow-lg shadow-blue-500/20 transition-all duration-300 hover:scale-105 active:scale-95">
+                                className="relative overflow-hidden flex items-center gap-1.5 px-3 py-1.5 bg-[#245558] hover:bg-[#12353B] text-white text-xs font-semibold rounded-xl shadow-lg shadow-[#245558]/20 transition-all duration-300 hover:scale-105 active:scale-95">
                                 <span className="absolute inset-0 bg-white/10 opacity-0 hover:opacity-100 transition-opacity" />
                                 <Bot size={14} className="relative z-10" />
                                 <span className="relative z-10">AI Tutor</span>
@@ -389,7 +389,7 @@ export default function UpperStickyNavBar() {
 
                         <div className="relative group hidden sm:block">
                             <button onClick={toggleLower} style={{ fontSize: "var(--exam-upper-nav-font-sm)" }}
-                                className="relative overflow-hidden flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-violet-600 via-blue-600 to-cyan-500 hover:from-violet-700 hover:via-blue-700 hover:to-cyan-600 text-white text-xs font-semibold rounded-xl shadow-lg shadow-blue-500/20 transition-all duration-300 hover:scale-105 active:scale-95">
+                                className="relative overflow-hidden flex items-center gap-1.5 px-3 py-1.5 bg-[#245558] hover:bg-[#12353B] text-white text-xs font-semibold rounded-xl shadow-lg shadow-[#245558]/20 transition-all duration-300 hover:scale-105 active:scale-95">
                                 <span className="absolute inset-0 bg-white/10 opacity-0 hover:opacity-100 transition-opacity" />
                                 <ChevronDown size={14} className={`relative z-10 transition-transform duration-300 ${lowerOpen ? "rotate-180" : ""}`} />
                                 <span className="relative z-10">Exam Tools</span>
@@ -405,7 +405,7 @@ export default function UpperStickyNavBar() {
 
                         <div className="relative group hidden sm:block">
                             <button style={{ fontSize: "var(--exam-upper-nav-font-sm)" }}
-                                className="relative overflow-hidden flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-violet-600 via-blue-600 to-cyan-500 hover:from-violet-700 hover:via-blue-700 hover:to-cyan-600 text-white text-xs font-semibold rounded-xl shadow-lg shadow-blue-500/20 transition-all duration-300 hover:scale-105 active:scale-95">
+                                className="relative overflow-hidden flex items-center gap-1.5 px-3 py-1.5 bg-[#245558] hover:bg-[#12353B] text-white text-xs font-semibold rounded-xl shadow-lg shadow-[#245558]/20 transition-all duration-300 hover:scale-105 active:scale-95">
                                 <span className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
                                 <LayoutGrid size={14} className="relative z-10" />
                                 <span className="relative z-10">Layouts</span>
@@ -464,7 +464,7 @@ export default function UpperStickyNavBar() {
                                     w-5 h-5 rounded-full
                                     bg-blue-100
                                     flex items-center justify-center
-                                    text-blue-600
+                                    text-[#245558]
                                     flex-shrink-0
                                     text-[10px]
                                     font-black
@@ -527,7 +527,7 @@ export default function UpperStickyNavBar() {
                             <span className="font-semibold">
                                 <span className="sm:hidden">Left : </span>
                                 <span className="hidden sm:inline">Remaining : </span>
-                                <span className="text-blue-600">{questionsRemaining}</span>
+                                <span className="text-[#245558]">{questionsRemaining}</span>
                             </span>
 
                             {submitStatus !== "idle" && (
@@ -583,7 +583,7 @@ export default function UpperStickyNavBar() {
                         "
                         >
                             {/* Decorative Glow */}
-                            <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-r from-violet-500/20 via-blue-500/20 to-cyan-500/20 blur-3xl pointer-events-none" />
+                            <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-r from-[#245558]/20 via-[#478684]/20 to-[#C79C5E]/20 blur-3xl pointer-events-none" />
 
                             {/* Header */}
                             <div className="relative px-6 py-5 border-b border-slate-200/70 dark:border-slate-700/70 shrink-0">
@@ -592,10 +592,10 @@ export default function UpperStickyNavBar() {
                                         <div
                                             className="
                                 w-14 h-14 rounded-2xl
-                                bg-gradient-to-br from-violet-600 via-blue-600 to-cyan-500
+                                bg-[#245558]
                                 text-white
                                 flex items-center justify-center
-                                shadow-lg shadow-blue-500/30
+                                shadow-lg shadow-[#245558]/30
                                 shrink-0
                             "
                                         >
@@ -643,7 +643,7 @@ export default function UpperStickyNavBar() {
                                             </p>
                                         </button>
 
-                                        <button className="text-left p-4 rounded-2xl bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20 hover:scale-[1.01] transition-all">
+                                        <button className="text-left p-4 rounded-2xl bg-[#478684]/10 dark:bg-[#245558]/10 border border-blue-100 dark:border-[#245558]/20 hover:scale-[1.01] transition-all">
                                             <div className="text-2xl mb-2">📝</div>
                                             <h3 className="font-bold text-slate-900 dark:text-white text-sm">
                                                 Give Me a Hint
@@ -670,7 +670,7 @@ export default function UpperStickyNavBar() {
                                     {/* Welcome Message */}
                                     <div className="max-w-3xl mx-auto">
                                         <div className="flex gap-3">
-                                            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 via-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md shrink-0">
+                                            <div className="w-9 h-9 rounded-xl bg-[#245558] text-white flex items-center justify-center shadow-md shrink-0">
                                                 <Bot size={18} />
                                             </div>
 
@@ -705,8 +705,8 @@ export default function UpperStickyNavBar() {
                                             px-4 py-3
                                             shadow-inner
                                             focus-within:ring-2
-                                            focus-within:ring-blue-500/30
-                                            focus-within:border-blue-400
+                                            focus-within:ring-[#245558]/30
+                                            focus-within:border-[#478684]
                                             transition-all
                                         "
                                         >
@@ -724,11 +724,11 @@ export default function UpperStickyNavBar() {
                                             <button
                                                 className="
                                                 w-10 h-10 rounded-xl
-                                                bg-gradient-to-r from-violet-600 via-blue-600 to-cyan-500
-                                                hover:from-violet-700 hover:via-blue-700 hover:to-cyan-600
+                                                bg-[#245558]
+                                                hover:bg-[#12353B]
                                                 text-white
                                                 flex items-center justify-center
-                                                shadow-lg shadow-blue-500/20
+                                                shadow-lg shadow-[#245558]/20
                                                 transition-all duration-300
                                                 hover:scale-105
                                                 active:scale-95
@@ -752,7 +752,7 @@ export default function UpperStickyNavBar() {
 
                 {examPaused && !isCancelled && (
                     <div className="w-full flex items-center justify-between gap-3 px-3 py-0.5 animate-pulse bg-gradient-to-r from-green-700 via-black to-green-700 text-white text-xs font-black">
-                        <span>⚓ Exam Paused ⚪ Resume to Continue ⚓</span>
+                        <span>⚓ Exam Paused ⚪ Resume to Continue</span>
                         <button
                             onClick={() => window.dispatchEvent(new CustomEvent("exam:open:resume:modal"))}
                             className="flex-shrink-0 px-3 py-0.5 bg-white/20 hover:bg-white/40 rounded-lg text-xs font-bold transition whitespace-nowrap"
@@ -764,7 +764,7 @@ export default function UpperStickyNavBar() {
 
                 {isCancelled && (
                     <div className="w-full flex items-center justify-between gap-3 px-3 py-0.5 bg-red-700 border-t border-red-900 text-white text-xs font-black">
-                        <span>🚫 This Exam Session Was Cancelled — Ended ⚓</span>
+                        <span>🚫 This Exam Session Was Cancelled — Ended</span>
                         <button
                             onClick={() => window.dispatchEvent(new CustomEvent("exam:open:resume:modal"))}
                             className="flex-shrink-0 px-3 py-0.5 bg-white/20 hover:bg-white/40 rounded-lg text-xs font-bold transition whitespace-nowrap"
@@ -804,7 +804,7 @@ export default function UpperStickyNavBar() {
                                 <span className="text-xl animate-pulse">🚫</span>
                                 <div>
                                     <p className="text-red-400 text-[11px] font-black uppercase tracking-widest">Your Session Was Terminated</p>
-                                    <p className="text-red-500/60 text-[10px]">Exam Access Has Been Revoked ⚓</p>
+                                    <p className="text-red-500/60 text-[10px]">Exam Access Has Been Revoked</p>
                                 </div>
                             </div>
                             {/* Body */}
@@ -836,7 +836,7 @@ export default function UpperStickyNavBar() {
                                         setCancelWarningCountdown(null);
                                         window.dispatchEvent(new CustomEvent("exam:open:resume:modal"));
                                     }}
-                                    className="w-full relative overflow-hidden group px-5 py-3 mb-2.5 bg-gradient-to-r from-green-300 via-yellow-500 to-indigo-300 hover:from-indigo-300 hover:via-white hover:to-green-300 text-black font-black text-sm rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:shadow-[0_0_35px_rgba(16,185,129,0.6)] transition-all duration-300 active:scale-95"
+                                    className="w-full relative overflow-hidden group px-5 py-3 mb-2.5 bg-[#245558] hover:bg-[#12353B] text-white font-black text-sm rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:shadow-[0_0_35px_rgba(16,185,129,0.6)] transition-all duration-300 active:scale-95"
                                 >
                                     <span className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
                                     <span className="relative">▶ Resume Exam — Cancel Shutdown</span>

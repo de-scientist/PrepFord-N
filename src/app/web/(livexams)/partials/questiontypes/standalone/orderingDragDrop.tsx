@@ -310,7 +310,7 @@ export const OrderingDragDropQuestion = ({
       {!hideQuestionHeader && (
         <div className="flex items-center gap-3">
           <div className="shrink-0 py-1 px-2 rounded
-            bg-gradient-to-br from-indigo-800 to-blue-600 text-white
+            bg-[#12353B] text-white
             flex items-center justify-center text-xs md:text-sm font-bold shadow-md">
             {questionNumber}
           </div>
@@ -356,7 +356,7 @@ export const OrderingDragDropQuestion = ({
               onTouchStart={(e) => onTouchStartLeft(index, e)}
               onTouchEnd={onTouchEndRight}
               className="flex items-center gap-2 border rounded-md px-3 py-2 cursor-grab active:cursor-grabbing select-none
-                border-gray-200 bg-white hover:border-indigo-300 hover:bg-indigo-50 transition"
+                border-gray-200 bg-white hover:border-[#478684]/50 hover:bg-[#FBF9F4] transition"
             >
               <GripVertical size={14} className="shrink-0 text-gray-400" />
               <span className="flex-1 text-sm text-gray-700">
@@ -373,11 +373,11 @@ export const OrderingDragDropQuestion = ({
         <div
           onDragOver={(e) => e.preventDefault()}
           onDrop={onDropRight}
-          className="min-h-[120px] space-y-2 rounded-lg border-2 border-dashed border-indigo-200 bg-indigo-50/40 p-2"
+          className="min-h-[120px] space-y-2 rounded-lg border-2 border-dashed border-[#478684]/30 bg-[#FBF9F4]/40 p-2"
         >
-          <p className="text-xs font-semibold text-indigo-400 uppercase tracking-wide mb-1">Your Order</p>
+          <p className="text-xs font-semibold text-[#478684] uppercase tracking-wide mb-1">Your Order</p>
           {rightItems.length === 0 && (
-            <p className="text-xs text-indigo-300 italic text-center pt-4">Drop items here</p>
+            <p className="text-xs text-[#478684] italic text-center pt-4">Drop items here</p>
           )}
           {rightItems.map((opt, index) => {
             const state = getState(opt, index);
@@ -393,11 +393,11 @@ export const OrderingDragDropQuestion = ({
                 className={`flex items-center gap-2 border rounded-md px-3 py-2 cursor-grab active:cursor-grabbing select-none transition
                   ${state === "correct" ? "border-emerald-400 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-300" : ""}
                   ${state === "wrong" ? "border-red-400 bg-red-50 text-red-700 ring-1 ring-red-300" : ""}
-                  ${state === "idle" ? "border-indigo-200 bg-white hover:border-indigo-400 hover:bg-indigo-50" : ""}
+                  ${state === "idle" ? "border-[#478684]/30 bg-white hover:border-[#478684] hover:bg-[#FBF9F4]" : ""}
                 `}
               >
                 <span className="shrink-0 w-5 h-5 flex items-center justify-center
-                  rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold">
+                  rounded-full bg-[#478684]/15 text-[#245558] text-xs font-bold">
                   {index + 1}
                 </span>
                 <GripVertical size={14} className="shrink-0 text-gray-400" />

@@ -256,11 +256,11 @@ export const OrderingItemQuestion = ({
               className={`flex items-center gap-3 border rounded-md px-3 py-2 cursor-grab active:cursor-grabbing transition select-none
                 ${state === "correct" ? "border-emerald-400 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-300" : ""}
                 ${state === "wrong" ? "border-red-400 bg-red-50 text-red-700 ring-1 ring-red-300" : ""}
-                ${state === "idle" ? "border-gray-200 bg-gray-50 hover:border-indigo-200 hover:bg-indigo-50" : ""}
+                ${state === "idle" ? "border-gray-200 bg-gray-50 hover:border-[#478684]/30 hover:bg-[#FBF9F4]" : ""}
               `}
             >
               <span className="shrink-0 w-6 h-6 flex items-center justify-center
-                rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold">
+                rounded-full bg-[#478684]/15 text-[#245558] text-xs font-bold">
                 {index + 1}
               </span>
               <GripVertical size={16} className="shrink-0 text-gray-400" />

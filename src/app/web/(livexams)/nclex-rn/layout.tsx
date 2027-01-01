@@ -3,7 +3,7 @@ import { APP_TITLE } from "@/lib/config/config";
 
 export const metadata: Metadata = {
   title: {
-    default: "NCLEX-RN Exam Session",
+    default: `${APP_TITLE} | NCLEX-RN Exam Session`,
     template: `${APP_TITLE} | %s`,
   },
   description: `NCLEX-RN exam session, review, and tutor workspace on ${APP_TITLE}.`,

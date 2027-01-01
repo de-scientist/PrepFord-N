@@ -104,11 +104,11 @@ function resolveSubscriptionAccess(packages: DiscreteSubscriptionPackage[], exam
   }
 
   const anySub = matched.flatMap((p) => p.userSubscriptions ?? [])[0];
-  let reason = "You Do Not Have An Active Subscription For This Exam's Content ⚓";
+  let reason = "You Do Not Have An Active Subscription For This Exam's Content";
   if (anySub) {
-    if (!isPaidValue(anySub.subscriptionHasPaid)) reason = "Your Subscription Payment is Not Confirmed — Please Complete Payment ⚓";
-    else if (anySub.subscriptionStatus !== "Active") reason = `Your Subscription Status is "${anySub.subscriptionStatus}" — It Must Be "Active" ⚓`;
-    else if (anySub.validUntil && new Date(anySub.validUntil) < new Date()) reason = "Your Subscription Has Expired ⚓";
+    if (!isPaidValue(anySub.subscriptionHasPaid)) reason = "Your Subscription Payment is Not Confirmed — Please Complete Payment";
+    else if (anySub.subscriptionStatus !== "Active") reason = `Your Subscription Status is "${anySub.subscriptionStatus}" — It Must Be "Active"`;
+    else if (anySub.validUntil && new Date(anySub.validUntil) < new Date()) reason = "Your Subscription Has Expired";
   }
   return { hasFullAccess: false, matchedPackages: matched, denialReason: reason };
 }
@@ -217,7 +217,7 @@ function AccessLimitCard({
       </p>
       <button
         onClick={onUnlock}
-        className="mt-2 px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition"
+        className="mt-2 px-5 py-2 rounded-lg bg-[#245558] hover:bg-[#12353B] text-white text-sm font-bold transition"
       >
         {isLoggedIn ? "Subscribe Now" : "Log In / Register"}
       </button>
@@ -228,11 +228,15 @@ function AccessLimitCard({
 function StatusBox({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="min-h-screen flex items-start justify-center pt-20"
+      className="min-h-screen flex flex-col items-center pt-20 px-4 gap-3"
       style={{ backgroundColor: "var(--exam-content-bg)", color: "var(--exam-content-text)" }}
     >
+      <div className="inline-flex items-center gap-2 rounded-full border border-[#478684]/30 bg-[#FBF9F4] px-3.5 py-1 text-xs font-bold text-[#12353B] shadow-xs">
+        <span>PrepFord NCLEX</span>
+        <span className="rounded-full bg-[#245558] px-2 py-0.5 text-[10px] text-white">NCLEX-RN</span>
+      </div>
       <div
-        className="px-6 py-4 rounded-lg border bg-gradient-to-br from-purple-300 via-green-200 to-purple-300 shadow-md font-bold"
+        className="px-6 py-4 rounded-2xl border border-[#245558]/25 bg-white text-[#12353B] shadow-lg font-bold"
         style={{ fontSize: "var(--exam-content-font-lg)" }}
       >
         {children}
@@ -331,7 +335,7 @@ function QuestionHeader({
           style={{ fontSize: "var(--exam-upper-nav-font-sm)", color: "var(--exam-upper-nav-text)" }}
         >
           - Question :{" "}
-          <span className="text-indigo-600">{current}</span>
+          <span className="text-[#245558]">{current}</span>
           <span className="font-normal opacity-50"> / {total}</span>
         </span>
 
@@ -350,8 +354,8 @@ function QuestionHeader({
               className="absolute top-8 -translate-x-1/2 flex flex-col items-center z-[10001] pointer-events-none"
               style={{ left: `${hoverPercent}%` }}
             >
-              <div className="w-0 h-0 border-l-4 border-r-4 border-b-4 border-l-transparent border-r-transparent border-b-indigo-700" />
-              <div className="bg-indigo-700 text-white text-[10px] font-bold px-2 py-0.5 rounded whitespace-nowrap shadow-xl">
+              <div className="w-0 h-0 border-l-4 border-r-4 border-b-4 border-l-transparent border-r-transparent border-b-[#12353B]" />
+              <div className="bg-[#12353B] text-white text-[10px] font-bold px-2 py-0.5 rounded whitespace-nowrap shadow-xl">
                 Q {hoverIndex}
               </div>
             </div>
@@ -366,7 +370,7 @@ function QuestionHeader({
             {/* GLOW PULSE at hover position */}
             {hoverIndex !== null && (
               <div
-                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-indigo-400 opacity-40 pointer-events-none"
+                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-[#478684] opacity-40 pointer-events-none"
                 style={{
                   left: `${hoverPercent}%`,
                   boxShadow: "0 0 8px 4px rgba(99,102,241,0.5)",
@@ -386,7 +390,7 @@ function QuestionHeader({
               className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 pointer-events-none"
               style={{ left: `${progress}%`, transition: "left 300ms ease" }}
             >
-              <div className="flex items-center justify-center w-5 h-5 rounded-full bg-white border-2 border-indigo-600 shadow-sm text-[8px] font-bold text-indigo-600 select-none">
+              <div className="flex items-center justify-center w-5 h-5 rounded-full bg-white border-2 border-[#245558] shadow-sm text-[8px] font-bold text-[#245558] select-none">
                 {current}
               </div>
             </div>
@@ -423,9 +427,9 @@ function SubmitToast() {
       {submitStatus === "saved" && <span>✓</span>}
       {submitStatus === "error" && <span>✕</span>}
       <span>
-        {submitStatus === "saving" && "Saving . . . ⚓"}
-        {submitStatus === "saved" && (submitMessage ?? "Saved Successfully ⚓")}
-        {submitStatus === "error" && (submitMessage ?? "Failed to Save — Check Internet Connection ⚓")}
+        {submitStatus === "saving" && "Saving . . ."}
+        {submitStatus === "saved" && (submitMessage ?? "Saved Successfully")}
+        {submitStatus === "error" && (submitMessage ?? "Failed to Save — Check Internet Connection")}
       </span>
     </div>
   );
@@ -464,16 +468,16 @@ function ResumePositionToast({
 
   return (
     <div className="fixed top-[35%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-[9998] w-[calc(100%-2rem)] max-w-md animate-in fade-in zoom-in-95 duration-300">
-      <div className="bg-white border border-indigo-200 rounded-xl shadow-2xl overflow-hidden">
+      <div className="bg-white border border-[#478684]/30 rounded-xl shadow-2xl overflow-hidden">
 
         {/* Header */}
-        <div className="bg-indigo-600 px-4 py-2.5 flex items-center justify-between">
+        <div className="bg-[#245558] px-4 py-2.5 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-white text-sm font-bold">Resume Where You Left Last ⚓</span>
+            <span className="text-white text-sm font-bold">Resume Where You Left Last</span>
           </div>
           <button
             onClick={onDismiss}
-            className="text-indigo-200 hover:text-white transition"
+            className="text-[#F4DCAE] hover:text-white transition"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <path d="M18 6L6 18M6 6l12 12" />
@@ -485,7 +489,7 @@ function ResumePositionToast({
         <div className="px-4 py-3">
           <p className="text-sm text-gray-700 mb-3">
             You Were On{" "}
-            <span className="font-black text-indigo-600 text-base">Question {questionNumber}</span>
+            <span className="font-black text-[#245558] text-base">Question {questionNumber}</span>
             <span className="text-gray-400 text-xs"> / {flatTotal}</span>
             {" "}— Jump Back There ?
           </p>
@@ -493,7 +497,7 @@ function ResumePositionToast({
           {/* Mini progress */}
           <div className="h-1.5 w-full bg-gray-100 rounded-full mb-3 overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-indigo-400 to-indigo-600 rounded-full transition-all"
+              className="h-full bg-gradient-to-r from-[#478684] to-[#245558] rounded-full transition-all"
               style={{ width: `${(questionNumber / flatTotal) * 100}%` }}
             />
           </div>
@@ -502,7 +506,7 @@ function ResumePositionToast({
           <div className="flex gap-2 mb-2">
             <button
               onClick={onAccept}
-              className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg transition"
+              className="flex-1 py-2 bg-[#245558] hover:bg-[#12353B] text-white text-sm font-semibold rounded-lg transition"
             >
               Go to Q {questionNumber}
             </button>
@@ -518,7 +522,7 @@ function ResumePositionToast({
           <div className="flex gap-2">
             <button
               onClick={handleAlwaysGo}
-              className="flex-1 py-1.5 border border-indigo-200 text-indigo-900 text-xs font-medium rounded-lg hover:bg-green-200 transition"
+              className="flex-1 py-1.5 border border-[#478684]/30 text-[#12353B] text-xs font-medium rounded-lg hover:bg-green-200 transition"
             >
               Always Resume for This Exam
             </button>
@@ -575,8 +579,8 @@ function SubmitConfirmModal({
       <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
 
         {/* Header */}
-        <div className="bg-green-200 px-4 py-3 text-indigo-800 text-center">
-          <h2 className="text-base font-black tracking-tight"> Confirm &amp; Submit Exam ⚓</h2>
+        <div className="bg-green-200 px-4 py-3 text-[#12353B] text-center">
+          <h2 className="text-base font-black tracking-tight"> Confirm &amp; Submit Exam</h2>
           <p className="text-emerald-800 text-xs mt-0.5 truncate">{examTitle}</p>
         </div>
 
@@ -717,7 +721,7 @@ function AttemptsExceededModal({
 
         {/* ── HEADER ── */}
         <div className="bg-green-700 px-4 py-3 text-white text-center">
-          <h2 className="text-base font-black">Attempts Exhausted ⚓</h2>
+          <h2 className="text-base font-black">Attempts Exhausted</h2>
           <p className="text-xs mt-0.5 text-red-200">You Have Used All Allowed Exam Attempts</p>
         </div>
 
@@ -745,7 +749,7 @@ function AttemptsExceededModal({
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => window.location.href = overviewUrl}
-                className="py-2.5 rounded-xl bg-indigo-200 hover:bg-yellow-400 text-black text-sm font-bold transition"
+                className="py-2.5 rounded-xl bg-[#F4DCAE]/40 hover:bg-yellow-400 text-black text-sm font-bold transition"
               >
                 Open and Choose a Different Exam [ Cards ]
               </button>
@@ -781,7 +785,7 @@ function AttemptsExceededModal({
             {complainSent ? (
               <div className="text-center py-6 space-y-2">
                 <div className="text-4xl">✅</div>
-                <p className="text-sm font-bold text-emerald-700">Complaint Submitted ⚓</p>
+                <p className="text-sm font-bold text-emerald-700">Complaint Submitted</p>
                 <p className="text-xs text-gray-500">Thank you — Your Feedback has Been Recorded.</p>
               </div>
             ) : (
@@ -853,8 +857,8 @@ function SubmitResultModal({
       <div className="w-full max-w-sm rounded-2xl border bg-white shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
 
         <div className={`px-4 py-3 text-center ${success ? "bg-green-200" : "bg-green-200"}`}>
-          <h2 className="text-base font-black text-indigo-900">
-            {success ? "Exam Submitted Successfully ⚓" : "Exam Submission Failed ⚓"}
+          <h2 className="text-base font-black text-[#12353B]">
+            {success ? "Exam Submitted Successfully" : "Exam Submission Failed"}
           </h2>
         </div>
 
@@ -869,22 +873,20 @@ function SubmitResultModal({
             </p>
           )}
           {success && (
-            <p className="text-xs text-indigo-700 bg-yellow-100 border border-indigo-500 rounded-lg px-3 py-2">
+            <p className="text-xs text-[#245558] bg-yellow-100 border border-[#245558] rounded-lg px-3 py-2">
               Seeking Another Attempt ? Simply Answer [ Attempt ] at Least One Question Again 📌
             </p>
           )}
           <div className="flex gap-2">
             <button
               onClick={onViewResults}
-              className="flex-1 py-2.5 rounded-xl text-black font-bold text-sm transition bg-gradient-to-r from-green-200 via-yellow-400 to-cyan-200 border
-               hover:from-indigo-700 hover:via-yellow-800 hover:to-cyan-800 hover:text-white"
+              className="flex-1 py-2.5 rounded-xl text-black font-bold text-sm transition bg-[#245558] hover:bg-[#12353B] text-white border border-[#245558]"
             >
               Open & View Results
             </button>
             <button
               onClick={() => onClose(false)}
-              className="flex-1 py-2.5 rounded-xl text-black font-bold text-sm transition bg-gradient-to-r from-green-200 via-yellow-400 to-cyan-200 border
-               hover:from-indigo-700 hover:via-yellow-800 hover:to-cyan-800 hover:text-white"
+              className="flex-1 py-2.5 rounded-xl text-black font-bold text-sm transition bg-[#245558] hover:bg-[#12353B] text-white border border-[#245558]"
             >
               Cancel & Close
             </button>
@@ -1384,7 +1386,7 @@ export default function GlacialLiveExamPage() {
     const result = await submitExam({
       examId: examSession.exam.id!,
       examGuidId: examSession.exam.guidId!,
-      reason: "User Submitted Exam ⚓",
+      reason: "User Submitted Exam",
       status: "Completed",
     });
 
@@ -1425,7 +1427,7 @@ export default function GlacialLiveExamPage() {
 
 
   // Guards
-  if (loading) return <StatusBox>Loading Live Exam . . . ⚓</StatusBox>;
+  if (loading) return <StatusBox>Loading Live Exam . . .</StatusBox>;
   if (error) {
     if (error.includes("Access Denied")) {
       return (
@@ -1462,7 +1464,7 @@ export default function GlacialLiveExamPage() {
     return <StatusBox>{error}</StatusBox>;
   }
 
-  if (!examSession) return <StatusBox>No Exam Data Found ⚓</StatusBox>;
+  if (!examSession) return <StatusBox>No Exam Data Found</StatusBox>;
   if (
     (freeAccessState.status === "free_access_exhausted" ||
       freeAccessState.status === "empty_exam") &&
@@ -1477,7 +1479,7 @@ export default function GlacialLiveExamPage() {
       />
     );
   }
-  if (flatTotal === 0) return <StatusBox>Neither Sections Nor Questions Are Available ⚓</StatusBox>;
+  if (flatTotal === 0) return <StatusBox>Neither Sections Nor Questions Are Available</StatusBox>;
 
   const safeIndex = Math.min(currentIndex, flatTotal - 1);
 
@@ -1499,7 +1501,7 @@ export default function GlacialLiveExamPage() {
       )}
 
       {showPriorAttemptBanner && previewAttemptParam !== null && (
-        <div className="px-4 py-2 text-xs font-bold text-center bg-indigo-100 text-indigo-800 border-b border-indigo-300 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+        <div className="px-4 py-2 text-xs font-bold text-center bg-[#478684]/15 text-[#12353B] border-b border-[#478684]/50 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
           <span>
             Viewing Attempt {parseInt(previewAttemptParam, 10) + 1}
             {previewScoreParam !== null && ` — Score : ${previewScoreParam}%`}
@@ -1567,14 +1569,14 @@ export default function GlacialLiveExamPage() {
 
             {/* Guest preview limit — shown after the last curated question */}
             {guestLocked && i === flatTotal - 1 && (
-              <div className="mx-2 my-6 px-4 py-3 rounded-xl border border-indigo-300 bg-gradient-to-r from-indigo-100 via-purple-100 to-green-100 text-center">
-                <p className="text-sm font-bold text-indigo-900">
+              <div className="mx-2 my-6 px-4 py-3 rounded-xl border border-[#478684]/50 bg-gradient-to-r from-[#FBF9F4] via-[#F4DCAE]/30 to-[#FBF9F4] text-center">
+                <p className="text-sm font-bold text-[#12353B]">
                   You&apos;ve Reached The End Of The {flatTotal} Preview Questions ⚓
                 </p>
                 <p className="text-xs text-gray-700 mt-1">Log In To Access More Questions Of This Exam</p>
                 <button
                   onClick={openAuthFlow}
-                  className="mt-2 px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition"
+                  className="mt-2 px-5 py-2 rounded-lg bg-[#245558] hover:bg-[#12353B] text-white text-sm font-bold transition"
                 >
                   Log In / Register
                 </button>
@@ -1606,7 +1608,7 @@ export default function GlacialLiveExamPage() {
       {/* Subscription Access Modal */}
       <SubscriptionAlertModal
         open={showAccessDeniedModal}
-        reason={subscriptionAccess.denialReason ?? "Subscribe To Unlock All Questions Of This Exam ⚓"}
+        reason={subscriptionAccess.denialReason ?? "Subscribe To Unlock All Questions Of This Exam"}
         examGuidId={examSession?.exam?.guidId}
         onClose={closeSubscriptionAlert}
       />

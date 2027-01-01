@@ -63,7 +63,7 @@ export const CaseBasedStencil = ({
       {/* Question number + stem — rendered ONCE here; InnerQuestion's own header is suppressed via hideQuestionHeader */}
       <div className="flex items-center gap-3">
         <div className="shrink-0 py-1 px-2 rounded
-          bg-gradient-to-br from-yellow-800 to-blue-600 text-white
+          bg-[#12353B] text-white
           flex items-center justify-center text-xs md:text-sm font-bold shadow-md">
           {questionNumber}
         </div>
@@ -75,16 +75,16 @@ export const CaseBasedStencil = ({
 
       {/* Case passage / scenario tabs — always shown first, before the answer control */}
       {cases.length > 0 && (
-        <div className="rounded-lg border border-indigo-200 overflow-hidden">
-          <div className="flex justify-between border-b border-indigo-200 bg-indigo-50 overflow-x-auto">
+        <div className="rounded-lg border border-[#478684]/30 overflow-hidden">
+          <div className="flex justify-between border-b border-[#478684]/30 bg-[#FBF9F4] overflow-x-auto">
             {cases.map((c) => (
               <button
                 key={c.id}
                 onClick={() => setActiveTab(c.id)}
                 className={`flex-1 min-w-[80px] px-3 py-2 text-xs font-semibold whitespace-nowrap transition-colors
                   ${activeTab === c.id
-                    ? "bg-white text-indigo-700 border-b-2 border-indigo-600 shadow-sm"
-                    : "text-gray-500 hover:text-indigo-600 hover:bg-indigo-100"
+                    ? "bg-white text-[#245558] border-b-2 border-[#245558] shadow-sm"
+                    : "text-gray-500 hover:text-[#245558] hover:bg-[#478684]/15"
                   }`}
               >
                 {c.title}

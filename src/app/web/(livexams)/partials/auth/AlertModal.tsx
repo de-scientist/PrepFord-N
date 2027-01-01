@@ -62,19 +62,18 @@ export default function AuthRequiredModal({
         <div className="fixed inset-0 z-[10005] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
             <div className="w-full max-w-sm rounded-2xl border bg-white shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
 
-                <div className="bg-[#0A6265] px-4 py-3 flex items-center justify-between">
+                <div className="bg-[#12353B] px-4 py-3 flex items-center justify-between">
                     <h2 className="text-white text-lg font-bold">Sign in to save your progress</h2>
                     <button
                         onClick={() => onClose(dontShowAgain)}
                         aria-label="Close"
                         className="
-                        relative top-0 right-0 flex h-10 w-10 items-center justify-center rounded-xl border border-gray-700
-                        bg-pink-200 text-black shadow-sm backdrop-blur-md transition-all duration-300 ease-out
-                        hover:scale-110 hover:border-red-500 hover:bg-black hover:text-red-600 hover:shadow-lg
-                        active:scale-95 focus:outline-none focus:ring-2 focus:ring-red-500
+                        relative top-0 right-0 flex h-9 w-9 items-center justify-center rounded-xl border border-white/20
+                        bg-white/10 text-white shadow-sm backdrop-blur-md transition-all duration-200 ease-out
+                        hover:bg-white/20 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#F4DCAE]
                     "
                     >
-                        <FiX className="h-7 w-7 stroke-[3.5]" />
+                        <FiX className="h-5 w-5" />
                     </button>
                 </div>
 

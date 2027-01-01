@@ -190,7 +190,7 @@ export const MultipleSelectQuestion = ({
               className={`flex items-start gap-2 cursor-pointer border rounded-md px-2 py-1.5 transition
                 ${state === "correct" ? "border-emerald-400 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-300" : ""}
                 ${state === "wrong" ? "border-red-400 bg-red-50 text-red-700 ring-1 ring-red-300" : ""}
-                ${state === "idle" ? "border-transparent hover:border-indigo-200 hover:bg-indigo-50" : ""}
+                ${state === "idle" ? "border-transparent hover:border-[#478684]/30 hover:bg-[#FBF9F4]" : ""}
               `}
             >
               <input

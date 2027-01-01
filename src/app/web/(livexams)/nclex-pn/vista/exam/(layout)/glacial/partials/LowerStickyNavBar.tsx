@@ -83,7 +83,7 @@ function ScratchPad() {
                 className="w-full text-sm bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 text-slate-800 dark:text-slate-200 rounded-xl p-3 resize-none placeholder:text-amber-300 dark:placeholder:text-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-400 leading-relaxed"
             />
             <div className="flex justify-between items-center text-[10px] text-slate-400">
-                <span>{charCount} Chars · Auto-Saved ⚓</span>
+                <span>{charCount} Chars · Auto-Saved</span>
                 <button onClick={() => save("")} className="text-red-400 hover:text-red-600 font-semibold transition-colors">Clear Contents</button>
             </div>
         </div>
@@ -231,13 +231,13 @@ function ThemeModalContent() {
                 <div className="grid grid-cols-4 gap-2">
                     {(["default", "light", "dark", "custom"] as const).map(m => (
                         <button key={m} onClick={() => applyGlobalMode(m)}
-                            className={`flex flex-col items-center gap-1.5 py-2.5 px-1 rounded-xl border text-xs font-bold transition-all active:scale-95 ${m === activeMode ? "bg-blue-50 dark:bg-blue-900/40 border-blue-400 text-blue-700 dark:text-blue-300" : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-blue-300"}`}>
+                            className={`flex flex-col items-center gap-1.5 py-2.5 px-1 rounded-xl border text-xs font-bold transition-all active:scale-95 ${m === activeMode ? "bg-[#478684]/10 dark:bg-blue-900/40 border-[#478684] text-[#245558] dark:text-blue-300" : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-[#478684]"}`}>
                             {m === "light" && <Sun size="1em" />}
                             {m === "dark" && <Moon size="1em" />}
                             {m === "default" && <span className="text-base">🎨</span>}
                             {m === "custom" && <Palette size="1em" className="text-purple-500" />}
                             <span className="capitalize text-[10px]">{m}</span>
-                            {m === activeMode && <Check size={10} className="text-blue-500" />}
+                            {m === activeMode && <Check size={10} className="text-[#245558]" />}
                         </button>
                     ))}
                 </div>
@@ -247,7 +247,7 @@ function ThemeModalContent() {
                 <div className="grid grid-cols-4 gap-1.5">
                     {COLOR_TARGETS.map(({ value, label }) => (
                         <button key={value} title={label} onClick={() => setColorTarget(value)}
-                            className={`h-8 rounded-lg border-2 transition-all ${colorTarget === value ? "border-blue-500 scale-110 shadow-md" : "border-transparent hover:border-slate-400"}`}
+                            className={`h-8 rounded-lg border-2 transition-all ${colorTarget === value ? "border-[#245558] scale-110 shadow-md" : "border-transparent hover:border-slate-400"}`}
                             style={{ backgroundColor: effectiveColors[value] }} />
                     ))}
                 </div>
@@ -259,7 +259,7 @@ function ThemeModalContent() {
             <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg border border-slate-200 flex-shrink-0" style={{ backgroundColor: effectiveColors[colorTarget] }} />
                 <input type="text" value={effectiveColors[colorTarget]} onChange={e => handleColor(e.target.value)}
-                    className="flex-1 px-3 py-1.5 text-xs font-mono border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+                    className="flex-1 px-3 py-1.5 text-xs font-mono border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#478684]" />
             </div>
             <button onClick={() => { resetCustomColors(); applyGlobalMode("default"); }}
                 className="w-full py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 hover:border-red-300 hover:text-red-500 transition-all">
@@ -292,7 +292,7 @@ function FontModalContent() {
                 <div className="grid grid-cols-5 gap-1.5">
                     {FONT_PRESETS.map((p) => (
                         <button key={p} onClick={() => applyPreset(p)}
-                            className={`py-2 rounded-xl border text-xs font-bold transition-all active:scale-95 ${preset === p ? "bg-blue-50 dark:bg-blue-900/40 border-blue-400 text-blue-700 dark:text-blue-300" : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 hover:border-blue-300"}`}>
+                            className={`py-2 rounded-xl border text-xs font-bold transition-all active:scale-95 ${preset === p ? "bg-[#478684]/10 dark:bg-blue-900/40 border-[#478684] text-[#245558] dark:text-blue-300" : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 hover:border-[#478684]"}`}>
                             {p.toUpperCase()}
                             {preset === p && <span className="block text-[8px] text-blue-400 mt-0.5">active</span>}
                         </button>
@@ -350,13 +350,13 @@ function ConfidenceModal({ open, onClose }: { open: boolean; onClose: () => void
                 <div className="space-y-2">
                     {levels.map((l) => (
                         <button key={l.v} onClick={() => handleSelect(l.v)}
-                            className={`w-full flex items-center gap-3 rounded-xl border p-3 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] ${level === l.v ? "border-blue-500 bg-blue-50 dark:bg-blue-950/30" : "border-slate-200 dark:border-slate-700 hover:border-blue-300"}`}>
+                            className={`w-full flex items-center gap-3 rounded-xl border p-3 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] ${level === l.v ? "border-[#245558] bg-[#478684]/10 dark:bg-blue-950/30" : "border-slate-200 dark:border-slate-700 hover:border-[#478684]"}`}>
                             <div className={`w-10 h-10 rounded-xl text-white flex items-center justify-center text-lg ${l.color}`}>{l.emoji}</div>
                             <div className="flex-1 text-left">
                                 <div className="text-sm font-bold text-slate-800 dark:text-white">{l.label}</div>
                                 <div className="text-xs text-slate-500 dark:text-slate-400">{l.desc}</div>
                             </div>
-                            {level === l.v && <Check size={18} className="text-blue-500" />}
+                            {level === l.v && <Check size={18} className="text-[#245558]" />}
                         </button>
                     ))}
                 </div>
@@ -399,7 +399,7 @@ function IconBtn({ icon, label, active, onClick, accent, className = "" }: {
 }) {
     return (
         <button onClick={onClick} title={label}
-            className={`flex items-center justify-center gap-1 py-0.5 px-2 rounded-lg border transition-all duration-150 active:scale-95 flex-none w-auto min-w-fit shrink-0 ${active ? `${accent ?? "bg-blue-50 dark:bg-blue-950/50 border-blue-300 text-blue-600 dark:text-blue-400"}` : "bg-gradient-to-br from-green-200 via-blue-100 to-slate-300 border-purple-600 text-black shadow-sm hover:shadow-md hover:border-red-400 hover:text-black hover:from-green-300 hover:via-amber-100 hover:to-green-300"} ${className}`}
+            className={`flex items-center justify-center gap-1 py-0.5 px-2 rounded-lg border transition-all duration-150 active:scale-95 flex-none w-auto min-w-fit shrink-0 ${active ? `${accent ?? "bg-[#478684]/10 dark:bg-blue-950/50 border-blue-300 text-[#245558] dark:text-blue-400"}` : "bg-gradient-to-br from-green-200 via-blue-100 to-slate-300 border-purple-600 text-black shadow-sm hover:shadow-md hover:border-red-400 hover:text-black hover:from-green-300 hover:via-amber-100 hover:to-green-300"} ${className}`}
             style={{ fontSize: "var(--exam-lower-nav-font-sm)" }}>
             <span className="flex items-center justify-center shrink-0 leading-none">{icon}</span>
             <span className="font-bold uppercase tracking-wide whitespace-nowrap hidden sm:block" style={{ fontSize: "calc(var(--exam-lower-nav-font-sm) * 0.78)" }}>{label}</span>
@@ -464,7 +464,7 @@ export default function LowerStickyNavBar({
                     {/* Reading Ruler — WORKS: follows mouse */}
                     <IconBtn icon={<Minus />} label="Ruler" active={rulerActive}
                         onClick={() => setRulerActive(v => !v)}
-                        accent="bg-indigo-50 dark:bg-indigo-950/40 border-indigo-300 text-indigo-600"
+                        accent="bg-[#FBF9F4] dark:bg-[#12353B]/40 border-[#478684]/50 text-[#245558]"
                         className="hidden sm:flex" />
 
                     {/* Focus Lens */}
@@ -488,7 +488,7 @@ export default function LowerStickyNavBar({
 
                     {/* Fonts */}
                     <IconBtn icon={<Type />} label="Fonts" active={fontOpen} onClick={() => setFontOpen(true)}
-                        accent="bg-indigo-50 dark:bg-indigo-950/40 border-indigo-300 text-indigo-600" />
+                        accent="bg-[#FBF9F4] dark:bg-[#12353B]/40 border-[#478684]/50 text-[#245558]" />
 
                     {/* Theme */}
                     <IconBtn icon={<Palette />} label="Theme" active={themeOpen} onClick={() => setThemeOpen(true)}
@@ -528,14 +528,14 @@ export default function LowerStickyNavBar({
                     <div className="pt-1">
                         <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                             <div
-                                className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-blue-500 to-emerald-400 transition-all duration-500"
+                                className="h-full rounded-full bg-gradient-to-r from-[#245558] via-[#478684] to-[#C79C5E] transition-all duration-500"
                                 style={{ width: `${completion}%` }}
                             />
                         </div>
                         <p className="text-[10px] text-slate-400 mt-1.5 text-center">{completion}% Complete</p>
                     </div>
 
-                    <p className="text-[10px] text-slate-400 pt-1">Updates live as you answer questions ⚓</p>
+                    <p className="text-[10px] text-slate-400 pt-1">Updates live as you answer questions</p>
                 </div>
             </Modal>
 

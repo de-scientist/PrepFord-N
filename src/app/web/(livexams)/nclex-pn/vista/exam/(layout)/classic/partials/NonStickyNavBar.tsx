@@ -175,7 +175,7 @@ function MenuNavigator({ onClose }: { onClose: () => void }) {
                     className={`
                         w-full py-1 rounded text-sm font-semibold transition-all
                         ${isActive
-                        ? "bg-indigo-600 text-white ring-2 ring-indigo-300"
+                        ? "bg-[#245558] text-white ring-2 ring-[#478684]/50"
                         : isAnswered
                           ? "bg-purple-700 text-white hover:bg-purple-800"
                           : "bg-white hover:bg-blue-200 text-gray-700"
@@ -218,10 +218,10 @@ function MenuNavigator({ onClose }: { onClose: () => void }) {
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="h-5 w-5 bg-indigo-600 rounded flex-shrink-0" />
+                    <div className="h-5 w-5 bg-[#245558] rounded flex-shrink-0" />
                     <span className="text-xs">Current</span>
                   </div>
-                  <span className="text-xs font-bold text-indigo-600">
+                  <span className="text-xs font-bold text-[#245558]">
                     {currentIndex}
                   </span>
                 </div>
@@ -262,7 +262,7 @@ function MenuNavigator({ onClose }: { onClose: () => void }) {
               {/* Mini progress */}
               <div className="mt-3 w-full h-1.5 rounded-full bg-white/60 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-indigo-600 transition-all duration-500"
+                  className="h-full rounded-full bg-[#245558] transition-all duration-500"
                   style={{
                     width:
                       total > 0
@@ -720,7 +720,7 @@ export default function NonStickyNavBar() {
         <div className="flex items-center gap-1 md:gap-2 min-w-0">
           <button
             onClick={() => setActiveModal("layout")}
-            className="h-7 md:h-8 lg:h-9 px-2 md:px-3 bg-yellow-300 border border-blue-500 text-blue-600 hover:bg-green-200 rounded-md text-[10px] md:text-sm lg:text-base flex items-center justify-center gap-1 md:gap-2 transition whitespace-nowrap"
+            className="h-7 md:h-8 lg:h-9 px-2 md:px-3 bg-yellow-300 border border-[#245558] text-[#245558] hover:bg-green-200 rounded-md text-[10px] md:text-sm lg:text-base flex items-center justify-center gap-1 md:gap-2 transition whitespace-nowrap"
           >
             <LayoutList className="hidden md:inline-flex" size={16} />
             SWITCH LAYOUT
@@ -728,7 +728,7 @@ export default function NonStickyNavBar() {
 
           <button
             onClick={() => setActiveModal("menu")}
-            className="h-7 md:h-8 lg:h-9 px-2 md:px-3 bg-indigo-600 hover:bg-green-700 text-white rounded-md text-[10px] md:text-sm lg:text-base flex items-center gap-1 md:gap-2 justify-center transition whitespace-nowrap"
+            className="h-7 md:h-8 lg:h-9 px-2 md:px-3 bg-[#245558] hover:bg-green-700 text-white rounded-md text-[10px] md:text-sm lg:text-base flex items-center gap-1 md:gap-2 justify-center transition whitespace-nowrap"
           >
             <LayoutList size={12} className="md:w-4 md:h-4 lg:w-[18px] lg:h-[18px]" />
             Menu
@@ -736,7 +736,7 @@ export default function NonStickyNavBar() {
 
           <button
             onClick={() => setActiveModal("share")}
-            className="hidden md:inline-flex h-8 lg:h-9 px-3 bg-yellow-300 border border-blue-500 text-blue-800 hover:bg-pink-500 rounded-md text-sm lg:text-base items-center justify-center  gap-1 md:gap-2 transition whitespace-nowrap"
+            className="hidden md:inline-flex h-8 lg:h-9 px-3 bg-yellow-300 border border-[#245558] text-[#12353B] hover:bg-pink-500 rounded-md text-sm lg:text-base items-center justify-center  gap-1 md:gap-2 transition whitespace-nowrap"
           >
             <Share2 size={12} className="md:w-4 md:h-4 lg:w-[18px] lg:h-[18px]" />
             Share
@@ -763,7 +763,7 @@ export default function NonStickyNavBar() {
                     ? "bg-red-100 border-red-400 text-red-700"
                     : isWarning
                       ? "bg-amber-100 border-amber-400 text-amber-700"
-                      : "bg-white border-blue-300 text-blue-700"
+                      : "bg-white border-blue-300 text-[#245558]"
                   }
                   `}
               >
@@ -804,7 +804,7 @@ export default function NonStickyNavBar() {
         <div className="flex items-center gap-1 md:gap-2 flex-shrink-0">
           <button
             onClick={() => setActiveModal("settings")}
-            className="h-7 w-7 md:h-8 md:w-8 lg:h-9 lg:w-9 bg-indigo-800 hover:bg-green-700 text-white rounded-md flex items-center justify-center transition"
+            className="h-7 w-7 md:h-8 md:w-8 lg:h-9 lg:w-9 bg-[#12353B] hover:bg-green-700 text-white rounded-md flex items-center justify-center transition"
           >
             <Settings
               size={12}
@@ -814,7 +814,7 @@ export default function NonStickyNavBar() {
 
           <button
             onClick={() => setActiveModal("feedback")}
-            className="h-7 w-7 md:h-8 md:w-8 lg:h-9 lg:w-9 bg-green-700 hover:bg-blue-700 text-white rounded-md flex items-center justify-center transition"
+            className="h-7 w-7 md:h-8 md:w-8 lg:h-9 lg:w-9 bg-green-700 hover:bg-[#12353B] text-white rounded-md flex items-center justify-center transition"
           >
             <MessageSquare
               size={12}
@@ -834,7 +834,7 @@ export default function NonStickyNavBar() {
 
           <button
             onClick={() => setActiveModal("pause")}
-            className={`h-7 w-7 md:h-8 md:w-auto md:px-3 lg:h-9 text-white rounded-md flex items-center justify-center md:justify-center gap-0 md:gap-2 transition ${isPaused ? "bg-red-800 hover:bg-emerald-700 animate-pulse" : "bg-yellow-900 hover:bg-indigo-800"
+            className={`h-7 w-7 md:h-8 md:w-auto md:px-3 lg:h-9 text-white rounded-md flex items-center justify-center md:justify-center gap-0 md:gap-2 transition ${isPaused ? "bg-red-800 hover:bg-emerald-700 animate-pulse" : "bg-yellow-900 hover:bg-[#12353B]"
               }`}
           >
             <Pause size={12} className="md:w-4 md:h-4 lg:w-[18px] lg:h-[18px]" />
@@ -875,8 +875,8 @@ export default function NonStickyNavBar() {
             <span>{isCancelled ? "🚫" : "⏸️"}</span>
             <span>
               {isCancelled
-                ? "This Exam Session Has Been Ended / Cancelled — You Cannot Continue ⚓"
-                : "Exam is Currently Paused — Click Resume to Continue ⚓"}
+                ? "This Exam Session Has Been Ended / Cancelled — You Cannot Continue"
+                : "Exam is Currently Paused — Click Resume to Continue"}
             </span>
           </div>
           <button
@@ -918,9 +918,9 @@ export default function NonStickyNavBar() {
                   name: "Generic",
                   icon: "📄",
                   desc: "One question per page",
-                  color: "from-blue-500 to-indigo-500",
+                  color: "from-[#245558] to-[#478684]",
                   border: "border-blue-300",
-                  bg: "bg-blue-50",
+                  bg: "bg-[#478684]/10",
                 },
                 {
                   id: "glacial",
@@ -1005,7 +1005,7 @@ export default function NonStickyNavBar() {
               return (
                 <>
                   {/* Header */}
-                  <div className="bg-gradient-to-r from-blue-600 to-violet-600 text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
+                  <div className="bg-gradient-to-r from-[#12353B] to-[#245558] text-white px-3 py-2 flex items-center justify-between rounded-t-xl">
                     <div>
                       <h2 className="text-xs font-black">Switch Exam Layout</h2>
                       <p className="text-[9px] text-blue-200">Active: <span className="font-bold text-white capitalize">{currentLayout}</span></p>
@@ -1037,7 +1037,7 @@ export default function NonStickyNavBar() {
                           >
                             {/* Active dot */}
                             {isCurrent && (
-                              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-blue-500" />
+                              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#245558]" />
                             )}
 
                             {/* Icon pill */}
@@ -1047,7 +1047,7 @@ export default function NonStickyNavBar() {
 
                             {/* Text */}
                             <div className="min-w-0">
-                              <p className={`text-[11px] font-black leading-none ${isCurrent ? "text-blue-700" : "text-slate-800"}`}>
+                              <p className={`text-[11px] font-black leading-none ${isCurrent ? "text-[#245558]" : "text-slate-800"}`}>
                                 {l.name}
                               </p>
                               <p className="text-[9px] text-slate-400 mt-0.5 leading-snug">
@@ -1086,7 +1086,7 @@ export default function NonStickyNavBar() {
             {/* SETTINGS */}
             {activeModal === "settings" && (
               <>
-                <div className="bg-gradient-to-r from-violet-600 to-indigo-600 text-white px-4 py-2.5 flex items-center justify-between rounded-t-xl">
+                <div className="bg-gradient-to-r from-[#12353B] to-[#245558] text-white px-4 py-2.5 flex items-center justify-between rounded-t-xl">
                   <h2 className="text-sm font-bold flex items-center gap-2">
                     <Settings size={14} /> Theme &amp; Font Settings
                   </h2>
@@ -1106,7 +1106,7 @@ export default function NonStickyNavBar() {
             {/* FEEDBACK */}
             {activeModal === "feedback" && (
               <>
-                <div className="bg-indigo-700 text-white px-4 py-3 flex items-center justify-between rounded-t-xl">
+                <div className="bg-[#12353B] text-white px-4 py-3 flex items-center justify-between rounded-t-xl">
                   <h2 className="text-base font-semibold">Submit Exam Feedback</h2>
                   <button
                     onClick={() => setActiveModal(null)}
@@ -1116,7 +1116,7 @@ export default function NonStickyNavBar() {
                   </button>
                 </div>
 
-                <div className="bg-blue-50 p-4 space-y-4 text-black">
+                <div className="bg-[#478684]/10 p-4 space-y-4 text-black">
                   <div>
                     <label className="text-sm font-medium block mb-1">Your Feedback &amp; Suggestions</label>
                     <textarea
@@ -1124,13 +1124,13 @@ export default function NonStickyNavBar() {
                       value={feedbackText}
                       onChange={(e) => setFeedbackText(e.target.value)}
                       placeholder="Share Your Thoughts About This Exam . . . ✒️"
-                      className="w-full rounded-lg border p-3 text-sm outline-none resize-none focus:ring-2 focus:ring-indigo-300"
+                      className="w-full rounded-lg border p-3 text-sm outline-none resize-none focus:ring-2 focus:ring-[#478684]/50"
                     />
                   </div>
 
                   <div>
                     <label className="text-sm font-medium block mb-1">
-                      Rate the Exam — <span className="text-indigo-600 font-bold">{feedbackRating}%</span>
+                      Rate the Exam — <span className="text-[#245558] font-bold">{feedbackRating}%</span>
                     </label>
                     <div className="flex items-center gap-3">
                       <input
@@ -1139,9 +1139,9 @@ export default function NonStickyNavBar() {
                         max={100}
                         value={feedbackRating}
                         onChange={(e) => setFeedbackRating(Number(e.target.value))}
-                        className="flex-1 accent-indigo-600"
+                        className="flex-1 accent-[#245558]"
                       />
-                      <div className="bg-white rounded-lg px-3 py-1.5 text-sm border min-w-[48px] text-center font-bold text-indigo-600">
+                      <div className="bg-white rounded-lg px-3 py-1.5 text-sm border min-w-[48px] text-center font-bold text-[#245558]">
                         {feedbackRating}
                       </div>
                     </div>
@@ -1174,7 +1174,7 @@ export default function NonStickyNavBar() {
                         setFeedbackCategory("General Suggestion");
                         setActiveModal(null);
                       }}
-                      className="px-5 py-2 border-2 border-blue-600 text-blue-600 rounded-lg text-sm hover:bg-blue-600 hover:text-white transition whitespace-nowrap font-semibold"
+                      className="px-5 py-2 border-2 border-[#245558] text-[#245558] rounded-lg text-sm hover:bg-[#245558] hover:text-white transition whitespace-nowrap font-semibold"
                     >
                       Submit Feedback
                     </button>
@@ -1280,7 +1280,7 @@ export default function NonStickyNavBar() {
                           await resumeExam({
                             examId: examSession.exam.id!,
                             examGuidId: examSession.exam.guidId!,
-                            reason: "User Resumed Exam ⚓",
+                            reason: "User Resumed Exam",
                             status: "Resumed",
                           });
                           setIsPaused(false);
@@ -1288,7 +1288,7 @@ export default function NonStickyNavBar() {
                           window.dispatchEvent(new CustomEvent("exam:resume"));
                           setActiveModal(null);
                         }}
-                        className="w-full relative overflow-hidden group px-5 py-3 mb-2.5 bg-gradient-to-r from-indigo-300 via-yellow-300 to-green-300 hover:from-pink-300 hover:via-green-300 hover:to-blue-300 text-black font-black text-sm rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.35)] hover:shadow-[0_0_35px_rgba(16,185,129,0.55)] transition-all duration-300 active:scale-95"
+                        className="w-full relative overflow-hidden group px-5 py-3 mb-2.5 bg-[#245558] hover:bg-[#12353B] text-white font-black text-sm rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.35)] hover:shadow-[0_0_35px_rgba(16,185,129,0.55)] transition-all duration-300 active:scale-95"
                       >
                         <span className="absolute inset-0 bg-white opacity-0 group-hover:opacity-100 transition-opacity" />
                         <span className="relative flex items-center justify-center gap-2">
@@ -1385,7 +1385,7 @@ export default function NonStickyNavBar() {
                     {/* Stats */}
                     <div className="grid grid-cols-3 gap-2 mb-4">
                       <div className="bg-white rounded-lg p-2 text-center border border-red-100">
-                        <div className="text-lg font-black text-indigo-600">{totalQ}</div>
+                        <div className="text-lg font-black text-[#245558]">{totalQ}</div>
                         <div className="text-[10px] text-gray-500">Total</div>
                       </div>
                       <div className="bg-white rounded-lg p-2 text-center border border-red-100">
@@ -1402,11 +1402,11 @@ export default function NonStickyNavBar() {
                     <div className="mb-3">
                       <div className="flex justify-between text-[10px] text-gray-500 mb-1">
                         <span>Completion</span>
-                        <span className="font-bold text-indigo-600">{pctDone}%</span>
+                        <span className="font-bold text-[#245558]">{pctDone}%</span>
                       </div>
                       <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-red-400 to-indigo-800 transition-all"
+                          className="h-full rounded-full bg-gradient-to-r from-[#478684] to-[#12353B] transition-all"
                           style={{ width: `${pctDone}%` }}
                         />
                       </div>
@@ -1427,7 +1427,7 @@ export default function NonStickyNavBar() {
                           await submitExam({
                             examId: examSession.exam.id!,
                             examGuidId: examSession.exam.guidId!,
-                            reason: "User Ended Exam Early ⚓",
+                            reason: "User Ended Exam Early",
                             status: "Cancelled",
                           });
                           setActiveModal(null);
@@ -1469,9 +1469,9 @@ export default function NonStickyNavBar() {
 
                   {/* Active question badge */}
                   {activeQuestionGuid && (
-                    <div className="flex items-center gap-2 bg-indigo-50 border border-indigo-200 rounded-lg px-3 py-2">
-                      <div className="h-2 w-2 rounded-full bg-indigo-500 animate-pulse flex-shrink-0" />
-                      <span className="text-xs text-indigo-700 font-medium">
+                    <div className="flex items-center gap-2 bg-[#FBF9F4] border border-[#478684]/30 rounded-lg px-3 py-2">
+                      <div className="h-2 w-2 rounded-full bg-[#245558] animate-pulse flex-shrink-0" />
+                      <span className="text-xs text-[#245558] font-medium">
                         Sharing Link To{" "}
                         <span className="font-bold">Question {currentIndex + 1}</span>
                         {" "} — Recipient Will Land Directly on This Question ⚓
@@ -1530,7 +1530,7 @@ export default function NonStickyNavBar() {
                             } catch { /* ignore */ }
                           }
                         }}
-                        className="flex items-center justify-center gap-2 px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition"
+                        className="flex items-center justify-center gap-2 px-4 py-3 bg-[#245558] hover:bg-[#12353B] text-white rounded-lg text-sm font-medium transition"
                       >
                         <Share2 size={16} />
                         More Options

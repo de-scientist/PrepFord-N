@@ -189,7 +189,7 @@ export const OrderingNumberQuestion = ({
               className={`flex items-center gap-3 border rounded-md px-3 py-2 transition
                 ${state === "correct" ? "border-emerald-400 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-300" : ""}
                 ${state === "wrong" ? "border-red-400 bg-red-50 text-red-700 ring-1 ring-red-300" : ""}
-                ${state === "idle" ? "border-gray-200 bg-gray-50 hover:border-indigo-200 hover:bg-indigo-50" : ""}
+                ${state === "idle" ? "border-gray-200 bg-gray-50 hover:border-[#478684]/30 hover:bg-[#FBF9F4]" : ""}
               `}
             >
               <input
@@ -202,7 +202,7 @@ export const OrderingNumberQuestion = ({
                 title={`Enter a Number from 1 to ${maxPosition}`}
                 className="w-24 md:w-28 shrink-0 border border-gray-300 rounded px-2 py-1 text-sm text-center
                 placeholder:placeholder:text-xs
-                focus:outline-none focus:ring-2 focus:ring-indigo-400
+                focus:outline-none focus:ring-2 focus:ring-[#478684]
                 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
               <span className="flex-1 text-sm">

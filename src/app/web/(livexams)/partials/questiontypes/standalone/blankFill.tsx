@@ -187,7 +187,7 @@ export const BlankFillQuestion = ({
       {!hideQuestionHeader && (
         <div className="flex items-center gap-3">
           <div className="shrink-0 py-1 px-2 rounded
-            bg-gradient-to-br from-green-800 to-blue-600 text-white
+            bg-[#12353B] text-white
             flex items-center justify-center text-xs md:text-sm font-bold shadow-md">
             {questionNumber}
           </div>
@@ -226,7 +226,7 @@ export const BlankFillQuestion = ({
                   placeholder={blank.blankLabel}
                   className={`inline-block border-b-2 border-t-0 border-l-0 border-r-0 rounded-none
                     bg-transparent px-1 py-0.5 text-sm font-medium w-24 md:w-32
-                    focus:outline-none focus:border-indigo-500 transition placeholder:text-gray-300
+                    focus:outline-none focus:border-[#245558] transition placeholder:text-gray-300
                     ${state === "correct" ? "border-emerald-500 text-emerald-700" : ""}
                     ${state === "wrong" ? "border-red-400   text-red-600" : ""}
                     ${state === "idle" ? "border-gray-400  text-gray-800" : ""}

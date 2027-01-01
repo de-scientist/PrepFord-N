@@ -134,16 +134,16 @@ export default function UserDropdown() {
           className="
             group relative flex items-center gap-2 px-5 py-2.5
             rounded-full text-sm font-semibold
-            text-indigo-700
+            text-[#245558]
             bg-white/70 backdrop-blur
-            border border-indigo-200
+            border border-[#478684]/30
             shadow-sm
             hover:shadow-lg
-            hover:border-indigo-400
+            hover:border-[#478684]
             transition-all
           "
         >
-          <span className="absolute inset-0 rounded-full bg-gradient-to-r from-indigo-400/20 via-purple-400/20 to-cyan-400/20 opacity-0 group-hover:opacity-100 transition" />
+          <span className="absolute inset-0 rounded-full bg-gradient-to-r from-[#478684]/20 via-purple-400/20 to-cyan-400/20 opacity-0 group-hover:opacity-100 transition" />
           <FiLogIn className="relative" />
           <span className="relative">Login / Register</span>
           <FiChevronDown className="relative ml-1 text-xs" />
@@ -167,12 +167,12 @@ export default function UserDropdown() {
                   group flex items-center gap-2
                   rounded-xl px-3 py-2
                   transition-all duration-200
-                  hover:bg-gradient-to-r hover:from-indigo-500/10 hover:via-purple-500/10 hover:to-cyan-500/10
+                  hover:bg-gradient-to-r hover:from-[#245558]/10 hover:via-purple-500/10 hover:to-cyan-500/10
                   hover:shadow-md
-                  hover:ring-1 hover:ring-indigo-300
+                  hover:ring-1 hover:ring-[#478684]/50
                 "
               >
-                <FiLogIn className="text-indigo-600 transition-transform duration-200 group-hover:translate-x-0.5" />
+                <FiLogIn className="text-[#245558] transition-transform duration-200 group-hover:translate-x-0.5" />
                 <span className="font-medium">Login</span>
               </Link>
             </DropdownItem>
@@ -195,7 +195,7 @@ export default function UserDropdown() {
             </DropdownItem>
 
 
-            <div className="my-2 h-px bg-gradient-to-r from-transparent via-indigo-200 to-transparent" />
+            <div className="my-2 h-px bg-gradient-to-r from-transparent via-[#478684]/30 to-transparent" />
 
             <DropdownItem>
               <Link
@@ -204,12 +204,12 @@ export default function UserDropdown() {
                 group flex items-center gap-2
                 rounded-xl px-3 py-2
                 transition-all duration-200
-                hover:bg-gradient-to-r hover:from-indigo-400/10 hover:to-indigo-500/10
+                hover:bg-gradient-to-r hover:from-[#478684]/10 hover:to-[#245558]/10
                 hover:shadow-sm
-                hover:ring-1 hover:ring-indigo-500
+                hover:ring-1 hover:ring-[#245558]
               "
               >
-                <FiHelpCircle className="text-indigo-500 transition-transform duration-200 group-hover:rotate-6" />
+                <FiHelpCircle className="text-[#478684] transition-transform duration-200 group-hover:rotate-6" />
                 <span className="font-medium">Help Center</span>
               </Link>
             </DropdownItem>
@@ -290,7 +290,7 @@ export default function UserDropdown() {
           className="
             h-10 w-10 rounded-full overflow-hidden
             flex items-center justify-center
-            bg-gradient-to-br from-emerald-200 via-indigo-200 to-cyan-200
+            bg-gradient-to-br from-emerald-200 via-[#478684]/30 to-cyan-200
             transition-all duration-300
             group-hover:scale-[1.05]
             group-hover:shadow-md
@@ -322,7 +322,7 @@ export default function UserDropdown() {
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
         className="absolute right-0 mt-4 w-[340px] rounded-2xl border
-          bg-gradient-to-br from-emerald-50 via-indigo-50 to-cyan-50
+          bg-gradient-to-br from-emerald-50 via-[#FBF9F4] to-cyan-50
           shadow-theme-lg z-50"
       >
         {/* Header */}
@@ -358,13 +358,13 @@ export default function UserDropdown() {
             transition-all duration-300
             hover:bg-gradient-to-r
             hover:from-emerald-200
-            hover:via-indigo-200
+            hover:via-[#478684]/30
             hover:to-cyan-200
           "
         >
           <span className="flex items-center gap-2">
             <span>Account Information</span>
-            <span className="text-[10px] text-blue-600 group-hover:text-gray-900">
+            <span className="text-[10px] text-[#245558] group-hover:text-gray-900">
               [ Click to {infoOpen ? "Collapse" : "Expand"} ]
             </span>
           </span>
@@ -427,11 +427,11 @@ export default function UserDropdown() {
             className="
             group flex items-center gap-2 rounded-xl px-3 py-2
             transition-all duration-200
-            hover:bg-gradient-to-r hover:from-indigo-500/10 hover:to-cyan-500/10
-            hover:ring-1 hover:ring-indigo-300/40
+            hover:bg-gradient-to-r hover:from-[#245558]/10 hover:to-cyan-500/10
+            hover:ring-1 hover:ring-[#478684]/50/40
           "
           >
-            <FiUser className="text-indigo-600 group-hover:translate-x-0.5 transition" />
+            <FiUser className="text-[#245558] group-hover:translate-x-0.5 transition" />
             Edit profile
           </DropdownItem>
 
@@ -483,13 +483,13 @@ export default function UserDropdown() {
                       typeof response?.message === "string" &&
                         response.message.trim() !== ""
                         ? response.message
-                        : "You’ve Been Signed Out Successfully ⚓"
+                        : "You’ve Been Signed Out Successfully"
                     );
 
                     window.location.href = `${redirectTo}?msg=${msg}`;
                   } catch {
                     // 🚨 absolute final fallback — nothing can block logout navigation
-                    const msg = encodeURIComponent("You’ve Been Signed Out Successfully ⚓");
+                    const msg = encodeURIComponent("You’ve Been Signed Out Successfully");
                     window.location.href = `${DEFAULT_LOGOUT_REDIRECT}?msg=${msg}`;
                   }
                 }}
@@ -560,13 +560,13 @@ export default function UserDropdown() {
                         typeof response?.message === "string" &&
                           response.message.trim() !== ""
                           ? response.message
-                          : "You’ve Been Signed Out Successfully ⚓"
+                          : "You’ve Been Signed Out Successfully"
                       );
 
                       window.location.href = `${redirectTo}?msg=${msg}`;
                     } catch {
                       // 🚨 absolute final fallback — nothing can block logout navigation
-                      const msg = encodeURIComponent("You’ve Been Signed Out Successfully ⚓");
+                      const msg = encodeURIComponent("You’ve Been Signed Out Successfully");
                       window.location.href = `${DEFAULT_LOGOUT_REDIRECT}?msg=${msg}`;
                     }
                   }}

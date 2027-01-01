@@ -100,7 +100,7 @@ const ThemeDropdown: React.FC = () => {
         ) : activeMode === "light" ? (
           <Sun className="w-5 h-5" />
         ) : activeMode === "default" ? (
-          <Palette className="w-5 h-5 text-blue-500" />
+          <Palette className="w-5 h-5 text-[#245558]" />
         ) : (
           <Palette className="w-5 h-5" />
         )}
@@ -114,14 +114,14 @@ const ThemeDropdown: React.FC = () => {
               key={mode}
               onClick={() => handleThemeChange(mode as "default" | "light" | "dark" | "custom")}
               className={`flex items-center px-4 py-2 text-sm w-full text-left ${mode === activeMode
-                ? "bg-blue-100 dark:bg-green-200 text-blue-800 dark:text-blue-900 hover:bg-amber-600"
+                ? "bg-blue-100 dark:bg-green-200 text-[#12353B] dark:text-blue-900 hover:bg-amber-600"
                 : "text-gray-700 dark:text-gray-200 hover:text-black hover:bg-gray-100 dark:hover:bg-gray-300"
                 }`}
             >
               {mode === "light" && <Sun className="w-4 h-4 mr-2" />}
               {mode === "dark" && <Moon className="w-4 h-4 mr-2" />}
               {mode === "custom" && <Palette className="w-4 h-4 mr-2" />}
-              {mode === "default" && <Palette className="w-4 h-4 mr-2 text-blue-500" />}
+              {mode === "default" && <Palette className="w-4 h-4 mr-2 text-[#245558]" />}
               {mode[0].toUpperCase() + mode.slice(1)}
               {mode === activeMode && <Check className="w-4 h-4 ml-auto" />}
             </button>
@@ -176,7 +176,7 @@ const ThemeDropdown: React.FC = () => {
                 <X
                   className="
                     w-5 h-5
-                    text-indigo-600
+                    text-[#245558]
                     transition
                     duration-300
                     group-hover:text-red-700

@@ -10,7 +10,7 @@ type Kind = "star" | "pin" | "bookmark" | "flag";
 const KINDS: { key: Kind; json: string; label: string; Icon: typeof Star; on: string; chip: string }[] = [
     { key: "star", json: "Star", label: "Starred", Icon: Star, on: "bg-yellow-400 text-black", chip: "border-yellow-400 hover:bg-yellow-400/20" },
     { key: "pin", json: "Pin", label: "Pinned", Icon: Pin, on: "bg-green-500 text-white", chip: "border-green-500 hover:bg-green-500/20" },
-    { key: "bookmark", json: "Bookmark", label: "Bookmarked", Icon: Bookmark, on: "bg-blue-500 text-white", chip: "border-blue-500 hover:bg-blue-500/20" },
+    { key: "bookmark", json: "Bookmark", label: "Bookmarked", Icon: Bookmark, on: "bg-[#245558] text-white", chip: "border-[#245558] hover:bg-[#245558]/20" },
     { key: "flag", json: "Flag", label: "Flagged", Icon: Flag, on: "bg-red-500 text-white", chip: "border-red-500 hover:bg-red-500/20" },
 ];
 
@@ -94,7 +94,7 @@ export default function QuestionActionNavigator() {
                 onClick={() => setOpen(true)}
                 title="Starred / Pinned / Bookmarked / Flagged"
                 style={{ fontSize: "var(--exam-upper-nav-font-sm)" }}
-                className="relative flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-violet-600 via-blue-600 to-cyan-500 hover:from-violet-700 hover:via-blue-700 hover:to-cyan-600 text-white text-xs font-semibold rounded-xl shadow-lg shadow-blue-500/20 transition-all duration-300 hover:scale-105 active:scale-95"
+                className="relative flex items-center gap-1.5 px-3 py-1.5 bg-[#245558] hover:bg-[#12353B] text-white text-xs font-semibold rounded-xl shadow-sm transition-all duration-200 hover:scale-105 active:scale-95"
             >
                 <Bell size={14} />
                 <span className="hidden md:inline">Marked</span>
@@ -140,7 +140,7 @@ export default function QuestionActionNavigator() {
                             </p>
                             <div className="max-h-64 overflow-y-auto">
                                 {visible.length === 0 ? (
-                                    <p className="py-8 text-center text-xs text-slate-400">Nothing {activeKind.label.toLowerCase()} yet ⚓</p>
+                                    <p className="py-8 text-center text-xs text-slate-400">Nothing {activeKind.label.toLowerCase()} yet</p>
                                 ) : (
                                     <div className="grid grid-cols-5 gap-2">
                                         {visible.map(({ q, number }) => (

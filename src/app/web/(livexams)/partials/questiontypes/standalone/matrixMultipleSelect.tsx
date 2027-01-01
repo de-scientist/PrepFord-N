@@ -205,7 +205,7 @@ export const MatrixMultipleSelectQuestion = ({
       {!hideQuestionHeader && (
         <div className="flex items-center gap-3">
           <div className="shrink-0 py-1 px-2 rounded
-            bg-gradient-to-br from-yellow-800 to-blue-600 text-white
+            bg-[#12353B] text-white
             flex items-center justify-center text-xs md:text-sm font-bold shadow-md">
             {questionNumber}
           </div>
@@ -294,8 +294,8 @@ export const MatrixMultipleSelectQuestion = ({
                         aria-label={`${rowHeaders[rowIdx] ?? ""} / ${columnHeaders[colIdx] ?? ""}`}
                         className={`relative rounded-md border-2 px-3 py-2 cursor-pointer select-none transition
                           ${showBare ? "flex items-center justify-center min-w-[3rem] min-h-[2.5rem]" : ""}
-                          ${state === "idle" ? "border-gray-200 bg-white hover:border-indigo-300 hover:bg-indigo-50" : ""}
-                          ${state === "selected" ? "border-indigo-400 bg-indigo-50" : ""}
+                          ${state === "idle" ? "border-gray-200 bg-white hover:border-[#478684]/50 hover:bg-[#FBF9F4]" : ""}
+                          ${state === "selected" ? "border-[#478684] bg-[#FBF9F4]" : ""}
                           ${state === "correct" ? "border-emerald-400 bg-emerald-50" : ""}
                           ${state === "wrong" ? "border-red-400 bg-red-50" : ""}
                           ${state === "missed" ? "border-dashed border-amber-400 bg-amber-50" : ""}

@@ -23,7 +23,7 @@ export const AudioBasedQuestion = ({ q, questionNumber, hideQuestionHeader }: Pr
   <div className="p-3 space-y-2">
     {!hideQuestionHeader && (
       <div className="flex items-baseline gap-2 font-medium">
-        <span className="text-xs font-bold text-indigo-100 shrink-0">Q - {questionNumber}</span>
+        <span className="text-xs font-bold text-[#F4DCAE] shrink-0">Q - {questionNumber}</span>
         <span dangerouslySetInnerHTML={{ __html: sanitizeExamHtml(q.questionText ?? "") }} />
       </div>
     )}
