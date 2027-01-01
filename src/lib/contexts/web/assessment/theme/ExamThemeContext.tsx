@@ -41,19 +41,19 @@ export type ExamCustomColors = {
 
 export const DEFAULT_EXAM_COLORS: ExamCustomColors = {
     upperNavbar:       "#FFFFFF",
-    lowerNavbar:       "#F1F6F4",
-    nonStickyNavbar:   "#F1F6F4",
-    content:           "#F1F6F4",
+    lowerNavbar:       "#FBF9F4",
+    nonStickyNavbar:   "#FBF9F4",
+    content:           "#FBF9F4",
     footer:            "#FFFFFF",
-    leftSidebar:       "#F1F6F4",
-    rightSidebar:      "#F1F6F4",
-    upperNavText:      "#193B42",
-    lowerNavText:      "#193B42",
-    nonStickyNavText:  "#193B42",
-    contentText:       "#193B42",
-    footerText:        "#193B42",
-    leftSidebarText:   "#193B42",
-    rightSidebarText:  "#193B42",
+    leftSidebar:       "#FBF9F4",
+    rightSidebar:      "#FBF9F4",
+    upperNavText:      "#12353B",
+    lowerNavText:      "#12353B",
+    nonStickyNavText:  "#12353B",
+    contentText:       "#12353B",
+    footerText:        "#12353B",
+    leftSidebarText:   "#12353B",
+    rightSidebarText:  "#12353B",
 };
 
 const LIGHT_EXAM_COLORS: ExamCustomColors = {
