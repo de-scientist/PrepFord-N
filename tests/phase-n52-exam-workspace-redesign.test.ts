@@ -55,6 +55,8 @@ test("N52-VISTA-02: All 16 RN & PN Vista exam headers, toolbars, footers, and wo
       assert.ok(upper.includes("<ExamModeBadge"), `${base}/partials/UpperStickyNavBar.tsx must render ExamModeBadge`);
       assert.ok(upper.includes("EXAM_BUTTON_VARIANTS"), `${base}/partials/UpperStickyNavBar.tsx must use EXAM_BUTTON_VARIANTS`);
       assert.equal(upper.includes("formatCountdown(secondsLeft)"), false, `${base}/partials/UpperStickyNavBar.tsx must not use legacy hardcoded countdown span`);
+      assert.ok(upper.includes("shrink-0 lg:flex-1 lg:min-w-0"), `${base}/partials/UpperStickyNavBar.tsx must prevent right-column leftward overflow at 360px and 768px`);
+      assert.ok(upper.includes("gap-1.5 sm:gap-3 opacity-80"), `${base}/partials/UpperStickyNavBar.tsx must use compact mobile spacing on remaining/timer row`);
 
       const nonSticky = readRel(`${base}/partials/NonStickyNavBar.tsx`);
       assert.ok(nonSticky.includes("EXAM_BUTTON_VARIANTS"), `${base}/partials/NonStickyNavBar.tsx must use EXAM_BUTTON_VARIANTS`);
