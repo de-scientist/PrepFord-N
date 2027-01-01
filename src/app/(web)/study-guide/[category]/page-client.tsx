@@ -35,7 +35,7 @@ function getCategoryIcon(iconName: string) {
     case "HeartPulse":
       return <HeartPulse className="h-7 w-7 text-sky-600 dark:text-sky-400" />;
     case "Layers":
-      return <Layers className="h-7 w-7 text-indigo-600 dark:text-indigo-400" />;
+      return <Layers className="h-7 w-7 text-[#245558] dark:text-[#478684]" />;
     default:
       return <BookOpen className="h-7 w-7 text-teal-600 dark:text-teal-400" />;
   }

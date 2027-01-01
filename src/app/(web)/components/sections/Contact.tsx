@@ -150,7 +150,7 @@ export default function Contact({
         >
             <div className="mx-auto max-w-5xl">
                 <div className="text-center mb-6">
-                    <h2 className="text-3xl md:text-4xl font-bold text-blue-800">{heading}</h2>
+                    <h2 className="text-3xl md:text-4xl font-bold text-[#12353B]">{heading}</h2>
                     <p className="text-sm text-gray-600 mt-2">{subheading}</p>
                 </div>
 
@@ -205,7 +205,7 @@ export default function Contact({
                                             value={email}
                                             onChange={(e) => setEmail(e.target.value)}
                                             placeholder="you@example.com"
-                                            className={`w-full border border-gray-300 rounded-lg pl-10 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${user ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : 'text-cyan-800'
+                                            className={`w-full border border-gray-300 rounded-lg pl-10 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#245558] ${user ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : 'text-cyan-800'
                                                 }`}
                                         />
                                     </div>
@@ -228,7 +228,7 @@ export default function Contact({
                                         disabled={!!user && !!phone}
                                         className={`w-full border border-gray-300 rounded-lg px-3 py-2 focus-within:ring-2 focus-within:ring-blue-500 transition-all ${user && phone ? 'bg-gray-100 cursor-not-allowed' : ''
                                             }`}
-                                        countrySelectProps={{ className: 'text-blue-600 text-sm' }}
+                                        countrySelectProps={{ className: 'text-[#245558] text-sm' }}
                                     />
 
                                     <style jsx global>{`
@@ -257,7 +257,7 @@ export default function Contact({
                                     <select
                                         value={category}
                                         onChange={(e) => setCategory(e.target.value as IssueCategory)}
-                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#245558]"
                                     >
                                         {options.map((o) => (
                                             <option key={o.value} value={o.value}>
@@ -278,7 +278,7 @@ export default function Contact({
                                         value={message}
                                         onChange={(e) => setMessage(e.target.value)}
                                         placeholder="Tell us what happened, what you expected, and any error messages you saw . . ."
-                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#245558] resize-none"
                                     />
                                     <p className="text-xs text-gray-400 mt-1">{message.length} characters</p>
                                 </div>
@@ -286,19 +286,19 @@ export default function Contact({
                                 <button
                                     type="submit"
                                     disabled={isLoading || userLoading}
-                                    className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
+                                    className="w-full bg-[#245558] text-white py-2 rounded-lg hover:bg-[#12353B] font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
                                 >
                                     {isLoading
-                                        ? 'Submitting . . . ⚓'
+                                        ? 'Submitting . . .'
                                         : userLoading
-                                            ? 'Checking Your Session . . . ⚓'
+                                            ? 'Checking Your Session . . .'
                                             : 'Submit The Issue'}
                                 </button>
                             </form>
                         ) : (
                             <div className="text-center space-y-3 py-4">
                                 <FiCheckCircle className="text-green-500 text-4xl mx-auto" />
-                                <h3 className="text-lg font-semibold text-gray-800">Thanks for Reaching Out ⚓</h3>
+                                <h3 className="text-lg font-semibold text-gray-800">Thanks for Reaching Out</h3>
                                 <p className="text-sm text-gray-600">
                                     We&apos;ve logged your issue and will follow up at {email} or by phone ASAP.
                                 </p>

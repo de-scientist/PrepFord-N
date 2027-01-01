@@ -35,7 +35,7 @@ useEffect(() => {
 
           <p>
             If you have any questions about this privacy policy, please{' '}
-            <a href="/contact" className="text-blue-600 underline">
+            <a href="/contact" className="text-[#245558] underline">
               contact us
             </a>{' '}
             for more information.

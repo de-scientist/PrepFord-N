@@ -107,7 +107,7 @@ export default function AccountSecurityPage() {
         className="pt-16 flex items-center justify-center"
         style={{ marginLeft: leftWidth, marginRight: rightWidth, minHeight: `calc(100vh - ${navHeight}px)` }}
       >
-        <p className="text-sm font-bold opacity-60 text-[var(--text-color)]">Loading security details . . . ⚓</p>
+        <p className="text-sm font-bold opacity-60 text-[var(--text-color)]">Loading security details . . .</p>
       </main>
     );
   }

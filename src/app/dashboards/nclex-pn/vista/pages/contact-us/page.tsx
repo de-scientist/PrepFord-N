@@ -224,7 +224,7 @@ export default function ContactUsPage() {
                       readOnly={!!user}
                       onChange={(e) => handleChange("fullName", e.target.value)}
                       placeholder="Jane Doe"
-                      className={`w-full rounded-xl border border-[var(--text-color)]/20 px-3.5 py-2.5 text-sm text-[var(--text-color)] outline-none focus:border-indigo-500 transition-colors ${user ? "bg-[var(--text-color)]/5 cursor-not-allowed" : "bg-transparent"
+                      className={`w-full rounded-xl border border-[var(--text-color)]/20 px-3.5 py-2.5 text-sm text-[var(--text-color)] outline-none focus:border-[#245558] transition-colors ${user ? "bg-[var(--text-color)]/5 cursor-not-allowed" : "bg-transparent"
                         }`}
                     />
                   </div>
@@ -239,7 +239,7 @@ export default function ContactUsPage() {
                       readOnly={!!user}
                       onChange={(e) => handleChange("email", e.target.value)}
                       placeholder="jane@example.com"
-                      className={`w-full rounded-xl border border-[var(--text-color)]/20 px-3.5 py-2.5 text-sm text-[var(--text-color)] outline-none focus:border-indigo-500 transition-colors ${user ? "bg-[var(--text-color)]/5 cursor-not-allowed" : "bg-transparent"
+                      className={`w-full rounded-xl border border-[var(--text-color)]/20 px-3.5 py-2.5 text-sm text-[var(--text-color)] outline-none focus:border-[#245558] transition-colors ${user ? "bg-[var(--text-color)]/5 cursor-not-allowed" : "bg-transparent"
                         }`}
                     />
                   </div>
@@ -255,7 +255,7 @@ export default function ContactUsPage() {
                     readOnly={!!user}
                     onChange={(e) => handleChange("phone", e.target.value)}
                     placeholder="+1 555 123 4567"
-                    className={`w-full rounded-xl border border-[var(--text-color)]/20 px-3.5 py-2.5 text-sm text-[var(--text-color)] outline-none focus:border-indigo-500 transition-colors ${user ? "bg-[var(--text-color)]/5 cursor-not-allowed" : "bg-transparent"
+                    className={`w-full rounded-xl border border-[var(--text-color)]/20 px-3.5 py-2.5 text-sm text-[var(--text-color)] outline-none focus:border-[#245558] transition-colors ${user ? "bg-[var(--text-color)]/5 cursor-not-allowed" : "bg-transparent"
                       }`}
                   />
                 </div>
@@ -269,7 +269,7 @@ export default function ContactUsPage() {
                     value={form.subject}
                     onChange={(e) => handleChange("subject", e.target.value)}
                     placeholder="e.g. Billing question, bug report, feedback"
-                    className="w-full rounded-xl border border-[var(--text-color)]/20 bg-transparent px-3.5 py-2.5 text-sm text-[var(--text-color)] outline-none focus:border-indigo-500 transition-colors"
+                    className="w-full rounded-xl border border-[var(--text-color)]/20 bg-transparent px-3.5 py-2.5 text-sm text-[var(--text-color)] outline-none focus:border-[#245558] transition-colors"
                   />
                 </div>
 
@@ -282,7 +282,7 @@ export default function ContactUsPage() {
                     value={form.message}
                     onChange={(e) => handleChange("message", e.target.value)}
                     placeholder="Tell us what's going on…"
-                    className="w-full rounded-xl border border-[var(--text-color)]/20 bg-transparent px-3.5 py-2.5 text-sm text-[var(--text-color)] outline-none focus:border-indigo-500 transition-colors resize-none"
+                    className="w-full rounded-xl border border-[var(--text-color)]/20 bg-transparent px-3.5 py-2.5 text-sm text-[var(--text-color)] outline-none focus:border-[#245558] transition-colors resize-none"
                   />
                 </div>
 

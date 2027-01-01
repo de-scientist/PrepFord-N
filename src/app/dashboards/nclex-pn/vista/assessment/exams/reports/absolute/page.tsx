@@ -292,7 +292,7 @@ function ReportCard({
         <div className="px-5 pb-5 border-t border-slate-100 pt-4 space-y-4">
 
           {comparison && (
-            <div className="rounded-xl border border-indigo-100 bg-green-100 px-4 py-3 space-y-3">
+            <div className="rounded-xl border border-[#478684]/25 bg-green-100 px-4 py-3 space-y-3">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <p className="text-md font-black text-[#12353B] uppercase tracking-wide">
                   How You Compare on This Exam ⚓
@@ -324,7 +324,7 @@ function ReportCard({
                 <MiniStat icon={XCircle} label="Others Failed" value={`${comparison.peersFailedCount}`} />
               </div>
 
-              <div className="h-2 w-full bg-white rounded-full overflow-hidden border border-indigo-100">
+              <div className="h-2 w-full bg-white rounded-full overflow-hidden border border-[#478684]/25">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-[#478684] to-[#245558] transition-all duration-700"
                   style={{ width: `${Math.max(0, Math.min(100, comparison.passRate))}%` }}
@@ -536,7 +536,7 @@ export default function ExamsReportsAbsolutePage() {
   if (userLoading) {
     return (
       <div style={{ marginLeft: leftWidth, marginRight: rightWidth, minHeight: `calc(100vh - ${navHeight}px)` }} className="flex items-center justify-center">
-        <p className="font-bold animate-pulse text-slate-500">Loading Your Reports . . . ⚓</p>
+        <p className="font-bold animate-pulse text-slate-500">Loading Your Reports . . .</p>
       </div>
     );
   }
@@ -549,7 +549,7 @@ export default function ExamsReportsAbsolutePage() {
       >
         {authModalStep === null && (
           <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl shadow-lg px-8 py-10 text-center space-y-5">
-            <h1 className="text-lg font-black text-[#12353B]">Please Log In to View Your Reports ⚓</h1>
+            <h1 className="text-lg font-black text-[#12353B]">Please Log In to View Your Reports</h1>
             <p className="text-sm text-slate-500">Every exam report you&apos;ve ever generated lives here.</p>
             <button
               onClick={() => setAuthModalStep("impel")}
@@ -605,7 +605,7 @@ export default function ExamsReportsAbsolutePage() {
         {/* HEADER */}
         <div className="bg-white border border-slate-200 rounded-2xl shadow-lg px-6 py-5 flex flex-wrap items-center justify-between gap-4 print:shadow-none print:border-0">
           <div>
-            <h1 className="text-xl font-black text-[#12353B]">Your Detailed Comparison Exam Reports ⚓</h1>
+            <h1 className="text-xl font-black text-[#12353B]">Your Detailed Comparison Exam Reports</h1>
             <p className="text-md text-[#12353B] mt-1">
               <span className="font-black">{myAttempts.length}</span> Total Reports , {" "}
               <span className="font-black">{passedCount}</span> Passed ,  {" "}
@@ -680,7 +680,7 @@ export default function ExamsReportsAbsolutePage() {
 
         {/* REPORT LIST */}
         {loading ? (
-          <p className="text-sm text-slate-400 text-center py-12 animate-pulse">Loading reports . . . ⚓</p>
+          <p className="text-sm text-slate-400 text-center py-12 animate-pulse">Loading reports . . .</p>
         ) : error ? (
           <p className="text-sm text-red-500 text-center py-12">{error}</p>
         ) : myAttempts.length > 0 ? (
@@ -700,7 +700,7 @@ export default function ExamsReportsAbsolutePage() {
           </div>
         ) : (
           <div className="w-full rounded-xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
-            <p className="text-sm font-semibold text-slate-500">No Reports Found ⚓</p>
+            <p className="text-sm font-semibold text-slate-500">No Reports Found</p>
             <button onClick={handleChooseExam} className="mt-3 rounded-lg bg-[#245558] px-4 py-2 text-xs font-bold text-white hover:bg-[#12353B] transition">
               Take Your First Exam
             </button>
@@ -750,7 +750,7 @@ export default function ExamsReportsAbsolutePage() {
 
           {hoveredMode && (
             <div className="fixed top-8 left-1/2 -translate-x-1/2 z-[100000] w-[92%] max-w-md">
-              <div className="relative rounded-xl border border-indigo-400 bg-white text-slate-700 shadow-2xl px-4 py-3 pr-9">
+              <div className="relative rounded-xl border border-[#478684] bg-white text-slate-700 shadow-2xl px-4 py-3 pr-9">
                 <button
                   onClick={() => setHoveredMode(null)}
                   aria-label="Close"

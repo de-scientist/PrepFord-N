@@ -76,7 +76,7 @@ export default function GoogleOneTapPage() {
 
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID) {
-      console.error("SKEW_LINE_GOOGLE_CLIENT_ID is not set ⚓")
+      console.error("SKEW_LINE_GOOGLE_CLIENT_ID is not set")
       setError("One Tap is not configured.")
       return
     }
@@ -134,16 +134,16 @@ export default function GoogleOneTapPage() {
 
         {error && (
           <div className="max-w-md w-full bg-yellow-100 border border-red-200 text-red-800 px-4 py-3 rounded-xl shadow-md text-sm flex items-center gap-3">
-            <span className="text-red-600 text-base shrink-0">⚓</span>
+            <span className="text-red-600 text-base shrink-0"></span>
             <span className="flex-1 leading-tight">{error}</span>
           </div>
         )}
 
         {status === 'loading' && (
-          <p className="text-sm text-blue-600">Signing you in . . . ⚓</p>
+          <p className="text-sm text-[#245558]">Signing you in . . .</p>
         )}
         {status === 'success' && (
-          <p className="text-sm text-green-600">Success! Redirecting . . . ⚓</p>
+          <p className="text-sm text-green-600">Success! Redirecting . . .</p>
         )}
 
         <div ref={buttonRef} />

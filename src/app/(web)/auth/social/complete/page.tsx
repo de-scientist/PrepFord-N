@@ -22,5 +22,5 @@ export default function SocialCompletePage() {
     window.location.replace(next); // full reload on /pages/entrance
   }, []);
 
-  return <p className="p-8 text-center text-sm text-gray-600">Signing you in . . . ⚓</p>;
+  return <p className="p-8 text-center text-sm text-gray-600">Signing you in . . .</p>;
 }

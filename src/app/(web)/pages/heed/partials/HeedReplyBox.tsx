@@ -88,14 +88,14 @@ export default function HeedReplyBox({
       });
 
       if (result?.error || result?.success === false) {
-        throw new Error(result.error ?? result.message ?? "Failed to send message ⚓");
+        throw new Error(result.error ?? result.message ?? "Failed to send message");
       }
 
       setText("");
       setSuccess("Sent ✅");
       onSent?.(clean, new Date().toISOString());
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to send message ⚓");
+      setError(err instanceof Error ? err.message : "Failed to send message");
     } finally {
       setIsSending(false);
     }
@@ -113,7 +113,7 @@ export default function HeedReplyBox({
     return (
       <button
         onClick={() => setOpen(true)}
-        className="group flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-3 text-sm font-bold opacity-80 transition hover:opacity-100 hover:border-blue-500 hover:bg-blue-500/5"
+        className="group flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-3 text-sm font-bold opacity-80 transition hover:opacity-100 hover:border-[#245558] hover:bg-[#245558]/5"
       >
         <MessageSquarePlus className="h-4 w-4 transition group-hover:scale-110" />
         Start A New Conversation
@@ -131,13 +131,13 @@ export default function HeedReplyBox({
           onChange={(e) => setText(e.target.value)}
           onKeyDown={onKeyDown}
           placeholder={parent ? "Type a reply . . ." : "Tell us what you need . . ."}
-          className="max-h-40 flex-1 resize-none rounded-2xl border bg-transparent px-4 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
+          className="max-h-40 flex-1 resize-none rounded-2xl border bg-transparent px-4 py-2.5 text-sm outline-none transition focus:border-[#245558] focus:ring-2 focus:ring-[#245558]/30"
         />
         <button
           onClick={handleSend}
           disabled={isSending || text.trim().length === 0}
           aria-label="Send"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white shadow-md transition hover:bg-blue-700 hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#245558] text-white shadow-md transition hover:bg-[#12353B] hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100"
         >
           <Send className={`h-4 w-4 ${isSending ? "animate-pulse" : ""}`} />
         </button>
@@ -178,7 +178,7 @@ export default function HeedReplyBox({
             key={c}
             onClick={() => setCategory(c)}
             className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
-              category === c ? "border-blue-600 bg-blue-600 text-white" : "hover:bg-[var(--text-color)]/10"
+              category === c ? "border-[#245558] bg-[#245558] text-white" : "hover:bg-[var(--text-color)]/10"
             }`}
           >
             {c}

@@ -114,7 +114,7 @@ export default function RecoveryPasswordPage() {
                 return
             }
 
-            setSuccess(`A recovery code (or link) has been sent to ${email} ⚓`)
+            setSuccess(`A recovery code (or link) has been sent to ${email}`)
             setStep('code')
             startResendCooldown()
         } catch (err: unknown) {
@@ -151,7 +151,7 @@ export default function RecoveryPasswordPage() {
                 setError(response.error)
                 return
             }
-            setSuccess('Code resent ⚓')
+            setSuccess('Code resent')
             startResendCooldown()
         } catch (err: unknown) {
             setError(err instanceof Error ? err.message : 'Unable to resend code.')
@@ -303,7 +303,7 @@ export default function RecoveryPasswordPage() {
                         Enter the email of your account, confirm the code (or link) we will send to your Email Account, then enter a new password.
                     </p>
 
-                    <p className="text-blue-500 font-bold text-sm text-center">  Note Down Your New Password for next Login</p>
+                    <p className="text-[#245558] font-bold text-sm text-center">  Note Down Your New Password for next Login</p>
 
                     {/* Alert Message */}
                     {(error || success) && (
@@ -356,7 +356,7 @@ export default function RecoveryPasswordPage() {
                                 disabled={isLoading}
                                 className="w-full bg-[#245558] text-white py-2 rounded-lg hover:bg-[#12353B] font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
                             >
-                                {isLoading ? 'Sending . . . ⚓' : 'Send Recovery Code'}
+                                {isLoading ? 'Sending . . .' : 'Send Recovery Code'}
                             </button>
                         </form>
                     )}
@@ -392,7 +392,7 @@ export default function RecoveryPasswordPage() {
                                 disabled={isLoading}
                                 className="w-full bg-[#245558] text-white py-2 rounded-lg hover:bg-[#12353B] font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
                             >
-                                {isLoading ? 'Verifying . . . ⚓' : 'Verify Code'}
+                                {isLoading ? 'Verifying . . .' : 'Verify Code'}
                             </button>
 
                             <button
@@ -504,7 +504,7 @@ export default function RecoveryPasswordPage() {
                                 disabled={isLoading}
                                 className="w-full bg-[#245558] text-white py-2 rounded-lg hover:bg-[#12353B] font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
                             >
-                                {isLoading ? 'Saving . . . ⚓' : 'Save New Credentials'}
+                                {isLoading ? 'Saving . . .' : 'Save New Credentials'}
                             </button>
                         </form>
                     )}
@@ -513,7 +513,7 @@ export default function RecoveryPasswordPage() {
                     {step === 'done' && (
                         <div className="text-center space-y-3">
                             <FiCheckCircle className="text-green-500 text-4xl mx-auto" />
-                            <h3 className="text-lg font-semibold text-gray-800">All set ⚓</h3>
+                            <h3 className="text-lg font-semibold text-gray-800">All set</h3>
                             <p className="text-sm text-gray-600">Redirecting you to login . . .</p>
                         </div>
                     )}

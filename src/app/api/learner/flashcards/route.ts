@@ -165,7 +165,7 @@ export async function POST(req: NextRequest) {
       persistenceSupported: false,
       missingBackendContract: MISSING_FLASHCARD_PERSISTENCE_CONTRACT,
       error:
-        "Backend flashcard review persistence is not yet available on the hosted Castoline .NET API.",
+        "Backend flashcard review persistence is not yet available on the hosted PrepFord backend API.",
       computedSchedule,
     },
     { status: 501 }

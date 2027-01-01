@@ -27,7 +27,7 @@ interface SegmentPresentation {
 }
 
 const SEGMENT_PRESENTATION: Record<string, SegmentPresentation> = {
-    ATI_TEAS: { icon: ClipboardList, accent: "from-indigo-500 to-indigo-700", ring: "hover:ring-indigo-400" },
+    ATI_TEAS: { icon: ClipboardList, accent: "from-[#245558] to-[#12353B]", ring: "hover:ring-[#478684]" },
     HESI_A2: { icon: Stethoscope, accent: "from-sky-500 to-sky-700", ring: "hover:ring-sky-400" },
     RN_NURSING: { icon: HeartPulse, accent: "from-rose-500 to-rose-700", ring: "hover:ring-rose-400" },
     LPN_NURSING: { icon: Syringe, accent: "from-emerald-500 to-emerald-700", ring: "hover:ring-emerald-400" },
@@ -84,7 +84,7 @@ export default function EntrancePage() {
                 )}
 
                 {!isLoading && orderedPrograms.length === 0 && (
-                    <p className="text-center text-slate-400">No Programs Found ⚓</p>
+                    <p className="text-center text-slate-400">No Programs Found</p>
                 )}
 
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">

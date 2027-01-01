@@ -185,7 +185,7 @@ export function RatWorkspace({ pathwaySlug }: { pathwaySlug: PathwaySlug }) {
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6">
       <DevSimulationBanner
         title="Readiness Assessment Test (RAT) — Simulated Scoring (Dev Mode)"
-        description="Preserves PREform's exact 4-tier non-overlapping readiness scale. Simulated outcomes are for frontend demonstration only and do not represent official clinical licensure readiness."
+        description="Preserves PrepFord's exact 4-tier non-overlapping readiness scale. Simulated outcomes are for frontend demonstration only and do not represent official clinical licensure readiness."
       />
 
       {activeSession ? (

@@ -99,7 +99,7 @@ function SearchContent() {
 
             if (res.error || !res.data) {
                 setData(null);
-                setError(res.error ?? "Search failed ⚓");
+                setError(res.error ?? "Search failed");
             } else {
                 setData(res.data);
                 if (record) loadHistory();
@@ -489,7 +489,7 @@ function SearchContent() {
                             </div>
 
                             {history.length === 0 ? (
-                                <p className="py-6 text-center text-sm text-slate-500">No searches yet ⚓</p>
+                                <p className="py-6 text-center text-sm text-slate-500">No searches yet</p>
                             ) : (
                                 <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200">
                                     {history.map((h, i) => (
@@ -537,7 +537,7 @@ function SearchContent() {
                                         <button
                                             type="button"
                                             onClick={() => refine(g.scope)}
-                                            className="text-xs font-semibold text-blue-600 hover:underline"
+                                            className="text-xs font-semibold text-[#245558] hover:underline"
                                         >
                                             Show all in {g.label} →
                                         </button>
@@ -562,7 +562,7 @@ function SearchContent() {
                     {/* Empty */}
                     {hasQuery && !loading && !error && data && groups.length === 0 && (
                         <div className="py-10 text-center">
-                            <p className="text-sm text-slate-500">No Matches Found , Try Another Word ⚓</p>
+                            <p className="text-sm text-slate-500">No Matches Found , Try Another Word</p>
                             {data.didYouMean && data.didYouMean.length > 0 && (
                                 <p className="mt-2 text-xs text-slate-500">
                                     Did you mean:{" "}

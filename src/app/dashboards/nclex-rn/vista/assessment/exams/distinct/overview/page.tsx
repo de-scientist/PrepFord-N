@@ -359,8 +359,8 @@ export default function StrataExamsPage() {
                 className={`
                     px-5 py-2 rounded-xl shadow-2xl text-black font-semibold
                     transition-all duration-300 flex items-center justify-between gap-3
-                    bg-gradient-to-r ${toastType.type === "success" ? "from-green-300 via-pink-300 to-indigo-300 " : ""
-                  } ${toastType.type === "error" ? "from-red-500 to-red-700" : ""} ${toastType.type === "info" ? "from-blue-500 to-blue-700" : ""
+                    bg-gradient-to-r ${toastType.type === "success" ? "from-green-300 via-pink-300 to-[#478684] " : ""
+                  } ${toastType.type === "error" ? "from-red-500 to-red-700" : ""} ${toastType.type === "info" ? "from-[#478684] to-[#245558]" : ""
                   }
                   `}
               >
@@ -385,8 +385,8 @@ export default function StrataExamsPage() {
                 className={`
                     px-5 py-2 rounded-xl shadow-2xl text-black font-semibold
                     transition-all duration-300 flex items-center justify-between gap-3
-                    bg-gradient-to-r ${toastType.type === "success" ? "from-green-300 via-pink-300 to-indigo-300 " : ""
-                  } ${toastType.type === "error" ? "from-red-500 to-red-700" : ""} ${toastType.type === "info" ? "from-blue-500 to-blue-700" : ""
+                    bg-gradient-to-r ${toastType.type === "success" ? "from-green-300 via-pink-300 to-[#478684] " : ""
+                  } ${toastType.type === "error" ? "from-red-500 to-red-700" : ""} ${toastType.type === "info" ? "from-[#478684] to-[#245558]" : ""
                   }
                   `}
               >
@@ -626,7 +626,7 @@ export default function StrataExamsPage() {
                   onClick={() => {
                     setDynamicLearningStrataName(null);
                     setCurrentPage(1);
-                    showToast("Learning Strata Cleared ⚓");
+                    showToast("Learning Strata Cleared");
                   }}
                   className="ml-3 px-4 py-1.5 text-xs rounded-full bg-gradient-to-r from-gray-500 to-gray-700 text-white"
                 >
@@ -768,7 +768,7 @@ export default function StrataExamsPage() {
                           const s = strataName.examActions[0].status ?? "";
                           const statusColors: Record<string, string> = {
                             Completed: "bg-green-800 text-white",
-                            InProgress: "bg-blue-800 text-white",
+                            InProgress: "bg-[#245558] text-white",
                             Cancelled: "bg-red-800 text-white",
                             Paused: "bg-yellow-800 text-black",
                             Resumed: "bg-cyan-800 text-white",
@@ -796,7 +796,7 @@ export default function StrataExamsPage() {
                           <>
                             <span className="relative flex h-3 w-3">
                               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-60" />
-                              <span className="relative inline-flex rounded-full h-3 w-3 bg-blue-500" />
+                              <span className="relative inline-flex rounded-full h-3 w-3 bg-[#245558]" />
                             </span>
 
                             <span className="relative flex h-3 w-3">
@@ -991,7 +991,7 @@ export default function StrataExamsPage() {
                   bg-gradient-to-r
                   from-blue-300
                   via-yellow-700
-                  to-indigo-300
+                  to-[#478684]
                 ">
           <div className="text-3xl font-bold mb-3">
             Missing Parent Identifier ⚓

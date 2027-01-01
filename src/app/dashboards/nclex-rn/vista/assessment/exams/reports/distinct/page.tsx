@@ -550,7 +550,7 @@ export default function DistinctExamResultsPage() {
         {/* Fallback prompt — shown only if the person dismisses every modal */}
         {authModalStep === null && (
           <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl shadow-lg px-8 py-10 text-center space-y-5">
-            <h1 className="text-lg font-black text-[#12353B]">Please Log In to View Your Results ⚓</h1>
+            <h1 className="text-lg font-black text-[#12353B]">Please Log In to View Your Results</h1>
             <p className="text-sm text-slate-500">
               You need an account to see this exam&apos;s results.
             </p>
@@ -770,7 +770,7 @@ export default function DistinctExamResultsPage() {
             <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700"> Pass Mark : {displayValue(exam.passMark)}% </span>
             <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Series : {displayValue(exam.series)}</span>
             <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Level : {displayValue(exam.level)}</span>
-            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">    Year : {displayValue(exam.year)}</span>
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#478684]/10 text-[#245558]">    Year : {displayValue(exam.year)}</span>
             <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600">Difficulty : {displayValue(exam.difficulty)}</span>
             <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Status : {displayValue(exam.status)}</span>
             <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Year : {displayValue(exam.year)}</span>
@@ -1177,7 +1177,7 @@ export default function DistinctExamResultsPage() {
 
           {hoveredMode && (
             <div className="fixed top-8 left-1/2 -translate-x-1/2 z-[100000] w-[92%] max-w-md">
-              <div className="relative rounded-xl border border-indigo-400 bg-white text-slate-700 shadow-2xl px-4 py-3 pr-9">
+              <div className="relative rounded-xl border border-[#478684] bg-white text-slate-700 shadow-2xl px-4 py-3 pr-9">
                 <button
                   onClick={() => setHoveredMode(null)}
                   aria-label="Close"

@@ -32,7 +32,7 @@ function DaySeparator({ value }: { value?: string | null }) {
 
 function SupportAvatar() {
   return (
-    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-blue-600 text-white shadow">
+    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#245558] to-blue-600 text-white shadow">
       <Headset className="h-4 w-4" />
     </div>
   );
@@ -70,7 +70,7 @@ function CurrentHeedMessageView() {
 
   const statusTone =
     message?.status === "Resolved" ? "bg-green-100 text-green-800"
-    : message?.status === "Responded" ? "bg-blue-100 text-blue-800"
+    : message?.status === "Responded" ? "bg-blue-100 text-[#12353B]"
     : "bg-yellow-100 text-yellow-800";
 
   const actionBtn = "flex h-9 w-9 items-center justify-center rounded-full border transition hover:scale-105 hover:bg-[var(--text-color)]/10 active:scale-95 disabled:opacity-40";
@@ -166,7 +166,7 @@ function CurrentHeedMessageView() {
                 <p className="mb-1 mr-2 text-right text-[11px] font-bold uppercase tracking-wide opacity-60">
                   Your Message
                 </p>
-                <div className="rounded-2xl rounded-tr-sm bg-blue-600 px-4 py-2.5 text-white shadow-md">
+                <div className="rounded-2xl rounded-tr-sm bg-[#245558] px-4 py-2.5 text-white shadow-md">
                   <p className="whitespace-pre-wrap break-words text-sm">{message.message}</p>
                   <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-blue-100">
                     <span>{formatTime(message.createdAt)}</span>
@@ -196,7 +196,7 @@ function CurrentHeedMessageView() {
                 </p>
 
                 {hasReply ? (
-                  <div className="rounded-2xl rounded-tl-sm border border-blue-400/50 bg-[var(--content-bg)] px-4 py-2.5 shadow-md">
+                  <div className="rounded-2xl rounded-tl-sm border border-[#478684]/50 bg-[var(--content-bg)] px-4 py-2.5 shadow-md">
                     <p className="whitespace-pre-wrap break-words text-sm">{message.response}</p>
                     <div className="mt-1 text-right text-[10px] opacity-50">
                       {formatTime(message.respondedAt)}
@@ -212,7 +212,7 @@ function CurrentHeedMessageView() {
                           style={{ animationDelay: `${d}ms` }}
                         />
                       ))}
-                      <span className="ml-2 text-xs opacity-70">Our team is working on it ⚓</span>
+                      <span className="ml-2 text-xs opacity-70">Our team is working on it</span>
                     </div>
                   </div>
                 )}
@@ -223,7 +223,7 @@ function CurrentHeedMessageView() {
             {localReplies.map((r) => (
               <div key={r.id} className="flex justify-end">
                 <div className="max-w-[85%] md:max-w-[75%]">
-                  <div className="rounded-2xl rounded-tr-sm bg-blue-600 px-4 py-2.5 text-white shadow-md">
+                  <div className="rounded-2xl rounded-tr-sm bg-[#245558] px-4 py-2.5 text-white shadow-md">
                     <p className="whitespace-pre-wrap break-words text-sm">{r.text}</p>
                     <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-blue-100">
                       <span>{formatTime(r.sentAt)}</span>
@@ -263,7 +263,7 @@ function CurrentHeedMessageView() {
 
 export default function CurrentHeedMessagePage() {
   return (
-    <Suspense fallback={<div className="min-h-screen pt-20 text-center opacity-70">Loading . . . ⚓</div>}>
+    <Suspense fallback={<div className="min-h-screen pt-20 text-center opacity-70">Loading . . .</div>}>
       <CurrentHeedMessageView />
     </Suspense>
   );

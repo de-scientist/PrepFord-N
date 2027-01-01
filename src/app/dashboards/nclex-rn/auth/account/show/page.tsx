@@ -80,7 +80,7 @@ export default function ProfileShowPage() {
         className="pt-16 flex items-center justify-center"
         style={{ marginLeft: leftWidth, marginRight: rightWidth, minHeight: `calc(100vh - ${navHeight}px)` }}
       >
-        <p className="text-sm font-bold opacity-60 text-[var(--text-color)]">Loading profile . . . ⚓</p>
+        <p className="text-sm font-bold opacity-60 text-[var(--text-color)]">Loading profile . . .</p>
       </main>
     );
   }
@@ -127,7 +127,7 @@ export default function ProfileShowPage() {
 
         {/* ─────────────────────────────────────────────────────────────────────── */}
         {/* Header card */}
-        <div className="rounded-2xl border border-[var(--text-color)]/15 bg-gradient-to-br from-emerald-500/10 via-indigo-500/10 to-cyan-500/10 backdrop-blur-xl px-5 py-6 md:px-8 md:py-8 flex flex-col sm:flex-row items-center sm:items-start gap-5">
+        <div className="rounded-2xl border border-[var(--text-color)]/15 bg-gradient-to-br from-emerald-500/10 via-[#478684]/10 to-cyan-500/10 backdrop-blur-xl px-5 py-6 md:px-8 md:py-8 flex flex-col sm:flex-row items-center sm:items-start gap-5">
 
           <div className="flex-1 text-center sm:text-left">
             <h1 className="text-xl md:text-2xl font-bold text-[var(--text-color)]">{user.userName}</h1>

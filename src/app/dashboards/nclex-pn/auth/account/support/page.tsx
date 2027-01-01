@@ -98,7 +98,7 @@ export default function SupportPage() {
         return
       }
 
-      setSuccess('Your issue has been submitted. Our team will reach out shortly ⚓')
+      setSuccess('Your issue has been submitted. Our team will reach out shortly')
       setSubmitted(true)
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Unable to submit your issue right now.')
@@ -145,7 +145,7 @@ export default function SupportPage() {
           />
 
           <div className="z-10 w-full p-8 bg-gradient-to-t from-black/70 via-black/40 to-transparent text-white text-center">
-            <h2 className="text-3xl font-extrabold drop-shadow-lg">We&apos;ve Got You ⚓</h2>
+            <h2 className="text-3xl font-extrabold drop-shadow-lg">We&apos;ve Got You</h2>
             <p className="text-sm mt-2 drop-shadow-md">
               Let us know what&apos;s going on and our team will follow up directly.
             </p>
@@ -275,13 +275,13 @@ export default function SupportPage() {
                 disabled={isLoading || userLoading}
                 className="w-full bg-[#245558] text-white py-2 rounded-lg hover:bg-[#12353B] font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
               >
-                {isLoading ? 'Submitting . . . ⚓' : userLoading ? 'Checking Your Session . . . ⚓' : 'Submit the Issue'}
+                {isLoading ? 'Submitting . . .' : userLoading ? 'Checking Your Session . . .' : 'Submit the Issue'}
               </button>
             </form>
           ) : (
             <div className="text-center space-y-3">
               <FiCheckCircle className="text-green-500 text-4xl mx-auto" />
-              <h3 className="text-lg font-semibold text-gray-800">Thanks for Reaching Out ⚓</h3>
+              <h3 className="text-lg font-semibold text-gray-800">Thanks for Reaching Out</h3>
               <p className="text-sm text-gray-600">
                 We&apos;ve logged your issue and will follow up at {email} or by phoneasap.
               </p>

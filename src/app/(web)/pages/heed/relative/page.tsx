@@ -25,7 +25,7 @@ const FILTERS: { key: Filter; label: string; icon: React.ReactNode }[] = [
 function StatusBadge({ status }: { status?: string | null }) {
   const classes =
     status === "Resolved" ? "bg-green-100 text-green-800"
-    : status === "Responded" ? "bg-blue-100 text-blue-800"
+    : status === "Responded" ? "bg-blue-100 text-[#12353B]"
     : "bg-yellow-100 text-yellow-800";
   return (
     <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold ${classes}`}>
@@ -111,7 +111,7 @@ export default function RelativeHeedMessagesPage() {
         {/* Header */}
         <div className="rounded-2xl border border-[var(--text-color)]/40 bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-pink-500/10 px-5 py-4 text-center shadow-sm">
           <h1 className="text-2xl font-extrabold md:text-3xl">Your Inbox</h1>
-          <p className="text-sm opacity-70">Conversations with our support team ⚓</p>
+          <p className="text-sm opacity-70">Conversations with our support team</p>
           {unreadIds.length > 0 && (
             <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-red-600 px-3 py-0.5 text-xs font-bold text-white">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
@@ -136,7 +136,7 @@ export default function RelativeHeedMessagesPage() {
                 }}
                 className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                   statusFilter === f.key
-                    ? "bg-blue-600 text-white shadow"
+                    ? "bg-[#245558] text-white shadow"
                     : "opacity-70 hover:bg-[var(--text-color)]/10 hover:opacity-100"
                 }`}
               >
@@ -203,7 +203,7 @@ export default function RelativeHeedMessagesPage() {
 
         {/* Bulk bar */}
         {selected.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-blue-500/50 bg-blue-500/10 px-4 py-2 text-xs font-bold shadow-sm">
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#245558]/50 bg-[#245558]/10 px-4 py-2 text-xs font-bold shadow-sm">
             <span>{selected.length} selected</span>
             <button onClick={() => apply(selected, "Read")} disabled={isUpdating} className="flex items-center gap-1 rounded-full border px-3 py-1 hover:bg-[var(--text-color)]/10 disabled:opacity-40"><MailOpen className="h-3 w-3" />Read</button>
             <button onClick={() => apply(selected, "Unread")} disabled={isUpdating} className="flex items-center gap-1 rounded-full border px-3 py-1 hover:bg-[var(--text-color)]/10 disabled:opacity-40"><Mail className="h-3 w-3" />Unread</button>
@@ -241,7 +241,7 @@ export default function RelativeHeedMessagesPage() {
             <p className="text-sm font-semibold opacity-80">
               {statusFilter === "All" ? "No replies yet" : `No ${statusFilter.toLowerCase()} messages`}
             </p>
-            <p className="text-xs opacity-50">Start a conversation above and we will get back to you ⚓</p>
+            <p className="text-xs opacity-50">Start a conversation above and we will get back to you</p>
           </div>
         )}
 
@@ -258,7 +258,7 @@ export default function RelativeHeedMessagesPage() {
                 key={m.guidId}
                 className={`group relative flex items-center gap-3 overflow-hidden rounded-2xl border p-3.5 pl-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg ${
                   isSelected
-                    ? "border-blue-500 bg-blue-500/10"
+                    ? "border-[#245558] bg-[#245558]/10"
                     : isUnread
                     ? "border-red-500/50 bg-red-500/[0.04]"
                     : "hover:bg-[var(--text-color)]/[0.04]"
@@ -305,8 +305,8 @@ export default function RelativeHeedMessagesPage() {
                     <p className={`mt-0.5 line-clamp-2 text-xs md:text-sm ${isUnread ? "opacity-90" : "opacity-65"}`}>
                       {m.response ? (
                         <>
-                          <Headset className="mr-1 inline h-3.5 w-3.5 -translate-y-px text-blue-500" />
-                          <span className="font-semibold text-blue-500">Support: </span>
+                          <Headset className="mr-1 inline h-3.5 w-3.5 -translate-y-px text-[#245558]" />
+                          <span className="font-semibold text-[#245558]">Support: </span>
                           {m.response}
                         </>
                       ) : (
@@ -375,7 +375,7 @@ export default function RelativeHeedMessagesPage() {
                   onClick={() => setCurrentPage(p)}
                   className={`h-9 w-9 rounded-full border text-sm font-bold transition ${
                     p === safePage
-                      ? "border-blue-600 bg-blue-600 text-white shadow"
+                      ? "border-[#245558] bg-[#245558] text-white shadow"
                       : "hover:bg-[var(--text-color)]/10"
                   }`}
                 >

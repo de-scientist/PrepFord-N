@@ -154,7 +154,7 @@ export default function AuthModal({
         return;
       }
 
-      setLoginSuccess("Login Successful ! Redirecting . . . ⚓");
+      setLoginSuccess("Login Successful ! Redirecting . . .");
       setLoginError("");
       setTimeout(() => {
         onClose();
@@ -351,7 +351,7 @@ export default function AuthModal({
             <>
               {loginError && (
                 <div className="mb-3 relative bg-yellow-100 border border-red-200 text-red-800 px-4 py-3 rounded-xl shadow-sm text-sm flex items-center gap-3">
-                  <span className="text-red-600 shrink-0">⚓</span>
+                  <span className="text-red-600 shrink-0"></span>
                   <span className="flex-1 leading-tight">{loginError}</span>
                   <button type="button" onClick={() => setLoginError("")} className="text-red-800 hover:text-red-700">✕</button>
                 </div>
@@ -418,7 +418,7 @@ export default function AuthModal({
                   disabled={loginLoading}
                   className="w-full bg-[#245558] text-white py-2 rounded-lg hover:bg-[#12353B] font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
                 >
-                  {loginLoading ? "Logging in . . . ⚓" : "Submit and Login"}
+                  {loginLoading ? "Logging in . . ." : "Submit and Login"}
                 </button>
 
                 <div className="flex flex-row gap-3 pt-2">
@@ -594,7 +594,7 @@ export default function AuthModal({
                   disabled={regLoading}
                   className="w-full bg-[#245558] text-white py-2 rounded-lg hover:bg-[#12353B] font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
                 >
-                  {regLoading ? "Registering . . . ⚓" : "Submit and Register"}
+                  {regLoading ? "Registering . . ." : "Submit and Register"}
                 </button>
 
                 <div className="flex flex-row gap-3 pt-2">

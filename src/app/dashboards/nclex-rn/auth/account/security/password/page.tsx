@@ -33,7 +33,7 @@ function PasswordField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           autoComplete={autoComplete}
-          className="w-full rounded-lg border border-[var(--text-color)]/20 bg-[var(--content-bg)] px-3 py-2 pr-9 text-sm text-[var(--text-color)] focus:outline-none focus:ring-2 focus:ring-indigo-400/50"
+          className="w-full rounded-lg border border-[var(--text-color)]/20 bg-[var(--content-bg)] px-3 py-2 pr-9 text-sm text-[var(--text-color)] focus:outline-none focus:ring-2 focus:ring-[#478684]/50"
         />
         <button
           type="button"
@@ -88,7 +88,7 @@ function PinField({
           value={value}
           onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))}
           autoComplete={autoComplete}
-          className="w-full rounded-lg border border-[var(--text-color)]/20 bg-[var(--content-bg)] px-3 py-2 pr-9 text-sm tracking-[0.3em] text-[var(--text-color)] focus:outline-none focus:ring-2 focus:ring-indigo-400/50"
+          className="w-full rounded-lg border border-[var(--text-color)]/20 bg-[var(--content-bg)] px-3 py-2 pr-9 text-sm tracking-[0.3em] text-[var(--text-color)] focus:outline-none focus:ring-2 focus:ring-[#478684]/50"
         />
         <button
           type="button"
@@ -185,7 +185,7 @@ export default function ChangePasswordPage() {
         className="pt-16 flex items-center justify-center"
         style={{ marginLeft: leftWidth, marginRight: rightWidth, minHeight: `calc(100vh - ${navHeight}px)` }}
       >
-        <p className="text-sm font-bold opacity-60 text-[var(--text-color)]">Loading . . . ⚓</p>
+        <p className="text-sm font-bold opacity-60 text-[var(--text-color)]">Loading . . .</p>
       </main>
     );
   }

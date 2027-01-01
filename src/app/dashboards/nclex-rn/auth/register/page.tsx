@@ -626,7 +626,7 @@ export default function RegisterPage() {
                                     disabled={isLoading}
                                     className="w-full bg-[#245558] text-white py-2 rounded-lg hover:bg-yellow-900 font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
                                 >
-                                    {isLoading ? 'Registering . . . ⚓' : 'Submit and Register'}
+                                    {isLoading ? 'Registering . . .' : 'Submit and Register'}
                                 </button>
 
                                 {/* Submit */}

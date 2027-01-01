@@ -20,7 +20,7 @@ const badgePool = [
     { label: 'New', color: 'bg-green-500', icon: <FaStar className="mr-1" /> },
     { label: 'Hot', color: 'bg-red-500', icon: <FaFire className="mr-1" /> },
     { label: 'Updated', color: 'bg-yellow-500', icon: <FaBolt className="mr-1" /> },
-    { label: 'Popular', color: 'bg-indigo-500', icon: <FaCrown className="mr-1" /> },
+    { label: 'Popular', color: 'bg-[#245558]', icon: <FaCrown className="mr-1" /> },
 ]
 
 interface DashboardCard {
@@ -52,7 +52,7 @@ const rawCards: DashboardCard[] = [
     {
         label: 'NCLEX-RN DASHBOARD',
         description: 'Manage your NCLEX-RN practice exams, study hierarchy, and analytics.',
-        icon: <FaUserGraduate className="text-blue-600 text-3xl" />,
+        icon: <FaUserGraduate className="text-[#245558] text-3xl" />,
         route: '/dashboards/nclex-rn',
     },
     {
@@ -70,7 +70,7 @@ const rawCards: DashboardCard[] = [
     {
         label: 'CUSTOM EXAM BUILDER',
         description: 'Build customized NCLEX-RN and NCLEX-PN practice examinations.',
-        icon: <FaClipboardList className="text-indigo-600 text-3xl" />,
+        icon: <FaClipboardList className="text-[#245558] text-3xl" />,
         route: '/pages/create',
     },
 ]
@@ -122,7 +122,7 @@ export default function DashboardsPage() {
                             <div
                                 key={index}
                                 onClick={() => handleCardClick(card.route)}
-                                className={`relative cursor-pointer bg-gradient-to-br from-indigo-200 via-gray-50 to-pink-100 rounded-xl shadow hover:shadow-xl transition-all duration-300 p-5 border hover:border-green-500 ${isLastOpened ? 'ring-2 ring-purple-400 bg-purple-50' : ''
+                                className={`relative cursor-pointer bg-gradient-to-br from-[#478684]/20 via-gray-50 to-pink-100 rounded-xl shadow hover:shadow-xl transition-all duration-300 p-5 border hover:border-green-500 ${isLastOpened ? 'ring-2 ring-purple-400 bg-purple-50' : ''
                                     }`}
                             >
                                 {card.badge && (

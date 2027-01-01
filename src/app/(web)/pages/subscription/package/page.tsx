@@ -23,8 +23,8 @@ function SubscriptionPackageCallbackContent() {
   });
 
   return (
-    <main className="mt-3 flex items-center justify-center px-6 py-16 bg-gradient-to-b from-indigo-100 via-amber-100 to-green-100">
-      <div className="w-full max-w-lg rounded-2xl border border-blue-800 bg-gradient-to-b from-green-100 via-blue-100 to-indigo-100 shadow-sm p-8 text-center">
+    <main className="mt-3 flex items-center justify-center px-6 py-16 bg-gradient-to-b from-[#FBF9F4] via-amber-100 to-green-100">
+      <div className="w-full max-w-lg rounded-2xl border border-[#245558] bg-gradient-to-b from-green-100 via-blue-100 to-[#F4DCAE]/30 shadow-sm p-8 text-center">
         {isCancel ? (
           <>
             <div className="text-5xl mb-4">⚠️</div>
@@ -59,11 +59,11 @@ function SubscriptionPackageCallbackContent() {
               </li>
               <li>
                 If your access hasn&apos;t updated in a few minutes, check your status in{" "}
-                <Link href={`/dashboards/${dashboard}/vista/subscriptions/packages`} className="text-blue-600 font-medium hover:underline">
+                <Link href={`/dashboards/${dashboard}/vista/subscriptions/packages`} className="text-[#245558] font-medium hover:underline">
                   My Subscriptions
                 </Link>{" "}
                 or{" "}
-                <Link href="/pages/contact-us" className="text-blue-600 font-medium hover:underline">
+                <Link href="/pages/contact-us" className="text-[#245558] font-medium hover:underline">
                   contact support ({EMAILS.SUPPORT})
                 </Link>{" "}
                 with the Subscription ID above.
@@ -75,14 +75,14 @@ function SubscriptionPackageCallbackContent() {
         <div className="flex flex-wrap justify-center gap-3">
           <Link
             href={`/dashboards/${dashboard}/vista/subscriptions/items`}
-            className="rounded-lg bg-indigo-600 text-white px-5 py-2 text-sm font-semibold hover:bg-indigo-500 transition"
+            className="rounded-lg bg-[#245558] text-white px-5 py-2 text-sm font-semibold hover:bg-[#245558] transition"
           >
             View Subscriptions
           </Link>
 
           <Link
             href={`/dashboards/${dashboard}`}
-            className="rounded-lg bg-blue-600 text-white px-5 py-2 text-sm font-semibold hover:bg-blue-500 transition"
+            className="rounded-lg bg-[#245558] text-white px-5 py-2 text-sm font-semibold hover:bg-[#245558] transition"
           >
             Go To Dashboard
           </Link>
@@ -110,8 +110,8 @@ function SubscriptionPackageCallbackContent() {
 
 function SubscriptionPackageCallbackFallback() {
   return (
-    <main className="mt-3 flex items-center justify-center px-6 py-16 bg-gradient-to-b from-indigo-100 via-amber-100 to-green-100">
-      <div className="w-full max-w-lg rounded-2xl border border-blue-800 bg-gradient-to-b from-green-100 via-blue-100 to-indigo-100 shadow-sm p-8 text-center">
+    <main className="mt-3 flex items-center justify-center px-6 py-16 bg-gradient-to-b from-[#FBF9F4] via-amber-100 to-green-100">
+      <div className="w-full max-w-lg rounded-2xl border border-[#245558] bg-gradient-to-b from-green-100 via-blue-100 to-[#F4DCAE]/30 shadow-sm p-8 text-center">
         <p className="text-slate-500 text-sm">Loading your subscription status…</p>
       </div>
     </main>

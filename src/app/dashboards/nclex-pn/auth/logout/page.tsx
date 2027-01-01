@@ -76,7 +76,7 @@ export default function WebLogoutPage() {
           </h1>
 
           <p className="text-sm text-gray-600">
-            You&apos;ve been signed out of <span className="font-semibold text-blue-700">{APP_NAME}</span>.
+            You&apos;ve been signed out of <span className="font-semibold text-[#245558]">{APP_NAME}</span>.
             Thanks for spending time with us today — your progress is safe and waiting for you.
           </p>
 

@@ -56,7 +56,7 @@ function Field({
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-1 w-full rounded-lg border border-[var(--text-color)]/20 bg-[var(--content-bg)] px-3 py-2 text-sm text-[var(--text-color)] focus:outline-none focus:ring-2 focus:ring-indigo-400/50"
+        className="mt-1 w-full rounded-lg border border-[var(--text-color)]/20 bg-[var(--content-bg)] px-3 py-2 text-sm text-[var(--text-color)] focus:outline-none focus:ring-2 focus:ring-[#478684]/50"
       />
     </label>
   );
@@ -83,7 +83,7 @@ function TextAreaField({
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
         rows={4}
-        className="mt-1 w-full rounded-lg border border-[var(--text-color)]/20 bg-[var(--content-bg)] px-3 py-2 text-sm text-[var(--text-color)] focus:outline-none focus:ring-2 focus:ring-indigo-400/50 resize-none"
+        className="mt-1 w-full rounded-lg border border-[var(--text-color)]/20 bg-[var(--content-bg)] px-3 py-2 text-sm text-[var(--text-color)] focus:outline-none focus:ring-2 focus:ring-[#478684]/50 resize-none"
       />
     </label>
   );
@@ -123,7 +123,7 @@ export default function ProfileEditPage() {
     try {
       const result = await updateCurrentUserProfile(form);
       if (result?.error) throw new Error(result.error);
-      setSaveMessage({ text: "Profile updated successfully ⚓", ok: true });
+      setSaveMessage({ text: "Profile updated successfully", ok: true });
     } catch (err) {
       console.error("❌ [ProfileEditPage] Failed to save profile:", err);
       setSaveMessage({ text: "Failed to update profile. Please try again.", ok: false });
@@ -138,7 +138,7 @@ export default function ProfileEditPage() {
         className="pt-16 flex items-center justify-center"
         style={{ marginLeft: leftWidth, marginRight: rightWidth, minHeight: `calc(100vh - ${navHeight}px)` }}
       >
-        <p className="text-sm font-bold opacity-60 text-[var(--text-color)]">Loading profile . . . ⚓</p>
+        <p className="text-sm font-bold opacity-60 text-[var(--text-color)]">Loading profile . . .</p>
       </main>
     );
   }
@@ -188,7 +188,7 @@ export default function ProfileEditPage() {
 
         {/* ─────────────────────────────────────────────────────────────────────── */}
         <div className="rounded-2xl border border-[var(--text-color)]/15 bg-gradient-to-br from-[#245558]/10 via-[#478684]/10 to-[#C79C5E]/10 backdrop-blur-xl px-5 py-6 flex flex-col sm:flex-row items-center gap-5">
-          <div className="h-20 w-20 rounded-full overflow-hidden bg-gradient-to-br from-emerald-200 via-indigo-200 to-cyan-200 flex items-center justify-center shrink-0">
+          <div className="h-20 w-20 rounded-full overflow-hidden bg-gradient-to-br from-emerald-200 via-[#478684]/30 to-cyan-200 flex items-center justify-center shrink-0">
           </div>
           <div className="text-center sm:text-left">
             <h1 className="text-lg md:text-xl font-bold text-[var(--text-color)]">Edit Profile</h1>

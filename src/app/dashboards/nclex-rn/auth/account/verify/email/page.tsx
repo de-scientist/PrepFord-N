@@ -95,7 +95,7 @@ export default function VerifyEmailPage() {
         className="pt-16 flex items-center justify-center"
         style={{ marginLeft: leftWidth, marginRight: rightWidth, minHeight: `calc(100vh - ${navHeight}px)` }}
       >
-        <p className="text-sm font-bold opacity-60 text-[var(--text-color)]">Loading . . . ⚓</p>
+        <p className="text-sm font-bold opacity-60 text-[var(--text-color)]">Loading . . .</p>
       </main>
     );
   }
@@ -204,7 +204,7 @@ export default function VerifyEmailPage() {
                     setCode(pasted.slice(0, 8))
                   }}
                   placeholder="········"
-                  className="w-90 text-center tracking-[0.5em] rounded-lg border border-[var(--text-color)] bg-[var(--content-bg)] px-3 py-2 text-lg font-mono text-[var(--text-color)] focus:outline-none focus:ring-2 focus:ring-indigo-400/50"
+                  className="w-90 text-center tracking-[0.5em] rounded-lg border border-[var(--text-color)] bg-[var(--content-bg)] px-3 py-2 text-lg font-mono text-[var(--text-color)] focus:outline-none focus:ring-2 focus:ring-[#478684]/50"
                 />
 
                 <div className="flex items-center justify-center gap-2">

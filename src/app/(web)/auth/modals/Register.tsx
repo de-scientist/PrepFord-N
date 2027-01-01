@@ -367,7 +367,7 @@ export default function RegisterModal({ isOpen, onClose, onSwitchToLogin }: Regi
             disabled={isLoading}
             className="w-full bg-[#245558] text-white py-2 rounded-lg hover:bg-[#12353B] font-semibold transition disabled:opacity-70 disabled:cursor-not-allowed"
           >
-            {isLoading ? "Registering . . . ⚓" : "Submit and Register"}
+            {isLoading ? "Registering . . ." : "Submit and Register"}
           </button>
 
           <div className="flex flex-row gap-3 pt-2">

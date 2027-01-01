@@ -12,7 +12,7 @@ export default function AboutPage() {
         <main className="min-h-screen bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100">
 
             {/* ── Hero ── */}
-            <section className="relative overflow-hidden bg-gradient-to-br from-violet-600 via-blue-600 to-cyan-500 text-white py-24 px-6">
+            <section className="relative overflow-hidden bg-[#245558] text-white py-24 px-6">
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.12),transparent_60%)] pointer-events-none" />
                 <div className="relative max-w-4xl mx-auto text-center">
                     <span className="inline-block mb-4 px-4 py-1.5 rounded-full bg-white/15 text-sm font-semibold tracking-wide uppercase">
@@ -134,7 +134,7 @@ export default function AboutPage() {
                             { initials: "TC", name: "Taylor C.", role: "Content Lead" },
                         ].map(({ initials, name, role }) => (
                             <div key={name} className="flex flex-col items-center text-center gap-3">
-                                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-600 via-blue-600 to-cyan-500 text-white flex items-center justify-center text-xl font-black shadow-lg">
+                                <div className="w-16 h-16 rounded-2xl bg-[#245558] text-white flex items-center justify-center text-xl font-black shadow-lg">
                                     {initials}
                                 </div>
                                 <div>
@@ -157,7 +157,7 @@ export default function AboutPage() {
                     <div className="flex flex-col sm:flex-row gap-3 justify-center">
                         <Link
                             href="/auth/register"
-                            className="px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 via-blue-600 to-cyan-500 text-white font-bold text-sm shadow-lg hover:opacity-90 transition"
+                            className="px-6 py-3 rounded-xl bg-[#245558] text-white font-bold text-sm shadow-lg hover:opacity-90 transition"
                         >
                             Get Started Free
                         </Link>

@@ -518,7 +518,7 @@ export default function ExamsProgressAbsolutePage() {
   if (userLoading) {
     return (
       <main style={{ marginLeft: leftWidth, marginRight: rightWidth, minHeight: `calc(100vh - ${navHeight}px)` }} className="flex items-center justify-center">
-        <p className="font-bold animate-pulse text-slate-500">Loading Your Progress . . . ⚓</p>
+        <p className="font-bold animate-pulse text-slate-500">Loading Your Progress . . .</p>
       </main>
     );
   }
@@ -531,7 +531,7 @@ export default function ExamsProgressAbsolutePage() {
       >
         {authModalStep === null && (
           <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl shadow-lg px-8 py-10 text-center space-y-5">
-            <h1 className="text-lg font-black text-[#12353B]">Please Log In to View Your Progress ⚓</h1>
+            <h1 className="text-lg font-black text-[#12353B]">Please Log In to View Your Progress</h1>
             <p className="text-sm text-slate-500">Your progress dashboard tracks every attempt across every exam.</p>
             <button
               onClick={() => setAuthModalStep("impel")}
@@ -696,7 +696,7 @@ export default function ExamsProgressAbsolutePage() {
               </LineChart>
             </ResponsiveContainer>
           ) : (
-            <p className="text-sm text-slate-400 text-center py-12">No attempts yet — your trend will appear here once you take an exam ⚓</p>
+            <p className="text-sm text-slate-400 text-center py-12">No attempts yet — your trend will appear here once you take an exam</p>
           )}
         </div>
 
@@ -773,7 +773,7 @@ export default function ExamsProgressAbsolutePage() {
           </div>
 
           {loading ? (
-            <p className="text-sm text-slate-400 text-center py-8 animate-pulse">Loading attempts . . . ⚓</p>
+            <p className="text-sm text-slate-400 text-center py-8 animate-pulse">Loading attempts . . .</p>
           ) : error ? (
             <p className="text-sm text-red-500 text-center py-8">{error}</p>
           ) : recentAttempts.length > 0 ? (
@@ -784,7 +784,7 @@ export default function ExamsProgressAbsolutePage() {
             </div>
           ) : (
             <div className="w-full rounded-xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center">
-              <p className="text-sm font-semibold text-slate-500">No Attempts Found ⚓</p>
+              <p className="text-sm font-semibold text-slate-500">No Attempts Found</p>
               <button onClick={handleChooseExam} className="mt-3 rounded-lg bg-[#245558] px-4 py-2 text-xs font-bold text-white hover:bg-[#12353B] transition">
                 Choose an Exam to Get Started
               </button>
@@ -824,7 +824,7 @@ export default function ExamsProgressAbsolutePage() {
 
           {hoveredMode && (
             <div className="fixed top-8 left-1/2 -translate-x-1/2 z-[100000] w-[92%] max-w-md">
-              <div className="relative rounded-xl border border-indigo-400 bg-white text-slate-700 shadow-2xl px-4 py-3 pr-9">
+              <div className="relative rounded-xl border border-[#478684] bg-white text-slate-700 shadow-2xl px-4 py-3 pr-9">
                 <button
                   onClick={() => setHoveredMode(null)}
                   aria-label="Close"

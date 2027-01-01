@@ -20,7 +20,7 @@ export default function Footer() {
   const effectiveFooterTheme = theme.footer === "system" ? theme.global : theme.footer;
   const isLightFooter = effectiveFooterTheme === "light";
 
-  const hoverColor = isLightFooter ? "hover:text-blue-600" : "hover:text-blue-400";
+  const hoverColor = isLightFooter ? "hover:text-[#245558]" : "hover:text-blue-400";
 
   return (
     <footer

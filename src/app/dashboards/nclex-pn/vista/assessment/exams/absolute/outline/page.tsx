@@ -260,7 +260,7 @@ export default function SubCategoriesPage() {
                 className={`
                   px-5 py-2 rounded-xl shadow-2xl text-black font-semibold
                   transition-all duration-300 flex items-center justify-between gap-3
-                  bg-gradient-to-r ${toastType.type === "success" ? "from-green-300 via-pink-300 to-indigo-300 " : ""
+                  bg-gradient-to-r ${toastType.type === "success" ? "from-green-300 via-pink-300 to-[#478684] " : ""
                   } ${toastType.type === "error" ? "from-red-500 to-red-700" : ""} ${toastType.type === "info" ? "from-blue-500 to-blue-700" : ""
                   }
                 `}
@@ -286,7 +286,7 @@ export default function SubCategoriesPage() {
                 className={`
                   px-5 py-2 rounded-xl shadow-2xl text-black font-semibold
                   transition-all duration-300 flex items-center justify-between gap-3
-                  bg-gradient-to-r ${toastType.type === "success" ? "from-green-300 via-pink-300 to-indigo-300 " : ""
+                  bg-gradient-to-r ${toastType.type === "success" ? "from-green-300 via-pink-300 to-[#478684] " : ""
                   } ${toastType.type === "error" ? "from-red-500 to-red-700" : ""} ${toastType.type === "info" ? "from-blue-500 to-blue-700" : ""
                   }
                 `}
@@ -408,14 +408,14 @@ export default function SubCategoriesPage() {
                       {/** Inline arrows with dot separator */}
                       <span className="flex flex-col items-center text-[8px] transition-opacity">
                         <span
-                          className={`${sortColumn === col.key && sortDirection === "asc" ? "text-blue-500 font-bold opacity-100" : "text-gray-400 opacity-0 group-hover:opacity-100"}`}
+                          className={`${sortColumn === col.key && sortDirection === "asc" ? "text-[#245558] font-bold opacity-100" : "text-gray-400 opacity-0 group-hover:opacity-100"}`}
                           style={{ lineHeight: 0.8 }}
                         >
                           ▲
                         </span>
                         <span className="text-gray-400 text-[6px] leading-[1] opacity-0 group-hover:opacity-100">•</span>
                         <span
-                          className={`${sortColumn === col.key && sortDirection === "desc" ? "text-blue-500 font-bold opacity-100" : "text-gray-400 opacity-0 group-hover:opacity-100"}`}
+                          className={`${sortColumn === col.key && sortDirection === "desc" ? "text-[#245558] font-bold opacity-100" : "text-gray-400 opacity-0 group-hover:opacity-100"}`}
                           style={{ lineHeight: 0.8 }}
                         >
                           ▼

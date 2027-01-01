@@ -32,7 +32,7 @@ export default function ExplorePage() {
         <ul className="divide-y divide-gray-300/50">
           {SITE_LINKS.map((l) => (
             <li key={l.href} className="py-4">
-              <Link href={l.href} className="text-xl font-semibold text-blue-600 hover:underline">
+              <Link href={l.href} className="text-xl font-semibold text-[#245558] hover:underline">
                 {l.name}
               </Link>
               <p className="mt-1 text-sm opacity-80">{l.description}</p>

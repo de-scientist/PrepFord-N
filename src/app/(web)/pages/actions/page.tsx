@@ -44,7 +44,7 @@ const SECTIONS: ActionSection[] = [
     {
         title: "Account & Security",
         subtitle: "Sign in, register, and manage how you access your account.",
-        gradient: "from-indigo-500/10 via-purple-500/10 to-pink-500/10",
+        gradient: "from-[#245558]/10 via-[#478684]/10 to-[#C79C5E]/10",
         links: [
             { title: "Log In", description: "Access your existing account.", href: "/auth/login", icon: FiLogIn },
             { title: "Register", description: "Create a new account to get started.", href: "/auth/register", icon: FiUserPlus },
@@ -92,7 +92,7 @@ const SECTIONS: ActionSection[] = [
     {
         title: "Company",
         subtitle: "Learn more about who we are and how we work.",
-        gradient: "from-fuchsia-500/10 via-purple-500/10 to-indigo-500/10",
+        gradient: "from-[#478684]/10 via-[#245558]/10 to-[#C79C5E]/10",
         links: [
             { title: "About Us", description: "Our story and what we're building.", href: "/pages/about-us", icon: FiInfo },
             { title: "Documentation", description: "Guides and reference documentation.", href: "/pages/documentation", icon: FiFileText },
@@ -123,10 +123,10 @@ function ActionCard({ title, description, href, icon: Icon }: ActionLink) {
     return (
         <Link
             href={href}
-            className="group flex flex-col gap-3 rounded-2xl border border-[var(--text-color)]/15 bg-[var(--content-bg)] p-4 hover:border-indigo-400/50 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200"
+            className="group flex flex-col gap-3 rounded-2xl border border-[var(--text-color)]/15 bg-[var(--content-bg)] p-4 hover:border-[#478684]/50 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200"
         >
-            <div className="w-9 h-9 rounded-xl bg-indigo-500/15 flex items-center justify-center group-hover:bg-indigo-500/25 transition-colors">
-                <Icon className="w-4.5 h-4.5 text-indigo-500" />
+            <div className="w-9 h-9 rounded-xl bg-[#245558]/15 flex items-center justify-center group-hover:bg-[#245558]/25 transition-colors">
+                <Icon className="w-4.5 h-4.5 text-[#478684]" />
             </div>
             <div className="space-y-1">
                 <h3 className="font-bold text-sm text-[var(--text-color)]">{title}</h3>
@@ -134,7 +134,7 @@ function ActionCard({ title, description, href, icon: Icon }: ActionLink) {
             </div>
             <span
                 className="mt-auto mx-auto inline-flex items-center justify-center rounded-xl
-             bg-gradient-to-r from-indigo-600 to-purple-600
+             bg-gradient-to-r from-[#245558] to-[#12353B]
              px-5 py-1 text-xs font-bold text-white
              shadow-md shadow-indigo-500
              transition-all duration-200

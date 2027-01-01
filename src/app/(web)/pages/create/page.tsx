@@ -146,7 +146,7 @@ function IndeterminateCheckbox({
             aria-label={label}
             checked={state === "all"}
             onChange={(e) => onChange(e.target.checked)}
-            className="h-4 w-4 shrink-0 cursor-pointer accent-indigo-600"
+            className="h-4 w-4 shrink-0 cursor-pointer accent-[#245558]"
         />
     );
 }
@@ -592,7 +592,7 @@ export default function CreateDiyExamPage() {
 
             setResult({
                 ok: !failed,
-                message: res.error ?? res.message ?? (failed ? "Failed to create DIY Exam ⚓" : "DIY Exam created ⚓"),
+                message: res.error ?? res.message ?? (failed ? "Failed to create DIY Exam" : "DIY Exam created"),
                 warnings: res.warnings ?? [],
             });
 
@@ -605,7 +605,7 @@ export default function CreateDiyExamPage() {
         } catch (err) {
             setResult({
                 ok: false,
-                message: err instanceof Error ? err.message : "Unexpected error ⚓",
+                message: err instanceof Error ? err.message : "Unexpected error",
                 warnings: [],
             });
         }
@@ -675,7 +675,7 @@ export default function CreateDiyExamPage() {
                             </p>
                             <div className="flex flex-wrap gap-2">
                                 {currentPrograms.length === 0 && (
-                                    <span className="text-xs text-slate-500">Loading programs . . . ⚓</span>
+                                    <span className="text-xs text-slate-500">Loading programs . . .</span>
                                 )}
                                 {currentPrograms.map((p) => {
                                     const on = selectedPrograms.has(p.guidId);
@@ -685,7 +685,7 @@ export default function CreateDiyExamPage() {
                                             type="button"
                                             onClick={() => toggleProgram(p.guidId)}
                                             className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${on
-                                                ? "border-indigo-600 bg-indigo-600 text-white"
+                                                ? "border-[#245558] bg-[#245558] text-white"
                                                 : "border-slate-300 text-slate-700 hover:bg-slate-100"
                                                 }`}
                                         >
@@ -703,7 +703,7 @@ export default function CreateDiyExamPage() {
                         )}
 
                         {activePrograms.length > 0 && courses.length === 0 && (
-                            <p className="py-8 text-center text-sm text-slate-500">Loading courses . . . ⚓</p>
+                            <p className="py-8 text-center text-sm text-slate-500">Loading courses . . .</p>
                         )}
 
                         <ul className="space-y-2">
@@ -747,7 +747,7 @@ export default function CreateDiyExamPage() {
                                                 <span className="truncate font-semibold">{course.name}</span>
                                             </button>
                                             <div className="flex shrink-0 flex-wrap justify-end gap-1 text-[10px] font-bold uppercase">
-                                                <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-indigo-800">
+                                                <span className="rounded bg-[#478684]/15 px-1.5 py-0.5 text-[#12353B]">
                                                     {subs.length} subjects
                                                 </span>
                                                 <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-800">
@@ -821,7 +821,7 @@ export default function CreateDiyExamPage() {
                                                                                 onChange={(e) =>
                                                                                     toggleExam(course.guid, subject.guid, exam.guid, e.target.checked)
                                                                                 }
-                                                                                className="h-4 w-4 shrink-0 cursor-pointer accent-indigo-600"
+                                                                                className="h-4 w-4 shrink-0 cursor-pointer accent-[#245558]"
                                                                             />
                                                                             <FileText className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                                                                             <span className="min-w-0 flex-1 truncate text-sm">{exam.title}</span>
@@ -871,13 +871,13 @@ export default function CreateDiyExamPage() {
                                     value={title}
                                     onChange={(e) => setTitle(e.target.value)}
                                     placeholder="Leave empty to auto-generate"
-                                    className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+                                    className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#245558]"
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setTitle(generateTitle())}
                                     title="Auto-generate a title"
-                                    className="inline-flex items-center gap-1 rounded-lg border border-indigo-300 bg-indigo-50 px-3 text-xs font-semibold text-indigo-800 hover:bg-indigo-100"
+                                    className="inline-flex items-center gap-1 rounded-lg border border-[#478684]/50 bg-[#FBF9F4] px-3 text-xs font-semibold text-[#12353B] hover:bg-[#478684]/15"
                                 >
                                     <Sparkles className="h-3.5 w-3.5" /> Auto
                                 </button>
@@ -891,7 +891,7 @@ export default function CreateDiyExamPage() {
                                         type="radio"
                                         checked={drawAll}
                                         onChange={() => setDrawAll(true)}
-                                        className="accent-indigo-600"
+                                        className="accent-[#245558]"
                                     />
                                     All ({availableQuestions})
                                 </label>
@@ -900,7 +900,7 @@ export default function CreateDiyExamPage() {
                                         type="radio"
                                         checked={!drawAll}
                                         onChange={() => setDrawAll(false)}
-                                        className="accent-indigo-600"
+                                        className="accent-[#245558]"
                                     />
                                     Random
                                 </label>
@@ -923,7 +923,7 @@ export default function CreateDiyExamPage() {
                                     <label className="mb-1 flex items-center justify-between text-xs font-semibold text-slate-600">
                                         Duration (min)
                                         {duration !== null && (
-                                            <button type="button" onClick={() => setDuration(null)} className="text-[10px] text-indigo-600">
+                                            <button type="button" onClick={() => setDuration(null)} className="text-[10px] text-[#245558]">
                                                 Reset to auto
                                             </button>
                                         )}
@@ -962,7 +962,7 @@ export default function CreateDiyExamPage() {
                                             type="button"
                                             onClick={() => setMode(m)}
                                             className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${mode === m
-                                                ? "border-indigo-600 bg-indigo-600 text-white"
+                                                ? "border-[#245558] bg-[#245558] text-white"
                                                 : "border-slate-300 text-slate-700 hover:bg-slate-100"
                                                 }`}
                                         >
@@ -1025,19 +1025,19 @@ export default function CreateDiyExamPage() {
 
                                     <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
                                         <label className="flex items-center gap-2">
-                                            <input type="checkbox" checked={shuffleQuestions} onChange={(e) => setShuffleQuestions(e.target.checked)} className="accent-indigo-600" />
+                                            <input type="checkbox" checked={shuffleQuestions} onChange={(e) => setShuffleQuestions(e.target.checked)} className="accent-[#245558]" />
                                             Shuffle questions
                                         </label>
                                         <label className="flex items-center gap-2">
-                                            <input type="checkbox" checked={allowReview} onChange={(e) => setAllowReview(e.target.checked)} className="accent-indigo-600" />
+                                            <input type="checkbox" checked={allowReview} onChange={(e) => setAllowReview(e.target.checked)} className="accent-[#245558]" />
                                             Allow review
                                         </label>
                                         <label className="flex items-center gap-2">
-                                            <input type="checkbox" checked={showResultsImmediately} onChange={(e) => setShowResultsImmediately(e.target.checked)} className="accent-indigo-600" />
+                                            <input type="checkbox" checked={showResultsImmediately} onChange={(e) => setShowResultsImmediately(e.target.checked)} className="accent-[#245558]" />
                                             Show results now
                                         </label>
                                         <label className="flex items-center gap-2">
-                                            <input type="checkbox" checked={isTimed} onChange={(e) => setIsTimed(e.target.checked)} className="accent-indigo-600" />
+                                            <input type="checkbox" checked={isTimed} onChange={(e) => setIsTimed(e.target.checked)} className="accent-[#245558]" />
                                             Timed per question
                                         </label>
                                     </div>
@@ -1066,7 +1066,7 @@ export default function CreateDiyExamPage() {
                                 type="button"
                                 onClick={handleSubmit}
                                 disabled={!canSubmit}
-                                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40"
+                                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#245558] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#12353B] disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                                 {submitting ? "Creating . . ." : `Create Exam (${totalQuestions} Qs)`}

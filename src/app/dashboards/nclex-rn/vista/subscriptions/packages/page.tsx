@@ -166,7 +166,7 @@ function ConfirmActionModal({
     <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
       <div className="w-full max-w-md rounded-2xl border border-[var(--text-color)] bg-[var(--content-bg)] text-[var(--text-color)] p-6 shadow-2xl">
         <h2 className="text-lg font-bold mb-2">
-          {isCancel ? "Confirm Cancellation ⚓" : `Confirm Auto Renew — ${nextAutoRenewLabel} ⚓`}
+          {isCancel ? "Confirm Cancellation" : `Confirm Auto Renew — ${nextAutoRenewLabel}`}
         </h2>
 
         <p className="text-sm opacity-80 mb-1">
@@ -195,7 +195,7 @@ function ConfirmActionModal({
             disabled={isSubmitting}
             className={`px-4 py-2 rounded-md border font-bold text-white disabled:opacity-40 ${isCancel
               ? "bg-red-600 border-red-700 hover:bg-red-700"
-              : "bg-[#245558] border-blue-700 hover:bg-[#12353B]"
+              : "bg-[#245558] border-[#12353B] hover:bg-[#12353B]"
               }`}
           >
             {isSubmitting ? "Processing…" : "Confirm"}
@@ -377,7 +377,7 @@ export default function DiscreteSubscriptionPackagesPage() {
       setPendingAction(null);
     } catch (err) {
       console.error("❌ [DiscreteSubscriptionPackagesPage] Action Failed:", err);
-      showToast("Action Failed — Please Try Again ⚓", "error");
+      showToast("Action Failed — Please Try Again", "error");
     } finally {
       setIsSubmittingAction(false);
     }
@@ -427,7 +427,7 @@ export default function DiscreteSubscriptionPackagesPage() {
                   className={`
                     px-5 py-2 rounded-xl shadow-2xl text-black font-semibold
                     transition-all duration-300 flex items-center justify-between gap-3
-                    bg-gradient-to-r ${toastType.type === "success" ? "from-green-300 via-pink-300 to-indigo-300 " : ""
+                    bg-gradient-to-r ${toastType.type === "success" ? "from-green-300 via-pink-300 to-[#478684] " : ""
                     } ${toastType.type === "error" ? "from-red-500 to-red-700" : ""} ${toastType.type === "info" ? "from-blue-500 to-blue-700" : ""
                     }
                   `}
@@ -451,7 +451,7 @@ export default function DiscreteSubscriptionPackagesPage() {
                   className={`
                     px-5 py-2 rounded-xl shadow-2xl text-black font-semibold
                     transition-all duration-300 flex items-center justify-between gap-3
-                    bg-gradient-to-r ${toastType.type === "success" ? "from-green-300 via-pink-300 to-indigo-300 " : ""
+                    bg-gradient-to-r ${toastType.type === "success" ? "from-green-300 via-pink-300 to-[#478684] " : ""
                     } ${toastType.type === "error" ? "from-red-500 to-red-700" : ""} ${toastType.type === "info" ? "from-blue-500 to-blue-700" : ""
                     }
                   `}
@@ -510,14 +510,14 @@ export default function DiscreteSubscriptionPackagesPage() {
                         <span>{col.label}</span>
                         <span className="flex flex-col items-center text-[8px] transition-opacity">
                           <span
-                            className={`${sortColumn === col.key && sortDirection === "asc" ? "text-blue-500 font-bold opacity-100" : "text-gray-400 opacity-0 group-hover:opacity-100"}`}
+                            className={`${sortColumn === col.key && sortDirection === "asc" ? "text-[#245558] font-bold opacity-100" : "text-gray-400 opacity-0 group-hover:opacity-100"}`}
                             style={{ lineHeight: 0.8 }}
                           >
                             ▲
                           </span>
                           <span className="text-gray-400 text-[6px] leading-[1] opacity-0 group-hover:opacity-100">•</span>
                           <span
-                            className={`${sortColumn === col.key && sortDirection === "desc" ? "text-blue-500 font-bold opacity-100" : "text-gray-400 opacity-0 group-hover:opacity-100"}`}
+                            className={`${sortColumn === col.key && sortDirection === "desc" ? "text-[#245558] font-bold opacity-100" : "text-gray-400 opacity-0 group-hover:opacity-100"}`}
                             style={{ lineHeight: 0.8 }}
                           >
                             ▼
@@ -593,7 +593,7 @@ export default function DiscreteSubscriptionPackagesPage() {
                         <div className="flex items-center gap-2 flex-nowrap">
                           <button
                             onClick={() => openAutoRenewConfirm(pkg, sub)}
-                            className="flex items-center gap-1 px-3 py-1.5 rounded-md border text-xs font-bold bg-blue-50 text-[#12353B] border-blue-300 hover:bg-blue-100 transition whitespace-nowrap"
+                            className="flex items-center gap-1 px-3 py-1.5 rounded-md border text-xs font-bold bg-[#478684]/10 text-[#12353B] border-blue-300 hover:bg-blue-100 transition whitespace-nowrap"
                           >
                             <RefreshCw className="w-3 h-3 shrink-0" />
                             Auto Renew

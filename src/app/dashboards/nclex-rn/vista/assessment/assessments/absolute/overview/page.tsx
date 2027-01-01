@@ -227,7 +227,7 @@ export default function StrataAssessmentsPage() {
                 className={`
                   px-5 py-2 rounded-xl shadow-2xl text-black font-semibold
                   transition-all duration-300 flex items-center justify-between gap-3
-                  bg-gradient-to-r ${toastType.type === "success" ? "from-green-300 via-pink-300 to-indigo-300 " : ""
+                  bg-gradient-to-r ${toastType.type === "success" ? "from-green-300 via-pink-300 to-[#478684] " : ""
                   } ${toastType.type === "error" ? "from-red-500 to-red-700" : ""} ${toastType.type === "info" ? "from-blue-500 to-blue-700" : ""
                   }
                 `}
@@ -253,7 +253,7 @@ export default function StrataAssessmentsPage() {
                 className={`
                   px-5 py-2 rounded-xl shadow-2xl text-black font-semibold
                   transition-all duration-300 flex items-center justify-between gap-3
-                  bg-gradient-to-r ${toastType.type === "success" ? "from-green-300 via-pink-300 to-indigo-300 " : ""
+                  bg-gradient-to-r ${toastType.type === "success" ? "from-green-300 via-pink-300 to-[#478684] " : ""
                   } ${toastType.type === "error" ? "from-red-500 to-red-700" : ""} ${toastType.type === "info" ? "from-blue-500 to-blue-700" : ""
                   }
                 `}

@@ -179,7 +179,7 @@ export default function ValidateClient({ reason: reasonProp, userGuid, token }: 
                 {phase === "checking" && (
                     <div className="py-10 text-center text-gray-600">
                         <FiLoader className="mx-auto mb-3 h-8 w-8 animate-spin text-[#245558]" />
-                        <p className="text-sm font-medium">Validating . . . ⚓</p>
+                        <p className="text-sm font-medium">Validating . . .</p>
                     </div>
                 )}
 
@@ -306,7 +306,7 @@ export default function ValidateClient({ reason: reasonProp, userGuid, token }: 
 
                         <button type="submit" disabled={saving}
                             className="w-full rounded-lg bg-[#245558] py-2 font-semibold text-white hover:bg-[#12353B] disabled:opacity-70">
-                            {saving ? "Saving . . . ⚓" : "Save and continue"}
+                            {saving ? "Saving . . ." : "Save and continue"}
                         </button>
                     </form>
                 )}
