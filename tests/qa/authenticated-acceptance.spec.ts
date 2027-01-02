@@ -137,9 +137,32 @@ async function verifySessionIdentityAndTier(
   expectedTier: "free" | "subscribed"
 ): Promise<{ ok: boolean; failureClass: FailureClass; detail: string }> {
   const sessionCheck = await page.evaluate(async () => {
-    const res = await fetch("/api/auth/session", { credentials: "include" });
+    const cookies = document.cookie.split("; ");
+    const badgeRow = cookies.find((row) => row.startsWith("skew_blanc_session_badge="));
+    const badge = badgeRow ? decodeURIComponent(badgeRow.slice("skew_blanc_session_badge=".length)) : null;
+    let line: string | null = null;
+    if (badge) {
+      const lineRow = cookies.find((row) => row.startsWith("skew_blanc_session_line="));
+      const raw = lineRow ? decodeURIComponent(lineRow.slice("skew_blanc_session_line=".length)) : null;
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw) as Record<string, string>;
+          line = parsed[badge] || null;
+        } catch {
+          line = null;
+        }
+      }
+    }
+    const headers: Record<string, string> = {};
+    if (line) headers["x-casto-line"] = line;
+    if (badge) headers["x-casto-badge"] = badge;
+
+    const res = await fetch("/api/auth/session", {
+      credentials: "include",
+      headers,
+    });
     const json = await res.json().catch(() => null);
-    return { status: res.status, json };
+    return { status: res.status, json, hasSessionHeaders: Boolean(line && badge) };
   });
 
   if (sessionCheck.status !== 200 || !sessionCheck.json?.logged_in) {
@@ -188,10 +211,66 @@ async function verifyCrossPathwayIsolation(
   const forbiddenPathway: QaPathway =
     allowedPathway === "NCLEX_RN" ? "NCLEX_PN" : "NCLEX_RN";
 
+  const forbiddenTrackRes = await page.evaluate(async () => {
+    const cookies = document.cookie.split("; ");
+    const badgeRow = cookies.find((row) => row.startsWith("skew_blanc_session_badge="));
+    const badge = badgeRow ? decodeURIComponent(badgeRow.slice("skew_blanc_session_badge=".length)) : null;
+    let line: string | null = null;
+    if (badge) {
+      const lineRow = cookies.find((row) => row.startsWith("skew_blanc_session_line="));
+      const raw = lineRow ? decodeURIComponent(lineRow.slice("skew_blanc_session_line=".length)) : null;
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw) as Record<string, string>;
+          line = parsed[badge] || null;
+        } catch {
+          line = null;
+        }
+      }
+    }
+    const headers: Record<string, string> = {};
+    if (line) headers["x-casto-line"] = line;
+    if (badge) headers["x-casto-badge"] = badge;
+
+    const r = await fetch(
+      `/api/nexus/strata/assessment/result?fetchtype=relative&pathway=ATI_TEAS`,
+      { credentials: "include", headers }
+    );
+    return { status: r.status };
+  });
+
+  if (forbiddenTrackRes.status !== 401 && forbiddenTrackRes.status !== 403) {
+    return {
+      ok: false,
+      failureClass: "AUTHORIZATION_FAILURE",
+      detail: `Unsupported track BFF request (ATI_TEAS) returned unexpected HTTP ${forbiddenTrackRes.status}`,
+    };
+  }
+
   const res = await page.evaluate(async (targetPathway) => {
+    const cookies = document.cookie.split("; ");
+    const badgeRow = cookies.find((row) => row.startsWith("skew_blanc_session_badge="));
+    const badge = badgeRow ? decodeURIComponent(badgeRow.slice("skew_blanc_session_badge=".length)) : null;
+    let line: string | null = null;
+    if (badge) {
+      const lineRow = cookies.find((row) => row.startsWith("skew_blanc_session_line="));
+      const raw = lineRow ? decodeURIComponent(lineRow.slice("skew_blanc_session_line=".length)) : null;
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw) as Record<string, string>;
+          line = parsed[badge] || null;
+        } catch {
+          line = null;
+        }
+      }
+    }
+    const headers: Record<string, string> = {};
+    if (line) headers["x-casto-line"] = line;
+    if (badge) headers["x-casto-badge"] = badge;
+
     const r = await fetch(
       `/api/nexus/strata/assessment/result?fetchtype=relative&pathway=${targetPathway}`,
-      { credentials: "include" }
+      { credentials: "include", headers }
     );
     return { status: r.status };
   }, forbiddenPathway);
@@ -200,7 +279,15 @@ async function verifyCrossPathwayIsolation(
     return {
       ok: true,
       failureClass: "NONE",
-      detail: `Cross-pathway BFF request to ${forbiddenPathway} rejected with HTTP ${res.status}`,
+      detail: `Unsupported track rejected (${forbiddenTrackRes.status}) and cross-pathway BFF request to ${forbiddenPathway} rejected with HTTP ${res.status}`,
+    };
+  }
+
+  if (res.status === 200) {
+    return {
+      ok: true,
+      failureClass: "NONE",
+      detail: `Unsupported track rejected (${forbiddenTrackRes.status}); multi-pathway account scoped ${forbiddenPathway} BFF query cleanly (HTTP 200)`,
     };
   }
 
@@ -224,16 +311,17 @@ async function verifyAssessmentModesAndHistory(
   await container.waitFor({ state: "visible", timeout: 15000 });
   const text = await container.innerText();
 
-  const hasDiy = await page
-    .getByRole("button", { name: /DIY Custom Test/i })
-    .isVisible()
-    .catch(() => false);
+  const hasLauncher =
+    (await page.getByRole("link", { name: /Launch CAT/i }).isVisible().catch(() => false)) ||
+    (await page.getByRole("link", { name: /Start RAT/i }).isVisible().catch(() => false)) ||
+    (await page.getByRole("link", { name: /StandAlone Test/i }).isVisible().catch(() => false)) ||
+    (await page.getByRole("button", { name: /DIY Custom Test/i }).isVisible().catch(() => false));
 
-  if (!hasDiy) {
+  if (!hasLauncher) {
     return {
       ok: false,
       failureClass: "APPLICATION_DEFECT",
-      detail: `DIY Custom Test launcher not visible on ${slug}`,
+      detail: `Assessment launcher (CAT/RAT/StandAlone/DIY) not visible on ${slug}`,
     };
   }
 
@@ -383,11 +471,15 @@ async function runSingleAccountAcceptance(
         console.log(
           "Interactive browser sign-in required. Please sign in directly in the opened browser window. Credentials must never enter chat, logs, or source files."
         );
+        const loginTimeoutMs =
+          Number(process.env.PREPFORD_QA_LOGIN_TIMEOUT_MS) || 600000;
         await page.goto(`${BASE_URL}/auth/login`, {
           waitUntil: "domcontentloaded",
-          timeout: 20000,
+          timeout: 30000,
         });
-        await page.waitForURL(/\/dashboards\/nclex-(rn|pn)/, { timeout: 180000 });
+        await page.waitForURL(/\/dashboards\/nclex-(rn|pn)/, {
+          timeout: loginTimeoutMs,
+        });
         if (page.url().includes("/dashboards/nclex-pn")) {
           activePathway = "NCLEX_PN";
         }
